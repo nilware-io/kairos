@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="720" height="316.8" preserveAspectRatio="xMinYMin meet" viewBox="0 0 720 316" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="720" height="316.8"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-316)" style="clip-path: url(#clip)">
+		<g transform="">
+			<path d="M 216.4,277.2 L 237.2,277.2 Z" style="stroke: rgb(32%,41%,47%); stroke-linecap: butt; stroke-width: 1.4;"/>
+			<polygon points="237.2 277.2, 228.2 273.6, 228.2 280.8" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(32%,41%,47%); fill-rule: evenodd;"/>
+			<path d="M 340.05,250.6 L 315.15,217.4 Z" style="stroke: rgb(32%,41%,47%); stroke-linecap: butt; stroke-width: 1.4;"/>
+			<polygon points="315.15 217.4, 317.67 226.76, 323.43 222.44" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(32%,41%,47%); fill-rule: evenodd;"/>
+			<path d="M 424.180272,252.356024 L 519.019728,215.643976 Z" style="stroke: rgb(32%,41%,47%); stroke-linecap: butt; stroke-width: 1.4;"/>
+			<polygon points="519.0197 215.644, 509.327 215.5357, 511.9262 222.2502" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(32%,41%,47%); fill-rule: evenodd;"/>
+			<path d="M 471.2,190.8 L 428.8,190.8 Z" style="stroke: rgb(32%,41%,47%); stroke-linecap: butt; stroke-width: 1.4;"/>
+			<polygon points="428.8 190.8, 437.8 194.4, 437.8 187.2" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(32%,41%,47%); fill-rule: evenodd;"/>
+			<path d="M 315.15,164.2 L 340.05,131 Z" style="stroke: rgb(32%,41%,47%); stroke-linecap: butt; stroke-width: 1.4;"/>
+			<polygon points="340.05 131, 331.77 136.04, 337.53 140.36" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(32%,41%,47%); fill-rule: evenodd;"/>
+			<path d="M 301.390425,79.432321 L 238.609575,52.687679 Z" style="stroke: rgb(32%,41%,47%); stroke-linecap: butt; stroke-width: 1.4;"/>
+			<polygon points="238.6096 52.68768, 245.4787 59.52695, 248.3005 52.90296" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(32%,41%,47%); fill-rule: evenodd;"/>
+			<path d="M 418.609575,79.432321 L 481.390425,52.687679 Z" style="stroke: rgb(32%,41%,47%); stroke-linecap: butt; stroke-width: 1.4;"/>
+			<polygon points="481.3904 52.68768, 471.6995 52.90296, 474.5213 59.52695" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(32%,41%,47%); fill-rule: evenodd;"/>
+			<rect x="32.4" y="253.79999999999998" width="180.0" height="46.79999999999998" rx="7" ry="7" style="stroke: rgb(3%,49%,54%); stroke-linecap: butt; stroke-width: 1.3; fill: rgb(91%,96%,95%); fill-rule: evenodd;"/>
+			<text x="81.57822265624998" y="272.78" style="font-family: Arial, sans-serif; font-size: 13px;fill: rgb(9%,20%,29%); stroke:none;" transform="translate(0,545) scale(1,-1)">Ενεργή μνήμη</text>
+			<rect x="241.20000000000002" y="253.79999999999998" width="237.6" height="46.79999999999998" rx="7" ry="7" style="stroke: rgb(3%,49%,54%); stroke-linecap: butt; stroke-width: 1.3; fill: rgb(91%,96%,95%); fill-rule: evenodd;"/>
+			<text x="291.486572265625" y="272.78" style="font-family: Arial, sans-serif; font-size: 13px;fill: rgb(9%,20%,29%); stroke:none;" transform="translate(0,545) scale(1,-1)">Επεισόδια + περιλήψεις</text>
+			<rect x="475.2" y="167.39999999999998" width="216.00000000000006" height="46.80000000000001" rx="7" ry="7" style="stroke: rgb(3%,49%,54%); stroke-linecap: butt; stroke-width: 1.3; fill: rgb(91%,96%,95%); fill-rule: evenodd;"/>
+			<text x="515.5308105468749" y="186.38" style="font-family: Arial, sans-serif; font-size: 13px;fill: rgb(9%,20%,29%); stroke:none;" transform="translate(0,372) scale(1,-1)">Συνθετικές παραλλαγές</text>
+			<rect x="165.6" y="167.39999999999998" width="259.19999999999993" height="46.80000000000001" rx="7" ry="7" style="stroke: rgb(3%,49%,54%); stroke-linecap: butt; stroke-width: 1.3; fill: rgb(91%,96%,95%); fill-rule: evenodd;"/>
+			<text x="218.06328125" y="186.38" style="font-family: Arial, sans-serif; font-size: 13px;fill: rgb(9%,20%,29%); stroke:none;" transform="translate(0,372) scale(1,-1)">Replay + anchors → LoRA</text>
+			<rect x="190.79999999999998" y="81.0" width="338.4000000000001" height="46.80000000000001" rx="7" ry="7" style="stroke: rgb(3%,49%,54%); stroke-linecap: butt; stroke-width: 1.3; fill: rgb(91%,96%,95%); fill-rule: evenodd;"/>
+			<text x="264.959716796875" y="99.97999999999999" style="font-family: Arial, sans-serif; font-size: 13px;fill: rgb(9%,20%,29%); stroke:none;" transform="translate(0,199) scale(1,-1)">Έλεγχος / αποδοχή / επαναφορά</text>
+			<rect x="43.2" y="4.32" width="273.59999999999997" height="46.800000000000004" rx="7" ry="7" style="stroke: rgb(3%,49%,54%); stroke-linecap: butt; stroke-width: 1.3; fill: rgb(91%,96%,95%); fill-rule: evenodd;"/>
+			<text x="110.635986328125" y="23.299999999999997" style="font-family: Arial, sans-serif; font-size: 13px;fill: rgb(9%,20%,29%); stroke:none;" transform="translate(0,46) scale(1,-1)">Α · merge στα ίδια βάρη</text>
+			<rect x="396.0" y="4.32" width="288.0" height="46.800000000000004" rx="7" ry="7" style="stroke: rgb(3%,49%,54%); stroke-linecap: butt; stroke-width: 1.3; fill: rgb(91%,96%,95%); fill-rule: evenodd;"/>
+			<text x="457.7978515625" y="23.299999999999997" style="font-family: Arial, sans-serif; font-size: 13px;fill: rgb(9%,20%,29%); stroke:none;" transform="translate(0,46) scale(1,-1)">Β · adapters ανά δικαιώματα</text>
+		</g>
+	</g>
+</svg>

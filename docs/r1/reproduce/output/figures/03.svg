@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="720" height="320" preserveAspectRatio="xMinYMin meet" viewBox="0 0 720 320" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="720" height="320"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-320)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="720" height="320" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="63" y="303" style="font-family: ArialBold; font-size: 11px;fill: rgb(9%,18%,22%); stroke:none;" transform="translate(0,606) scale(1,-1)">A · Ταχύτητες εκτέλεσης</text>
+			<text x="63" y="276" style="font-family: Arial; font-size: 8.7px;fill: rgb(37%,44%,47%); stroke:none;" transform="translate(0,552) scale(1,-1)">Χρόνος γεγονότων τ (s)</text>
+			<path d="M 63,81 L 325,81 Z" style="stroke: rgb(85%,90%,90%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="51.55078125" y="78.0" style="font-family: Arial; font-size: 8px;fill: rgb(37%,44%,47%); stroke:none;" transform="translate(0,156) scale(1,-1)">0</text>
+			<path d="M 63,124.5 L 325,124.5 Z" style="stroke: rgb(85%,90%,90%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="51.55078125" y="121.5" style="font-family: Arial; font-size: 8px;fill: rgb(37%,44%,47%); stroke:none;" transform="translate(0,243) scale(1,-1)">5</text>
+			<path d="M 63,168 L 325,168 Z" style="stroke: rgb(85%,90%,90%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="47.1015625" y="165.0" style="font-family: Arial; font-size: 8px;fill: rgb(37%,44%,47%); stroke:none;" transform="translate(0,330) scale(1,-1)">10</text>
+			<path d="M 63,211.5 L 325,211.5 Z" style="stroke: rgb(85%,90%,90%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="47.1015625" y="208.5" style="font-family: Arial; font-size: 8px;fill: rgb(37%,44%,47%); stroke:none;" transform="translate(0,417) scale(1,-1)">15</text>
+			<path d="M 63,255 L 325,255 Z" style="stroke: rgb(85%,90%,90%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="47.1015625" y="252.0" style="font-family: Arial; font-size: 8px;fill: rgb(37%,44%,47%); stroke:none;" transform="translate(0,504) scale(1,-1)">20</text>
+			<path d="M 63,78 L 63,81 Z" style="stroke: rgb(85%,90%,90%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="60.775390625" y="65" style="font-family: Arial; font-size: 8px;fill: rgb(37%,44%,47%); stroke:none;" transform="translate(0,130) scale(1,-1)">0</text>
+			<path d="M 115.4,78 L 115.4,81 Z" style="stroke: rgb(85%,90%,90%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="113.175390625" y="65" style="font-family: Arial; font-size: 8px;fill: rgb(37%,44%,47%); stroke:none;" transform="translate(0,130) scale(1,-1)">2</text>
+			<path d="M 167.8,78 L 167.8,81 Z" style="stroke: rgb(85%,90%,90%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="165.575390625" y="65" style="font-family: Arial; font-size: 8px;fill: rgb(37%,44%,47%); stroke:none;" transform="translate(0,130) scale(1,-1)">4</text>
+			<path d="M 220.2,78 L 220.2,81 Z" style="stroke: rgb(85%,90%,90%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="217.975390625" y="65" style="font-family: Arial; font-size: 8px;fill: rgb(37%,44%,47%); stroke:none;" transform="translate(0,130) scale(1,-1)">6</text>
+			<path d="M 272.6,78 L 272.6,81 Z" style="stroke: rgb(85%,90%,90%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="270.375390625" y="65" style="font-family: Arial; font-size: 8px;fill: rgb(37%,44%,47%); stroke:none;" transform="translate(0,130) scale(1,-1)">8</text>
+			<path d="M 325,78 L 325,81 Z" style="stroke: rgb(85%,90%,90%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="320.55078125" y="65" style="font-family: Arial; font-size: 8px;fill: rgb(37%,44%,47%); stroke:none;" transform="translate(0,130) scale(1,-1)">10</text>
+			<path d="M 63,81 L 325,81 Z" style="stroke: rgb(37%,44%,47%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 63,81 L 63,255 Z" style="stroke: rgb(37%,44%,47%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="156.160888671875" y="48" style="font-family: Arial; font-size: 9px;fill: rgb(37%,44%,47%); stroke:none;" transform="translate(0,96) scale(1,-1)">Χρόνος τοίχου t (s)</text>
+			<polyline points="63 81, 65.64646 81.43939, 68.29293 81.87879, 70.93939 82.31818, 73.58586 82.75758, 76.23232 83.19697, 78.87879 83.63636, 81.52525 84.07576, 84.17172 84.51515, 86.81818 84.95455, 89.46465 85.39394, 92.11111 85.83333, 94.75758 86.27273, 97.40404 86.71212, 100.0505 87.15152, 102.697 87.59091, 105.3434 88.0303, 107.9899 88.4697, 110.6364 88.90909, 113.2828 89.34848, 115.9293 89.78788, 118.5758 90.22727, 121.2222 90.66667, 123.8687 91.10606, 126.5152 91.54545, 129.1616 91.98485, 131.8081 92.42424, 134.4545 92.86364, 137.101 93.30303, 139.7475 93.74242, 142.3939 94.18182, 145.0404 94.62121, 147.6869 95.06061, 150.3333 95.5, 152.9798 95.93939, 155.6263 96.37879, 158.2727 96.81818, 160.9192 97.25758, 163.5657 97.69697, 166.2121 98.13636, 168.8586 98.57576, 171.5051 99.01515, 174.1515 99.45455, 176.798 99.89394, 179.4444 100.3333, 182.0909 100.7727, 184.7374 101.2121, 187.3838 101.6515, 190.0303 102.0909, 192.6768 102.5303, 195.3232 102.9697, 197.9697 103.4091, 200.6162 103.8485, 203.2626 104.2879, 205.9091 104.7273, 208.5556 105.1667, 211.202 105.6061, 213.8485 106.0455, 216.4949 106.4848, 219.1414 106.9242, 221.7879 107.3636, 224.4343 107.803, 227.0808 108.2424, 229.7273 108.6818, 232.3737 109.1212, 235.0202 109.5606, 237.6667 110, 240.3131 110.4394, 242.9596 110.8788, 245.6061 111.3182, 248.2525 111.7576, 250.899 112.197, 253.5455 112.6364, 256.1919 113.0758, 258.8384 113.5152, 261.4848 113.9545, 264.1313 114.3939, 266.7778 114.8333, 269.4242 115.2727, 272.0707 115.7121, 274.7172 116.1515, 277.3636 116.5909, 280.0101 117.0303, 282.6566 117.4697, 285.303 117.9091, 287.9495 118.3485, 290.596 118.7879, 293.2424 119.2273, 295.8889 119.6667, 298.5354 120.1061, 301.1818 120.5455, 303.8283 120.9848, 306.4747 121.4242, 309.1212 121.8636, 311.7677 122.303, 314.4141 122.7424, 317.0606 123.1818, 319.7071 123.6212, 322.3535 124.0606, 325 124.5" style="stroke: rgb(33%,46%,63%); stroke-linecap: butt; stroke-width: 1.8; fill: None; fill-rule: evenodd;"/>
+			<polyline points="63 81, 65.64646 81.87879, 68.29293 82.75758, 70.93939 83.63636, 73.58586 84.51515, 76.23232 85.39394, 78.87879 86.27273, 81.52525 87.15152, 84.17172 88.0303, 86.81818 88.90909, 89.46465 89.78788, 92.11111 90.66667, 94.75758 91.54545, 97.40404 92.42424, 100.0505 93.30303, 102.697 94.18182, 105.3434 95.06061, 107.9899 95.93939, 110.6364 96.81818, 113.2828 97.69697, 115.9293 98.57576, 118.5758 99.45455, 121.2222 100.3333, 123.8687 101.2121, 126.5152 102.0909, 129.1616 102.9697, 131.8081 103.8485, 134.4545 104.7273, 137.101 105.6061, 139.7475 106.4848, 142.3939 107.3636, 145.0404 108.2424, 147.6869 109.1212, 150.3333 110, 152.9798 110.8788, 155.6263 111.7576, 158.2727 112.6364, 160.9192 113.5152, 163.5657 114.3939, 166.2121 115.2727, 168.8586 116.1515, 171.5051 117.0303, 174.1515 117.9091, 176.798 118.7879, 179.4444 119.6667, 182.0909 120.5455, 184.7374 121.4242, 187.3838 122.303, 190.0303 123.1818, 192.6768 124.0606, 195.3232 124.9394, 197.9697 125.8182, 200.6162 126.697, 203.2626 127.5758, 205.9091 128.4545, 208.5556 129.3333, 211.202 130.2121, 213.8485 131.0909, 216.4949 131.9697, 219.1414 132.8485, 221.7879 133.7273, 224.4343 134.6061, 227.0808 135.4848, 229.7273 136.3636, 232.3737 137.2424, 235.0202 138.1212, 237.6667 139, 240.3131 139.8788, 242.9596 140.7576, 245.6061 141.6364, 248.2525 142.5152, 250.899 143.3939, 253.5455 144.2727, 256.1919 145.1515, 258.8384 146.0303, 261.4848 146.9091, 264.1313 147.7879, 266.7778 148.6667, 269.4242 149.5455, 272.0707 150.4242, 274.7172 151.303, 277.3636 152.1818, 280.0101 153.0606, 282.6566 153.9394, 285.303 154.8182, 287.9495 155.697, 290.596 156.5758, 293.2424 157.4545, 295.8889 158.3333, 298.5354 159.2121, 301.1818 160.0909, 303.8283 160.9697, 306.4747 161.8485, 309.1212 162.7273, 311.7677 163.6061, 314.4141 164.4848, 317.0606 165.3636, 319.7071 166.2424, 322.3535 167.1212, 325 168" style="stroke: rgb(3%,49%,54%); stroke-linecap: butt; stroke-width: 1.8; fill: None; fill-rule: evenodd;"/>
+			<polyline points="63 81, 65.64646 82.75758, 68.29293 84.51515, 70.93939 86.27273, 73.58586 88.0303, 76.23232 89.78788, 78.87879 91.54545, 81.52525 93.30303, 84.17172 95.06061, 86.81818 96.81818, 89.46465 98.57576, 92.11111 100.3333, 94.75758 102.0909, 97.40404 103.8485, 100.0505 105.6061, 102.697 107.3636, 105.3434 109.1212, 107.9899 110.8788, 110.6364 112.6364, 113.2828 114.3939, 115.9293 116.1515, 118.5758 117.9091, 121.2222 119.6667, 123.8687 121.4242, 126.5152 123.1818, 129.1616 124.9394, 131.8081 126.697, 134.4545 128.4545, 137.101 130.2121, 139.7475 131.9697, 142.3939 133.7273, 145.0404 135.4848, 147.6869 137.2424, 150.3333 139, 152.9798 140.7576, 155.6263 142.5152, 158.2727 144.2727, 160.9192 146.0303, 163.5657 147.7879, 166.2121 149.5455, 168.8586 151.303, 171.5051 153.0606, 174.1515 154.8182, 176.798 156.5758, 179.4444 158.3333, 182.0909 160.0909, 184.7374 161.8485, 187.3838 163.6061, 190.0303 165.3636, 192.6768 167.1212, 195.3232 168.8788, 197.9697 170.6364, 200.6162 172.3939, 203.2626 174.1515, 205.9091 175.9091, 208.5556 177.6667, 211.202 179.4242, 213.8485 181.1818, 216.4949 182.9394, 219.1414 184.697, 221.7879 186.4545, 224.4343 188.2121, 227.0808 189.9697, 229.7273 191.7273, 232.3737 193.4848, 235.0202 195.2424, 237.6667 197, 240.3131 198.7576, 242.9596 200.5152, 245.6061 202.2727, 248.2525 204.0303, 250.899 205.7879, 253.5455 207.5455, 256.1919 209.303, 258.8384 211.0606, 261.4848 212.8182, 264.1313 214.5758, 266.7778 216.3333, 269.4242 218.0909, 272.0707 219.8485, 274.7172 221.6061, 277.3636 223.3636, 280.0101 225.1212, 282.6566 226.8788, 285.303 228.6364, 287.9495 230.3939, 290.596 232.1515, 293.2424 233.9091, 295.8889 235.6667, 298.5354 237.4242, 301.1818 239.1818, 303.8283 240.9394, 306.4747 242.697, 309.1212 244.4545, 311.7677 246.2121, 314.4141 247.9697, 317.0606 249.7273, 319.7071 251.4848, 322.3535 253.2424, 325 255" style="stroke: rgb(81%,47%,20%); stroke-linecap: butt; stroke-width: 1.8; fill: None; fill-rule: evenodd;"/>
+			<path d="M 72,246 L 90,246 Z" style="stroke: rgb(33%,46%,63%); stroke-linecap: butt; stroke-width: 1.8;"/>
+			<text x="97" y="243" style="font-family: Arial; font-size: 8.3px;fill: rgb(33%,46%,63%); stroke:none;" transform="translate(0,486) scale(1,-1)">ρ = 0,5</text>
+			<path d="M 72,232 L 90,232 Z" style="stroke: rgb(3%,49%,54%); stroke-linecap: butt; stroke-width: 1.8;"/>
+			<text x="97" y="229" style="font-family: Arial; font-size: 8.3px;fill: rgb(3%,49%,54%); stroke:none;" transform="translate(0,458) scale(1,-1)">ρ = 1</text>
+			<path d="M 72,218 L 90,218 Z" style="stroke: rgb(81%,47%,20%); stroke-linecap: butt; stroke-width: 1.8;"/>
+			<text x="97" y="215" style="font-family: Arial; font-size: 8.3px;fill: rgb(81%,47%,20%); stroke:none;" transform="translate(0,430) scale(1,-1)">ρ = 2</text>
+			<text x="420" y="303" style="font-family: ArialBold; font-size: 11px;fill: rgb(9%,18%,22%); stroke:none;" transform="translate(0,606) scale(1,-1)">B · Ρολόι πράξεων</text>
+			<text x="420" y="276" style="font-family: Arial; font-size: 8.7px;fill: rgb(37%,44%,47%); stroke:none;" transform="translate(0,552) scale(1,-1)">Εσωτερικά βήματα u (πλήθος)</text>
+			<path d="M 420,81 L 675,81 Z" style="stroke: rgb(85%,90%,90%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="408.55078125" y="78.0" style="font-family: Arial; font-size: 8px;fill: rgb(37%,44%,47%); stroke:none;" transform="translate(0,156) scale(1,-1)">0</text>
+			<path d="M 420,124.5 L 675,124.5 Z" style="stroke: rgb(85%,90%,90%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="408.55078125" y="121.5" style="font-family: Arial; font-size: 8px;fill: rgb(37%,44%,47%); stroke:none;" transform="translate(0,243) scale(1,-1)">5</text>
+			<path d="M 420,168 L 675,168 Z" style="stroke: rgb(85%,90%,90%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="404.1015625" y="165.0" style="font-family: Arial; font-size: 8px;fill: rgb(37%,44%,47%); stroke:none;" transform="translate(0,330) scale(1,-1)">10</text>
+			<path d="M 420,211.5 L 675,211.5 Z" style="stroke: rgb(85%,90%,90%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="404.1015625" y="208.5" style="font-family: Arial; font-size: 8px;fill: rgb(37%,44%,47%); stroke:none;" transform="translate(0,417) scale(1,-1)">15</text>
+			<path d="M 420,255 L 675,255 Z" style="stroke: rgb(85%,90%,90%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="404.1015625" y="252.0" style="font-family: Arial; font-size: 8px;fill: rgb(37%,44%,47%); stroke:none;" transform="translate(0,504) scale(1,-1)">20</text>
+			<path d="M 420,78 L 420,81 Z" style="stroke: rgb(85%,90%,90%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="417.775390625" y="65" style="font-family: Arial; font-size: 8px;fill: rgb(37%,44%,47%); stroke:none;" transform="translate(0,130) scale(1,-1)">0</text>
+			<path d="M 471,78 L 471,81 Z" style="stroke: rgb(85%,90%,90%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="468.775390625" y="65" style="font-family: Arial; font-size: 8px;fill: rgb(37%,44%,47%); stroke:none;" transform="translate(0,130) scale(1,-1)">2</text>
+			<path d="M 522,78 L 522,81 Z" style="stroke: rgb(85%,90%,90%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="519.775390625" y="65" style="font-family: Arial; font-size: 8px;fill: rgb(37%,44%,47%); stroke:none;" transform="translate(0,130) scale(1,-1)">4</text>
+			<path d="M 573,78 L 573,81 Z" style="stroke: rgb(85%,90%,90%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="570.775390625" y="65" style="font-family: Arial; font-size: 8px;fill: rgb(37%,44%,47%); stroke:none;" transform="translate(0,130) scale(1,-1)">6</text>
+			<path d="M 624,78 L 624,81 Z" style="stroke: rgb(85%,90%,90%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="621.775390625" y="65" style="font-family: Arial; font-size: 8px;fill: rgb(37%,44%,47%); stroke:none;" transform="translate(0,130) scale(1,-1)">8</text>
+			<path d="M 675,78 L 675,81 Z" style="stroke: rgb(85%,90%,90%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="670.55078125" y="65" style="font-family: Arial; font-size: 8px;fill: rgb(37%,44%,47%); stroke:none;" transform="translate(0,130) scale(1,-1)">10</text>
+			<path d="M 420,81 L 675,81 Z" style="stroke: rgb(37%,44%,47%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 420,81 L 420,255 Z" style="stroke: rgb(37%,44%,47%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="509.660888671875" y="48" style="font-family: Arial; font-size: 9px;fill: rgb(37%,44%,47%); stroke:none;" transform="translate(0,96) scale(1,-1)">Χρόνος τοίχου t (s)</text>
+			<polyline points="420 81, 435.3 81, 435.3 89.7, 450.6 89.7, 450.6 107.1, 491.4 107.1, 491.4 115.8, 496.5 115.8, 496.5 124.5, 499.05 124.5, 499.05 150.6, 534.75 150.6, 534.75 159.3, 560.25 159.3, 560.25 168, 567.9 168, 567.9 202.8, 616.35 202.8, 616.35 211.5, 649.5 211.5, 649.5 228.9, 675 228.9, 675 228.9" style="stroke: rgb(3%,49%,54%); stroke-linecap: butt; stroke-width: 1.8; fill: None; fill-rule: evenodd;"/>
+			<text x="44" y="9" style="font-family: Arial; font-size: 8.3px;fill: rgb(37%,44%,47%); stroke:none;" transform="translate(0,18) scale(1,-1)">Συνθετικό παράδειγμα: τ = ρt. Σε ζωντανή συνομιλία ρ = 1· τα εσωτερικά βήματα δεν ορίζουν τον εξωτερικό χρόνο.</text>
+		</g>
+	</g>
+</svg>

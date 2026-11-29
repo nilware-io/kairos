@@ -1,0 +1,423 @@
+[
+  {
+    "id": "T",
+    "title": "Vaswani et al. (2017). Attention Is All You Need.",
+    "url": "https://arxiv.org/html/1706.03762v7",
+    "note": "Κοινή μαθηματική αφετηρία. Δεν μεταφέρονται τα αποτελέσματα της μετάφρασης στις προτάσεις του Καιρού.",
+    "used_by": [
+      "F00",
+      "P09",
+      "P02",
+      "P03",
+      "P04",
+      "P14"
+    ]
+  },
+  {
+    "id": "TS",
+    "title": "Eldan & Li (2023). TinyStories: How Small Can Language Models Be and Still Speak Coherent English?",
+    "url": "https://arxiv.org/abs/2305.07759",
+    "note": "Αφετηρία μικρού γλωσσικού πειράματος, όχι έτοιμο χρονισμένο corpus ήχου.",
+    "used_by": [
+      "F00"
+    ]
+  },
+  {
+    "id": "Π",
+    "title": "Στέφανος Κορνήλιος Μίτσης Ποιτίδης. Καιρός: πρωτότυπο, 29/11/2026.",
+    "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-607d60e7080c8191812640c8fdf714fb_c486696208f48191add74b57867268d7&account_id=personal",
+    "note": "Πρωτογενής προδιαγραφή των σταδίων και των εκδόσεων του πρωτοτύπου.",
+    "used_by": [
+      "F00",
+      "S01",
+      "S02"
+    ]
+  },
+  {
+    "id": "S1",
+    "title": "Καιρός.md. Κείμενο σχεδιασμού, 29 Νοεμβρίου 2026.",
+    "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-601c478b69548191bec08dac2881e095_c486696208f48191add74b57867268d7&account_id=personal",
+    "note": "Κίνητρο της επιχειρησιακής διερεύνησης. Οι ορισμοί, οι αποδείξεις και τα αριθμητικά παραδείγματα του παρόντος άρθρου διατυπώνονται εδώ αυτοτελώς.",
+    "used_by": [
+      "C00",
+      "P02",
+      "P03",
+      "P04"
+    ]
+  },
+  {
+    "id": "S2",
+    "title": "Καιρός: πρωτότυπο. Κείμενο υλοποίησης, 29 Νοεμβρίου 2026.",
+    "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-607d60e7080c8191812640c8fdf714fb_c486696208f48191add74b57867268d7&account_id=personal",
+    "note": "Αναγνώστηκε από το v2/prototypo.md. Ορίζει τις έννοιες αναφοράς, το K, τις νόρμες, τα εκτός διαγωνίου συνημίτονα, το κανονικοποιημένο σφάλμα Gram και τις συγκρίσεις πριν/μετά. Η κανονικοποίηση και τα όρια ερμηνείας αποσαφηνίζονται στο παρόν άρθρο.",
+    "used_by": [
+      "C00"
+    ]
+  },
+  {
+    "id": "S",
+    "title": "Καιρός: μονάδες, στοίβα και χρόνος προσομοίωσης (29/11/2026)",
+    "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-601c478b69548191bec08dac2881e095_c486696208f48191add74b57867268d7&account_id=personal",
+    "note": "Εσωτερική πηγή απαιτήσεων· ο περιβαλλοντικός κλάδος είναι ρητή σχεδιαστική συμπλήρωση.",
+    "used_by": [
+      "P01"
+    ]
+  },
+  {
+    "id": "T",
+    "title": "Vaswani et al. Attention Is All You Need",
+    "url": "https://arxiv.org/html/1706.03762v7",
+    "note": "Πρωτογενής πηγή για κλιμακωτή προσοχή, πολυκεφαλική αρχιτεκτονική και κωδικοποίηση θέσης.",
+    "used_by": [
+      "P01",
+      "P12",
+      "P13"
+    ]
+  },
+  {
+    "id": "R",
+    "title": "Su et al. RoFormer: Enhanced Transformer with Rotary Position Embedding",
+    "url": "https://arxiv.org/html/2104.09864v5",
+    "note": "Η συνεχής χρονική προσαρμογή είναι πρόταση του παρόντος.",
+    "used_by": [
+      "P01"
+    ]
+  },
+  {
+    "id": "E",
+    "title": "Défossez et al. High Fidelity Neural Audio Compression",
+    "url": "https://arxiv.org/html/2210.13438v1",
+    "note": "Πρωτογενές παράδειγμα κωδικοποιητή, κβαντισμού και αποκωδικοποιητή ήχου· δεν επικυρώνει τη στοίβα του Καιρού.",
+    "used_by": [
+      "P01"
+    ]
+  },
+  {
+    "id": "S1",
+    "title": "Καιρός.md (29/11/2026).",
+    "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-601c478b69548191bec08dac2881e095_c486696208f48191add74b57867268d7&account_id=personal",
+    "note": "Εσωτερική πηγή απαιτήσεων, ιδίως η αναθεώρηση πολλαπλών εκροών στις 12:18.",
+    "used_by": [
+      "P09"
+    ]
+  },
+  {
+    "id": "R1",
+    "title": "Su et al. RoFormer: Enhanced Transformer with Rotary Position Embedding.",
+    "url": "https://arxiv.org/html/2104.09864v5",
+    "note": "Βάση για περιστροφική κωδικοποίηση θέσης. Τα μεταβλητά πολλαπλά ρολόγια εδώ είναι προτεινόμενη επέκταση.",
+    "used_by": [
+      "P02",
+      "P03"
+    ]
+  },
+  {
+    "id": "T",
+    "title": "Vaswani et al. (2017), Attention Is All You Need",
+    "url": "https://arxiv.org/html/1706.03762v7",
+    "note": "Βάση προσοχής και πιθανοτικών εξόδων. Οι κεφαλές χρόνου, η αναθεώρηση και η προεπισκόπηση εδώ είναι προτεινόμενες επεκτάσεις.",
+    "used_by": [
+      "P07",
+      "P05",
+      "P10",
+      "P06",
+      "P11",
+      "S03"
+    ]
+  },
+  {
+    "id": "S1",
+    "title": "Καιρός.md — κείμενο σχεδιασμού, 29/11/2026",
+    "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-601c478b69548191bec08dac2881e095_c486696208f48191add74b57867268d7&account_id=personal",
+    "note": "Ενότητες πρόβλεψης, παρελθοντικής αναθεώρησης και αβεβαιότητας ανά ορίζοντα.",
+    "used_by": [
+      "P07",
+      "P06",
+      "P11"
+    ]
+  },
+  {
+    "id": "K",
+    "title": "Καιρός.md, κείμενο σχεδιασμού 29 Νοεμβρίου 2026",
+    "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-601c478b69548191bec08dac2881e095_c486696208f48191add74b57867268d7&account_id=personal",
+    "note": "Προέλευση της ιδέας: κτύπος, τροφοδοσία και εσωτερικό ρολόι επεξεργασίας. Εσωτερικό προσχέδιο, όχι δημοσιευμένη πειραματική απόδειξη.",
+    "used_by": [
+      "P05",
+      "P10"
+    ]
+  },
+  {
+    "id": "R3",
+    "title": "Acebrón et al. (2005). The Kuramoto model: A simple paradigm for synchronization phenomena.",
+    "url": "https://diposit.ub.edu/server/api/core/bitstreams/62e31955-cfc1-4a30-b136-75e1f9791864/content",
+    "note": "Υπόβαθρο σύζευξης φάσης και συγχρονισμού. Δεν αποτελεί εμπειρική απόδειξη για ανθρώπινη συνομιλία.",
+    "used_by": [
+      "P03",
+      "P04",
+      "P14"
+    ]
+  },
+  {
+    "id": "R2",
+    "title": "Hu et al. (2021), LoRA: Low-Rank Adaptation of Large Language Models",
+    "url": "https://arxiv.org/html/2106.09685v2",
+    "note": "Παγωμένα βασικά βάρη και προσθετική μεταβολή χαμηλού βαθμού· όχι τεκμηρίωση των κύκλων ενσωμάτωσης.",
+    "used_by": [
+      "P06",
+      "P11"
+    ]
+  },
+  {
+    "id": "T",
+    "title": "Vaswani et al. — Attention Is All You Need (2017)",
+    "url": "https://arxiv.org/html/1706.03762v7",
+    "note": "Βάση για scaled dot-product attention, multi-head attention και υπολειμματικά επίπεδα. Η πηγή δεν τεκμηριώνει τη συγκεκριμένη πύλη κινδύνου του Καιρού.",
+    "used_by": [
+      "P08"
+    ]
+  },
+  {
+    "id": "K17",
+    "title": "Καιρός — Άτλαντας διαγραμμάτων και εξισώσεων, διάγραμμα 17",
+    "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-601c478b69548191bec08dac2881e095_c486696208f48191add74b57867268d7&account_id=personal",
+    "note": "Εσωτερική πρόταση σχεδιασμού: Βραχυκύκλωμα με ελεγχόμενο σφάλμα. Δεν αποτελεί εμπειρικό αποτέλεσμα.",
+    "used_by": [
+      "P08"
+    ]
+  },
+  {
+    "id": "R4",
+    "title": "Bethlehem et al. (2022), Brain charts for the human lifespan",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9021021/",
+    "note": "Πηγή μορφομετρικών ορόσημων και διαστημάτων εμπιστοσύνης. Δεν αποκτήθηκαν πλήρεις αξιοποιήσιμες αριθμητικές καμπύλες για την παρούσα εργασία.",
+    "used_by": [
+      "P11"
+    ]
+  },
+  {
+    "id": "S",
+    "title": "Καιρός: περιβαλλοντικός καιρός και πρόβλεψη πόρων (29/11/2026)",
+    "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-601c478b69548191bec08dac2881e095_c486696208f48191add74b57867268d7&account_id=personal",
+    "note": "Πηγή της προτεινόμενης σύνδεσης μικρών, μεσαίων και μεγάλων οριζόντων.",
+    "used_by": [
+      "P12"
+    ]
+  },
+  {
+    "id": "C",
+    "title": "Radovanovic et al. Carbon-Aware Computing for Datacenters",
+    "url": "https://arxiv.org/pdf/2106.11750",
+    "note": "Πρωτογενής περιγραφή χρονικής μετατόπισης ευέλικτων φορτίων με προβλέψεις άνθρακα και ζήτησης· δεν τεκμηριώνει αποτελέσματα για τον Καιρό.",
+    "used_by": [
+      "P12"
+    ]
+  },
+  {
+    "id": "S",
+    "title": "Καιρός: δέκτης καιρού και μελλοντική οπτική ιεραρχία (29/11/2026)",
+    "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-601c478b69548191bec08dac2881e095_c486696208f48191add74b57867268d7&account_id=personal",
+    "note": "Πηγή απαιτήσεων για παλμό, αναπνοή, νέα αισθητήρια και συναίνεση. Δεν παρέχει πλήρες μοντέλο του Τηλεσυναισθήματος.",
+    "used_by": [
+      "P13"
+    ]
+  },
+  {
+    "id": "K",
+    "title": "Acebrón et al. The Kuramoto model: A simple paradigm for synchronization phenomena",
+    "url": "https://diposit.ub.edu/server/api/core/bitstreams/62e31955-cfc1-4a30-b136-75e1f9791864/content",
+    "note": "Πηγή για συζευγμένους ταλαντωτές φάσης. Δεν τεκμηριώνει συναισθηματική ερμηνεία ή αποτελεσματικότητα του δέκτη.",
+    "used_by": [
+      "P13"
+    ]
+  },
+  {
+    "id": "S2",
+    "title": "Brief για τον Στυλιανό - Καιρός.md",
+    "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-949b8c213fd08191bc32bc410acee549_c486696208f48191add74b57867268d7&account_id=personal",
+    "note": "Η διατύπωση για δίκτυο από ταλαντωτές αποτελεί την αφετηρία αυτής της εναλλακτικής.",
+    "used_by": [
+      "P14"
+    ]
+  },
+  {
+    "id": "1",
+    "title": "RUBATO: Decoupled Clocks Allow Full-Duplex Models to Think as Fast as They Can",
+    "url": "https://arxiv.org/abs/2610.14299",
+    "note": "Αντιπαραβολή στο επίπεδο της διαθέσιμης περίληψης.",
+    "used_by": [
+      "V00"
+    ]
+  },
+  {
+    "id": "2",
+    "title": "TEMPO: Temporally-grounded Multi-task Post-training for Large Audio-Language Models",
+    "url": "https://arxiv.org/abs/2608.29999",
+    "note": "Αντιπαραβολή στο επίπεδο της διαθέσιμης περίληψης.",
+    "used_by": [
+      "V00"
+    ]
+  },
+  {
+    "id": "3",
+    "title": "Moshi: a speech-text foundation model for real-time dialogue",
+    "url": "https://arxiv.org/html/2410.00037v2",
+    "note": "Βιβλιογραφική αντιπαραβολή στη σχετική ενότητα.",
+    "used_by": [
+      "V00"
+    ]
+  },
+  {
+    "id": "4",
+    "title": "RoFormer: Enhanced Transformer with Rotary Position Embedding",
+    "url": "https://arxiv.org/html/2104.09864v5",
+    "note": "Βιβλιογραφική αντιπαραβολή στη σχετική ενότητα.",
+    "used_by": [
+      "V00"
+    ]
+  },
+  {
+    "id": "5",
+    "title": "Confident Adaptive Language Modeling",
+    "url": "https://arxiv.org/html/2207.07061v2",
+    "note": "Βιβλιογραφική αντιπαραβολή στη σχετική ενότητα.",
+    "used_by": [
+      "V00"
+    ]
+  },
+  {
+    "id": "6",
+    "title": "Mixture-of-Depths: Dynamically allocating compute in transformer-based language models",
+    "url": "https://arxiv.org/html/2404.02258v1",
+    "note": "Βιβλιογραφική αντιπαραβολή στη σχετική ενότητα.",
+    "used_by": [
+      "V00"
+    ]
+  },
+  {
+    "id": "7",
+    "title": "StruQ: Defending Against Prompt Injection with Structured Queries",
+    "url": "https://arxiv.org/html/2402.06363v2",
+    "note": "Βιβλιογραφική αντιπαραβολή στη σχετική ενότητα.",
+    "used_by": [
+      "V00"
+    ]
+  },
+  {
+    "id": "8",
+    "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+    "url": "https://arxiv.org/html/2106.09685v2",
+    "note": "Βιβλιογραφική αντιπαραβολή στη σχετική ενότητα.",
+    "used_by": [
+      "V00"
+    ]
+  },
+  {
+    "id": "9",
+    "title": "Carbon-Aware Computing for Datacenters",
+    "url": "https://arxiv.org/pdf/2106.11750",
+    "note": "Βιβλιογραφική αντιπαραβολή στη σχετική ενότητα.",
+    "used_by": [
+      "V00"
+    ]
+  },
+  {
+    "id": "S2",
+    "title": "Καιρός: πρωτότυπο — πρωτογενές κείμενο, 29 Νοεμβρίου 2026",
+    "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-607d60e7080c8191812640c8fdf714fb_c486696208f48191add74b57867268d7&account_id=personal",
+    "note": "Αναγνώστηκε αυτούσιο από v2/prototypo.md. Κύρια πηγή σταδίων, δεδομένων, συγκριτών και ανθρώπινων πυλών.",
+    "used_by": [
+      "T00"
+    ]
+  },
+  {
+    "id": "S1",
+    "title": "Καιρός.md — γενικός σχεδιασμός",
+    "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-601c478b69548191bec08dac2881e095_c486696208f48191add74b57867268d7&account_id=personal",
+    "note": "Πηγή των πέντε ιστοριών και της γενικής αρχιτεκτονικής.",
+    "used_by": [
+      "T00"
+    ]
+  },
+  {
+    "id": "C00",
+    "title": "C00 · Πότε είναι ορθοκανονικές οι δομικές μονάδες;",
+    "url": "",
+    "note": "Ακριβείς συμβάσεις raw/normalized Gram, νορμών, drift και περιορισμών ερμηνείας.",
+    "used_by": [
+      "T00"
+    ]
+  },
+  {
+    "id": "G",
+    "title": "Γράφος εξαρτήσεων της δεύτερης έκδοσης",
+    "url": "",
+    "note": "v2/graph.json. Οι εξαρτήσεις ερευνητικών μπλοκ δεν αντικαθιστούν τη σταδιακή προδιαγραφή της v0.",
+    "used_by": [
+      "T00"
+    ]
+  },
+  {
+    "id": "T",
+    "title": "Vaswani et al. Attention Is All You Need (2017).",
+    "url": "https://arxiv.org/html/1706.03762v7",
+    "note": "Κοινός υπολογιστικός πυρήνας των Α και Β.",
+    "used_by": [
+      "S01",
+      "S02"
+    ]
+  },
+  {
+    "id": "P01",
+    "title": "P01 · Χρόνος ως θέση σε μια ιεραρχική στοίβα ήχου",
+    "url": "",
+    "note": "Συμβόλαιο μονάδων, χρονικών σφραγίδων και επιπέδων της παρούσας συλλογής.",
+    "used_by": [
+      "S03"
+    ]
+  },
+  {
+    "id": "P09",
+    "title": "P09 · Προσοχή με εξουσιοδοτημένη επιρροή",
+    "url": "",
+    "note": "Ετικέτες επιτρεπόμενου κοινού και έλεγχος δεδομένων μαζί με πλευρικές διαδρομές.",
+    "used_by": [
+      "S03"
+    ]
+  },
+  {
+    "id": "P14",
+    "title": "P14 · Όταν οι υπολογιστικές μονάδες είναι ταλαντωτές",
+    "url": "",
+    "note": "Προτεινόμενο μιγαδικό κελί, αριθμητική ολοκλήρωση και όρια της ιδιότητας διάχυσης.",
+    "used_by": [
+      "S03"
+    ]
+  },
+  {
+    "id": "P07",
+    "title": "P07 · Προεπισκόπηση περιεχομένου και χρόνου",
+    "url": "",
+    "note": "Στόχοι πιθανοτήτων, λογοκρισία, αναθεώρηση και βαθμονόμηση· οι κεφαλές εδώ προσαρμόζονται στη Γ.",
+    "used_by": [
+      "S03"
+    ]
+  },
+  {
+    "id": "P10",
+    "title": "P10 · Πότε να μιλά και πότε να σωπαίνει",
+    "url": "",
+    "note": "Χρονική πολιτική έναρξης σε πραγματικά δευτερόλεπτα και περιορισμοί επιλεξιμότητας.",
+    "used_by": [
+      "S03"
+    ]
+  },
+  {
+    "id": "P05",
+    "title": "P05 · Κτύπος εκτέλεσης και κατανομή υπολογισμού",
+    "url": "",
+    "note": "Στιγμιότυπα, φυσικοί προϋπολογισμοί, εξαρτήσεις και ατομική περάτωση.",
+    "used_by": [
+      "S03"
+    ]
+  }
+]

@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="720" height="405" preserveAspectRatio="xMinYMin meet" viewBox="0 0 720 405" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="720" height="405"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-405)" style="clip-path: url(#clip)">
+		<g transform="">
+			<text x="10" y="382" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 15px;fill: rgb(9%,24%,28%); stroke:none;" transform="translate(0,764) scale(1,-1)">Γραμμή: άρθρο       Στήλη: άμεσο προαπαιτούμενο</text>
+			<text x="208.2138671875" y="353" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(32%,41%,47%); stroke:none;" transform="translate(0,706) scale(1,-1)">P01</text>
+			<text x="243.2138671875" y="353" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(32%,41%,47%); stroke:none;" transform="translate(0,706) scale(1,-1)">P09</text>
+			<text x="278.2138671875" y="353" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(32%,41%,47%); stroke:none;" transform="translate(0,706) scale(1,-1)">P02</text>
+			<text x="313.2138671875" y="353" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(32%,41%,47%); stroke:none;" transform="translate(0,706) scale(1,-1)">P07</text>
+			<text x="348.2138671875" y="353" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(32%,41%,47%); stroke:none;" transform="translate(0,706) scale(1,-1)">P05</text>
+			<text x="383.2138671875" y="353" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(32%,41%,47%); stroke:none;" transform="translate(0,706) scale(1,-1)">P10</text>
+			<text x="418.2138671875" y="353" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(32%,41%,47%); stroke:none;" transform="translate(0,706) scale(1,-1)">P03</text>
+			<text x="453.2138671875" y="353" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(32%,41%,47%); stroke:none;" transform="translate(0,706) scale(1,-1)">P04</text>
+			<text x="488.2138671875" y="353" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(32%,41%,47%); stroke:none;" transform="translate(0,706) scale(1,-1)">P06</text>
+			<text x="523.2138671875" y="353" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(32%,41%,47%); stroke:none;" transform="translate(0,706) scale(1,-1)">P08</text>
+			<text x="558.2138671875" y="353" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(32%,41%,47%); stroke:none;" transform="translate(0,706) scale(1,-1)">P11</text>
+			<text x="593.2138671875" y="353" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(32%,41%,47%); stroke:none;" transform="translate(0,706) scale(1,-1)">P12</text>
+			<text x="628.2138671875" y="353" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(32%,41%,47%); stroke:none;" transform="translate(0,706) scale(1,-1)">P13</text>
+			<text x="663.2138671875" y="353" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(32%,41%,47%); stroke:none;" transform="translate(0,706) scale(1,-1)">P14</text>
+			<text x="10" y="334" style="font-family: Arial, sans-serif; font-size: 12px;fill: rgb(9%,24%,28%); stroke:none;" transform="translate(0,668) scale(1,-1)">P01   Μονάδες και χρόνος</text>
+			<rect x="202" y="330" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(89%,93%,92%); fill-rule: evenodd;"/>
+			<rect x="237" y="330" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="272" y="330" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="307" y="330" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="342" y="330" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="377" y="330" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="412" y="330" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="447" y="330" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="482" y="330" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="517" y="330" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="552" y="330" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="587" y="330" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="622" y="330" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="657" y="330" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<text x="10" y="311" style="font-family: Arial, sans-serif; font-size: 12px;fill: rgb(9%,24%,28%); stroke:none;" transform="translate(0,622) scale(1,-1)">P09   Δικαιώματα</text>
+			<rect x="202" y="307" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="237" y="307" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(89%,93%,92%); fill-rule: evenodd;"/>
+			<rect x="272" y="307" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="307" y="307" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="342" y="307" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="377" y="307" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="412" y="307" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="447" y="307" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="482" y="307" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="517" y="307" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="552" y="307" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="587" y="307" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="622" y="307" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="657" y="307" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<text x="10" y="288" style="font-family: Arial, sans-serif; font-size: 12px;fill: rgb(9%,24%,28%); stroke:none;" transform="translate(0,576) scale(1,-1)">P02   Κωδικοποίηση θέσης</text>
+			<rect x="202" y="284" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="214.941162109375" y="288" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,576) scale(1,-1)">1</text>
+			<rect x="237" y="284" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="272" y="284" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(89%,93%,92%); fill-rule: evenodd;"/>
+			<rect x="307" y="284" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="342" y="284" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="377" y="284" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="412" y="284" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="447" y="284" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="482" y="284" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="517" y="284" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="552" y="284" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="587" y="284" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="622" y="284" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="657" y="284" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<text x="10" y="265" style="font-family: Arial, sans-serif; font-size: 12px;fill: rgb(9%,24%,28%); stroke:none;" transform="translate(0,530) scale(1,-1)">P07   Προεπισκόπηση</text>
+			<rect x="202" y="261" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="214.941162109375" y="265" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,530) scale(1,-1)">1</text>
+			<rect x="237" y="261" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="249.941162109375" y="265" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,530) scale(1,-1)">1</text>
+			<rect x="272" y="261" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="307" y="261" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(89%,93%,92%); fill-rule: evenodd;"/>
+			<rect x="342" y="261" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="377" y="261" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="412" y="261" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="447" y="261" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="482" y="261" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="517" y="261" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="552" y="261" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="587" y="261" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="622" y="261" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="657" y="261" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<text x="10" y="242" style="font-family: Arial, sans-serif; font-size: 12px;fill: rgb(9%,24%,28%); stroke:none;" transform="translate(0,484) scale(1,-1)">P05   Κτύπος και πόροι</text>
+			<rect x="202" y="238" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="214.941162109375" y="242" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,484) scale(1,-1)">1</text>
+			<rect x="237" y="238" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="249.941162109375" y="242" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,484) scale(1,-1)">1</text>
+			<rect x="272" y="238" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="307" y="238" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="342" y="238" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(89%,93%,92%); fill-rule: evenodd;"/>
+			<rect x="377" y="238" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="412" y="238" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="447" y="238" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="482" y="238" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="517" y="238" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="552" y="238" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="587" y="238" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="622" y="238" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="657" y="238" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<text x="10" y="219" style="font-family: Arial, sans-serif; font-size: 12px;fill: rgb(9%,24%,28%); stroke:none;" transform="translate(0,438) scale(1,-1)">P10   Έναρξη εκροής</text>
+			<rect x="202" y="215" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="237" y="215" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="249.941162109375" y="219" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,438) scale(1,-1)">1</text>
+			<rect x="272" y="215" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="307" y="215" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="319.941162109375" y="219" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,438) scale(1,-1)">1</text>
+			<rect x="342" y="215" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="377" y="215" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(89%,93%,92%); fill-rule: evenodd;"/>
+			<rect x="412" y="215" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="447" y="215" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="482" y="215" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="517" y="215" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="552" y="215" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="587" y="215" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="622" y="215" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="657" y="215" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<text x="10" y="196" style="font-family: Arial, sans-serif; font-size: 12px;fill: rgb(9%,24%,28%); stroke:none;" transform="translate(0,392) scale(1,-1)">P03   Συντονισμός</text>
+			<rect x="202" y="192" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="237" y="192" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="272" y="192" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="284.941162109375" y="196" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,392) scale(1,-1)">1</text>
+			<rect x="307" y="192" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="342" y="192" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="377" y="192" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="412" y="192" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(89%,93%,92%); fill-rule: evenodd;"/>
+			<rect x="447" y="192" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="482" y="192" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="517" y="192" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="552" y="192" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="587" y="192" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="622" y="192" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="657" y="192" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<text x="10" y="173" style="font-family: Arial, sans-serif; font-size: 12px;fill: rgb(9%,24%,28%); stroke:none;" transform="translate(0,346) scale(1,-1)">P04   Θυρίδες μνήμης</text>
+			<rect x="202" y="169" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="237" y="169" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="272" y="169" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="284.941162109375" y="173" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,346) scale(1,-1)">1</text>
+			<rect x="307" y="169" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="342" y="169" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="377" y="169" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="412" y="169" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="447" y="169" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(89%,93%,92%); fill-rule: evenodd;"/>
+			<rect x="482" y="169" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="517" y="169" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="552" y="169" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="587" y="169" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="622" y="169" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="657" y="169" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<text x="10" y="150" style="font-family: Arial, sans-serif; font-size: 12px;fill: rgb(9%,24%,28%); stroke:none;" transform="translate(0,300) scale(1,-1)">P06   Ενσωμάτωση</text>
+			<rect x="202" y="146" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="237" y="146" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="249.941162109375" y="150" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,300) scale(1,-1)">1</text>
+			<rect x="272" y="146" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="284.941162109375" y="150" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,300) scale(1,-1)">1</text>
+			<rect x="307" y="146" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="342" y="146" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="354.941162109375" y="150" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,300) scale(1,-1)">1</text>
+			<rect x="377" y="146" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="412" y="146" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="447" y="146" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="482" y="146" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(89%,93%,92%); fill-rule: evenodd;"/>
+			<rect x="517" y="146" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="552" y="146" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="587" y="146" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="622" y="146" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="657" y="146" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<text x="10" y="127" style="font-family: Arial, sans-serif; font-size: 12px;fill: rgb(9%,24%,28%); stroke:none;" transform="translate(0,254) scale(1,-1)">P08   Επιλογή βάθους</text>
+			<rect x="202" y="123" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="237" y="123" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="272" y="123" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="307" y="123" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="319.941162109375" y="127" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,254) scale(1,-1)">1</text>
+			<rect x="342" y="123" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="354.941162109375" y="127" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,254) scale(1,-1)">1</text>
+			<rect x="377" y="123" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="412" y="123" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="447" y="123" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="482" y="123" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="517" y="123" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(89%,93%,92%); fill-rule: evenodd;"/>
+			<rect x="552" y="123" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="587" y="123" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="622" y="123" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="657" y="123" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<text x="10" y="104" style="font-family: Arial, sans-serif; font-size: 12px;fill: rgb(9%,24%,28%); stroke:none;" transform="translate(0,208) scale(1,-1)">P11   Χωρητικότητα</text>
+			<rect x="202" y="100" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="237" y="100" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="272" y="100" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="307" y="100" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="342" y="100" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="377" y="100" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="412" y="100" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="447" y="100" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="482" y="100" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="494.941162109375" y="104" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,208) scale(1,-1)">1</text>
+			<rect x="517" y="100" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="552" y="100" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(89%,93%,92%); fill-rule: evenodd;"/>
+			<rect x="587" y="100" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="622" y="100" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="657" y="100" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<text x="10" y="81" style="font-family: Arial, sans-serif; font-size: 12px;fill: rgb(9%,24%,28%); stroke:none;" transform="translate(0,162) scale(1,-1)">P12   Σχεδιασμός πόρων</text>
+			<rect x="202" y="77" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="237" y="77" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="272" y="77" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="307" y="77" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="342" y="77" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="354.941162109375" y="81" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,162) scale(1,-1)">1</text>
+			<rect x="377" y="77" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="412" y="77" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="447" y="77" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="482" y="77" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="517" y="77" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="552" y="77" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="587" y="77" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(89%,93%,92%); fill-rule: evenodd;"/>
+			<rect x="622" y="77" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="657" y="77" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<text x="10" y="58" style="font-family: Arial, sans-serif; font-size: 12px;fill: rgb(9%,24%,28%); stroke:none;" transform="translate(0,116) scale(1,-1)">P13   Αισθητήρες</text>
+			<rect x="202" y="54" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="214.941162109375" y="58" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,116) scale(1,-1)">1</text>
+			<rect x="237" y="54" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="249.941162109375" y="58" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,116) scale(1,-1)">1</text>
+			<rect x="272" y="54" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="307" y="54" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="342" y="54" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="377" y="54" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="412" y="54" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="424.941162109375" y="58" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,116) scale(1,-1)">1</text>
+			<rect x="447" y="54" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="482" y="54" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="517" y="54" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="552" y="54" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="587" y="54" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="622" y="54" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(89%,93%,92%); fill-rule: evenodd;"/>
+			<rect x="657" y="54" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<text x="10" y="35" style="font-family: Arial, sans-serif; font-size: 12px;fill: rgb(9%,24%,28%); stroke:none;" transform="translate(0,70) scale(1,-1)">P14   Δυναμικός πυρήνας</text>
+			<rect x="202" y="31" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="214.941162109375" y="35" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,70) scale(1,-1)">1</text>
+			<rect x="237" y="31" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="249.941162109375" y="35" style="font-family: Arial, sans-serif; font-weight: bold; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,70) scale(1,-1)">1</text>
+			<rect x="272" y="31" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="307" y="31" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="342" y="31" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="377" y="31" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="412" y="31" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="447" y="31" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="482" y="31" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="517" y="31" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="552" y="31" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="587" y="31" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="622" y="31" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<rect x="657" y="31" width="32" height="16" style="stroke: rgb(84%,89%,89%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(89%,93%,92%); fill-rule: evenodd;"/>
+			<text x="10" y="13" style="font-family: Arial, sans-serif; font-size: 11px;fill: rgb(9%,24%,28%); stroke:none;" transform="translate(0,26) scale(1,-1)">1 = άμεση εξάρτηση. Οι έμμεσες προκύπτουν αναδρομικά. Η κοινή βάση F00 προηγείται.</text>
+		</g>
+	</g>
+</svg>

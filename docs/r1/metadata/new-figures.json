@@ -1,0 +1,43 @@
+{
+  "N01": {
+    "id": "N01",
+    "title": "Ποιες μονάδες χρειάζεται κάθε άρθρο",
+    "kind": "conceptual_diagram"
+  },
+  "N02": {
+    "id": "N02",
+    "title": "Τρεις κατασκευές από κοινές μονάδες",
+    "kind": "conceptual_diagram"
+  },
+  "N03": {
+    "id": "N03",
+    "title": "Οι τέσσερις αντιθέσεις ενός πειράματος 2 × 2",
+    "kind": "constructed_exact_example"
+  },
+  "N04": {
+    "id": "N04",
+    "title": "Μετρημένη log-loss στη συνθετική επικύρωση",
+    "kind": "results_figure",
+    "source": "experiment-results.json",
+    "metric": "aggregate out-of-fold binary log loss in nats per decision; lower is better",
+    "groups": 100,
+    "folds": 5,
+    "decisions": 12800,
+    "series": {
+      "main": {
+        "S": 0.6870994600649383,
+        "S_W": 0.5909271246499411,
+        "S_P": 0.6488808784175462,
+        "S_W_P": 0.5436551323831874
+      },
+      "timing_null": {
+        "S": 0.6818393139599719,
+        "S_W": 0.6824176660419218,
+        "S_P": 0.6819033004741706,
+        "S_W_P": 0.6824820638761585
+      }
+    },
+    "scope": "Measured results of a synthetic logistic feature-recovery validation; not a Transformer or prototype-stage experiment.",
+    "comparison": "Same feature sets and group split, separately generated main and timing-null targets; connecting marks do not denote a causal effect or confidence interval."
+  }
+}

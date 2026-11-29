@@ -1,0 +1,16 @@
+{
+  "id": "SRC",
+  "title": "Καιρός: πρωτότυπο — αυτούσια πηγή",
+  "pdf": "C:\\Users\\nanotekt\\Documents\\Codex\\2026-11-29\\new-chat-3\\v2\\output\\papers\\SRC.pdf",
+  "markdown": "C:\\Users\\nanotekt\\Documents\\Codex\\2026-11-29\\new-chat-3\\v2\\output\\papers\\SRC.md",
+  "source": "C:\\Users\\nanotekt\\Documents\\Codex\\2026-11-29\\new-chat-3\\v2\\prototypo.md",
+  "pages": 3,
+  "equations": 0,
+  "figures": 0,
+  "size_bytes": 101576,
+  "verbatim_source_bytes": 14497,
+  "verbatim_source_sha256": "f24cc5faf632d592a8483add851cb240e9044dc38f2dd5e65d54a7f500312339",
+  "all_nonwhitespace_characters_preserved": true,
+  "pdf_text_roundtrip_verified": true,
+  "source_url": "https://chatgpt.com/library?file_id=libfile_fde3_f-607d60e7080c8191812640c8fdf714fb_c486696208f48191add74b57867268d7&account_id=personal"
+}
