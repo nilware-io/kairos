@@ -1,0 +1,15 @@
+{
+  "volume_pages": 177,
+  "volume_sha256": "3326a1ebda9a16b96af39d97ee6b15a5a9ccee790622dcaabea0f18a96f4bccb",
+  "parts": 24,
+  "atlas_diagrams": 32,
+  "toc_destinations_checked": 57,
+  "all_part_and_figure_starts_linked": true,
+  "canonical_source_sha256": {
+    "Καιρός r3.md": "d62f843225b4db9c8be7826b3446f24f8e18bd7c530034853ec7c96e01f21c9c",
+    "Καιρός πρωτότυπο r3.md": "fb7cf9cb13ba3191a8790e55edaca192db5e09a2ce36b2cb6d755b0bb0b34ec9"
+  },
+  "volume_pages_compared_at_72_dpi": 177,
+  "figure_pdfs_compared_at_72_dpi": 32,
+  "all_comparisons_identical": true
+}
