@@ -1,0 +1,28 @@
+{
+  "sources": [
+    {
+      "id": "S1",
+      "file": "sources/Καιρός r4.md",
+      "date": "30/11/2026",
+      "bytes": 132043,
+      "sha256": "dddb588f6b74da79b0fc38dd2eed6922c2ce5bdf01ad2bd680722b56695663e8",
+      "header_date": "29/11/2026"
+    },
+    {
+      "id": "S2",
+      "file": "sources/Καιρός πρωτότυπο r4.md",
+      "date": "30/11/2026",
+      "bytes": 23114,
+      "sha256": "bca838456f4ac288fb6ea4db75f62ef8661d950dea6c814ac47aa607c7882e32",
+      "header_date": "29/11/2026"
+    },
+    {
+      "id": "S3",
+      "file": "sources/Brief για τον Στυλιανό - Καιρός.md",
+      "date": "29/11/2026",
+      "bytes": 4508,
+      "sha256": "142e0a4951c767f3175a98d008647c9229a0330e2d3ed33e8f15c70a71140be5"
+    }
+  ],
+  "prototype_alias": "prototypo.md"
+}

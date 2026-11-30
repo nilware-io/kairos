@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "entries": 481,
+  "pages": 481,
+  "files": {
+    "equations.pdf": "f5bd62ddbdfc0f60b1f953275ebce46d2852e6856fb49ddf314ae0eedbfe9168",
+    "index.json": "5af026601658184f2a7ed81c17a2253863539cf08078207d21a4f61267e5344a",
+    "requests.json": "d587b639cd066280ee3aaaa2d6a9e5a8eedf2a971f771da804e2249a95a25974"
+  },
+  "scope": "Published r4 article, atlas, diagram and inline equation assets, including inherited r2 and r3 assets.",
+  "preservation": "Page content streams, media boxes and embedded font resources retained; container metadata replaced; source cache untouched",
+  "runtime": "Python only in default cache-only mode; optional stock npm packages for new keys"
+}
