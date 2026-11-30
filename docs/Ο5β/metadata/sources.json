@@ -1,0 +1,28 @@
+{
+  "sources": [
+    {
+      "id": "S1",
+      "file": "sources/Καιρός Ο5β.md",
+      "date": "30/11/2026",
+      "bytes": 233303,
+      "sha256": "2a5619b13c0affb3fc4925969b510c94b8b9c2090ca466f3c5eaf620a8f27aea",
+      "header_date": "29/11/2026"
+    },
+    {
+      "id": "S2",
+      "file": "sources/ΚΑΙΡΟΣ πρωτότυπο (kairos) Ο5β.md",
+      "date": "30/11/2026",
+      "bytes": 29780,
+      "sha256": "cd92f921d04016773941f076e910663dc1901bc3669d8eaadb5d3a91175f314d",
+      "header_date": "29/11/2026"
+    },
+    {
+      "id": "S3",
+      "file": "sources/Brief για τον Στυλιανό - Καιρός.md",
+      "date": "29/11/2026",
+      "bytes": 4508,
+      "sha256": "142e0a4951c767f3175a98d008647c9229a0330e2d3ed33e8f15c70a71140be5"
+    }
+  ],
+  "prototype_alias": "prototypo.md"
+}
