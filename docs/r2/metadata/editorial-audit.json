@@ -1,0 +1,117 @@
+{
+  "documents": [
+    {
+      "name": "atlas_content.json",
+      "changed_fields": 23,
+      "equations_preserved": true
+    },
+    {
+      "name": "C00.json",
+      "changed_fields": 3,
+      "equations_preserved": true
+    },
+    {
+      "name": "F00.json",
+      "changed_fields": 7,
+      "equations_preserved": true
+    },
+    {
+      "name": "P01.json",
+      "changed_fields": 10,
+      "equations_preserved": true
+    },
+    {
+      "name": "P02.json",
+      "changed_fields": 8,
+      "equations_preserved": true
+    },
+    {
+      "name": "P03.json",
+      "changed_fields": 3,
+      "equations_preserved": true
+    },
+    {
+      "name": "P04.json",
+      "changed_fields": 1,
+      "equations_preserved": true
+    },
+    {
+      "name": "P05.json",
+      "changed_fields": 10,
+      "equations_preserved": true
+    },
+    {
+      "name": "P06.json",
+      "changed_fields": 10,
+      "equations_preserved": true
+    },
+    {
+      "name": "P07.json",
+      "changed_fields": 2,
+      "equations_preserved": true
+    },
+    {
+      "name": "P08.json",
+      "changed_fields": 1,
+      "equations_preserved": true
+    },
+    {
+      "name": "P09.json",
+      "changed_fields": 9,
+      "equations_preserved": true
+    },
+    {
+      "name": "P10.json",
+      "changed_fields": 2,
+      "equations_preserved": true
+    },
+    {
+      "name": "P11.json",
+      "changed_fields": 4,
+      "equations_preserved": true
+    },
+    {
+      "name": "P12.json",
+      "changed_fields": 3,
+      "equations_preserved": true
+    },
+    {
+      "name": "P13.json",
+      "changed_fields": 3,
+      "equations_preserved": true
+    },
+    {
+      "name": "P14.json",
+      "changed_fields": 7,
+      "equations_preserved": true
+    },
+    {
+      "name": "S01.json",
+      "changed_fields": 2,
+      "equations_preserved": true
+    },
+    {
+      "name": "S02.json",
+      "changed_fields": 5,
+      "equations_preserved": true
+    },
+    {
+      "name": "S03.json",
+      "changed_fields": 6,
+      "equations_preserved": true
+    },
+    {
+      "name": "T00.json",
+      "changed_fields": 6,
+      "equations_preserved": true
+    },
+    {
+      "name": "V00.json",
+      "changed_fields": 2,
+      "equations_preserved": true
+    }
+  ],
+  "errors": [],
+  "leftovers": [],
+  "strict_internal_entries": 31
+}

@@ -1,0 +1,19 @@
+{
+  "pdf_pages": 166,
+  "paper_pdf_parts": 24,
+  "figure_pdfs": 28,
+  "page_and_figure_map_identical": true,
+  "page_labels_identical": true,
+  "toc_and_figure_map_destinations_matched": 53,
+  "different_text_pages_ignoring_whitespace": [],
+  "raster_comparison": {
+    "renderer": "PDFium",
+    "scale": 1.0,
+    "resolution_dpi": 72,
+    "volume_pages_with_pixel_differences": [],
+    "figure_pdfs_with_pixel_differences": {}
+  },
+  "published_volume_sha256": "b7629009c2af03643bc8e41e0b7de59e9f41db439214390c4afb2c9984456674",
+  "build_command": "python -B reproduce/build.py",
+  "conditions": "Clean extraction, Windows, Python 3.12.14 with pinned dependencies, installed Arial / Arial Bold / Cambria Math, offline equation cache. PDF file bytes may differ on rebuild due to PDF identifiers and creation dates."
+}

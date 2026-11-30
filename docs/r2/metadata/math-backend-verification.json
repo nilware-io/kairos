@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "entries": 457,
+  "pdf_files": 1,
+  "display_entries": 265,
+  "inline_entries": 192,
+  "relocatable_paths": true,
+  "frozen_checksums": true,
+  "external_processes_disabled": true,
+  "missing_key_rejected": true,
+  "gallery_rendered": true,
+  "test_location": "separate extracted directory containing spaces",
+  "PATH_empty": true,
+  "PYTHONPATH_unset": true,
+  "source_page_content_streams_identical": 457,
+  "source_media_boxes_identical": 457,
+  "personal_workstation_paths_found": 0,
+  "raster_image_pages": 0
+}
