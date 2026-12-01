@@ -55,16 +55,31 @@ ARMS = ("index", "time", "time_shuffled")
 
 # ---------------------------------------------------------------- data
 
+SKIPPED = {"files": 0, "lines": 0}
+
+
 def read_chapter(path):
-    """Utterances of one chapter in order: list of [(word or "", start, end)]."""
+    """Utterances of one chapter in order: list of [(word or "", start, end)].
+    Malformed lines (not three fields, or words and times of unequal length)
+    are skipped and counted."""
     utts = []
     for line in path.read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
-        uid, words, ends = line.split(" ", 2)
+        parts = line.split(" ", 2)
+        if len(parts) != 3:
+            SKIPPED["lines"] += 1
+            continue
+        uid, words, ends = parts
         words = words.strip('"').split(",")
-        ends = [float(x) for x in ends.strip().strip('"').split(",")]
-        assert len(words) == len(ends), (path, uid)
+        try:
+            ends = [float(x) for x in ends.strip().strip('"').split(",")]
+        except ValueError:
+            SKIPPED["lines"] += 1
+            continue
+        if len(words) != len(ends) or not uid.startswith(path.name.split(".")[0] + "-"):
+            SKIPPED["lines"] += 1
+            continue
         items, start = [], 0.0
         for w, e in zip(words, ends):
             items.append((w.lower(), start, e))
@@ -186,6 +201,10 @@ def load_split(names, tok):
     segs, chapters = [], 0
     for name in names:
         for path in sorted((ALIGN / name).glob("*/*/*.alignment.txt")):
+            # the mirror holds stray copies under wrong names in one folder
+            if path.name != f"{path.parent.parent.name}-{path.parent.name}.alignment.txt":
+                SKIPPED["files"] += 1
+                continue
             words = chapter_words(read_chapter(path))
             if len(words) < 2:
                 continue
@@ -219,6 +238,7 @@ def cmd_data(a):
                      "interval_s": {"mean": float(d["hdelta"].mean()), "median": float(d["hdelta"].median()),
                                     "min": float(d["hdelta"].min()), "max": float(d["hdelta"].max())}}
     out["chapters"] = {"train": ch_tr, "valid": ch_va}
+    out["skipped"] = dict(SKIPPED)
     out["sources"] = {"alignments": ALIGN_SOURCE, "train_sets": TRAIN_SETS, "valid_sets": VALID_SETS,
                       "speakers": "LibriSpeech splits have disjoint speakers"}
     out["settings"] = {"pause_s": PAUSE_S, "long_s": LONG_S, "C_T": stage1.C_T, "context": stage1.CONTEXT}
@@ -343,7 +363,7 @@ def cmd_train(a):
         if not torch.isfinite(loss):
             raise SystemExit(f"non-finite loss at step {step}")
         if step % stage1.CURVE_EVERY == 0 or step == steps:
-            e = stage1.evaluate(model, dv, pa, pre, device, stories=stage1.CURVE_STORIES)
+            e = stage1.evaluate(model, dv, pa, pre, device, stories=min(stage1.CURVE_STORIES, len(dv["u_off"]) - 1))
             curve.append({"step": step, "train_lm_nats": float(l_lm.detach()), "train_time_nats": float(l_t.detach()),
                           "valid1000_ppl": e["ppl"], "valid1000_mae_ms": e["mae_ms"],
                           "seconds": round(time.time() - t_train, 1)})
