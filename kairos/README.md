@@ -1,13 +1,20 @@
 <!-- SPDX-License-Identifier: MIT -->
 # kairos
 
-Μια υλοποίηση του ΚΑΙΡΟΣ. Προς το παρόν περιέχει μόνο το **Στάδιο 0** της τροχιάς ΙΙ: το μοντέλο βάσης χωρίς αλλαγές, ως σημείο αναφοράς.
+Μια υλοποίηση του ΚΑΙΡΟΣ. Περιέχει την τροχιά ΙΙ (μάθηση) σε στάδια. Το **Στάδιο 0** είναι το μοντέλο βάσης χωρίς αλλαγές, ως σημείο αναφοράς. Το **Στάδιο 1** συγκρίνει θέση σε πραγματικό χρόνο με θέση ως δείκτη· η προεγγραφή του είναι στο `runs/2026-12-01/stage1/prereg.md`.
 
 ```sh
 python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt   # θέλει το python3-venv· αλλιώς: venv --without-pip και pip από το PyPI
 .venv/bin/python test_metrics.py      # μετρικές και χωρισμός λέξεων
 .venv/bin/python check_licenses.py    # κεφαλίδες SPDX και άδειες του περιβάλλοντος
 .venv/bin/python stage0.py            # γράφει στο runs/<ημερομηνία>/
+.venv/bin/python test_stage1.py       # γεννήτρια χρόνου (και --gpu: έλεγχοι μοντέλου, μετά το data)
+D=2026-12-01
+.venv/bin/python stage1.py data --date $D
+.venv/bin/python stage1.py baselines --date $D
+.venv/bin/python stage1.py oracle --date $D
+.venv/bin/python stage1.py train --date $D --arm index --seed 0   # κ.ο.κ., σειρά στην προεγγραφή
+.venv/bin/python stage1.py compare --date $D
 ```
 
 | Αρχείο | Τι κάνει |
@@ -16,6 +23,8 @@ python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt   #
 | `stories.py` | Τα πέντε παραμύθια ελέγχου και ο χωρισμός σε λέξεις |
 | `metrics.py` | Μέτρηση ορθοκανονικότητας (C00, εξ. 1–3) |
 | `check_licenses.py` | Τοπικός έλεγχος αδειών |
+| `timing.py` | Συνθετικές χρονοσφραγίδες λέξεων (αφηγητής, συλλαβές, παύσεις) |
+| `stage1.py` | Στάδιο 1: δεδομένα, απλά σημεία αναφοράς, μαντείο, εκπαίδευση, σύγκριση |
 
 Κάθε εκτέλεση γράφει στο `runs/<ημερομηνία>/`:
 
