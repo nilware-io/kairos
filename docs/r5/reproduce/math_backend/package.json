@@ -1,8 +1,0 @@
-{
-  "name": "kairos-r2-math-rebuild",
-  "version": "1.0.0",
-  "private": true,
-  "description": "Optional open-source backend for new equation assets; not required for the frozen research edition",
-  "engines": {"node": ">=20"},
-  "dependencies": {"katex": "0.16.45", "playwright": "1.55.0"}
-}

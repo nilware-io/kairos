@@ -1,0 +1,19 @@
+{
+  "edition": "Ο5γ",
+  "public_records": 25,
+  "public_license": null,
+  "future_directions": 15,
+  "frozen_thresholds": 8,
+  "new_atlas_plates": [
+    "N24",
+    "N25",
+    "N26",
+    "N27",
+    "N28"
+  ],
+  "contributors_verified_in_records": 25,
+  "original_sources": {
+    "Καιρός Ο5γ.md": "457e16b439de8f8f9cfc29f3aacc5ac6e9a4fde12644f1e17495f49f5ce85d88",
+    "ΚΑΙΡΟΣ πρωτότυπο (kairos) Ο5γ.μd.md": "0062bbcd997f6068519baa1338ca734ceef2fd84a5786ce428b8bb646d7a0713"
+  }
+}

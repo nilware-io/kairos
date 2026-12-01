@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "entries": 516,
+  "pages": 516,
+  "files": {
+    "equations.pdf": "6f5829487efcb2e9876f49c454e36332a0378dfa2b0e86c8c4f232f3b87d7436",
+    "index.json": "5c2f9c68eb0e95a43d40009a4b080303d5d8bb2bf49e45dcd267df9e0ff94a4d",
+    "requests.json": "40a62b934324fd44ac5091eb746f1eb2a657c40076d6002123982a2989890442"
+  },
+  "scope": "Διανυσματική στοιχειοθεσία των εξισώσεων της Ο5γ.",
+  "preservation": "Page content streams, media boxes and embedded font resources retained; container metadata replaced; source cache untouched",
+  "runtime": "Python only in default cache-only mode; optional stock npm packages for new keys"
+}

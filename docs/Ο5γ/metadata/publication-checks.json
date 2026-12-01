@@ -1,0 +1,17 @@
+{
+  "volume_pages": 275,
+  "volume_sha256": "7a82bc4c72229a8dc62b3495287312784d7063275f1a04313007d1438c81aff0",
+  "parts": 39,
+  "atlas_diagrams": 52,
+  "toc_destinations_checked": 96,
+  "all_part_and_figure_starts_linked": true,
+  "canonical_source_sha256": {
+    "Καιρός Ο5γ.md": "457e16b439de8f8f9cfc29f3aacc5ac6e9a4fde12644f1e17495f49f5ce85d88",
+    "ΚΑΙΡΟΣ πρωτότυπο (kairos) Ο5γ.μd.md": "0062bbcd997f6068519baa1338ca734ceef2fd84a5786ce428b8bb646d7a0713"
+  },
+  "edited_prototype_pdf_verified_ignoring_whitespace": true,
+  "volume_pages_compared_at_72_dpi": 275,
+  "figure_pdfs_compared_at_72_dpi": 52,
+  "standalone_pdfs_compared_at_72_dpi": 24,
+  "all_comparisons_identical": true
+}
