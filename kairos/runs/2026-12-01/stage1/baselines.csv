@@ -1,0 +1,9 @@
+stage,control,model,seed,metric,value,unit,n
+1,baseline,none,,timing_mae_ms:B1_mean,240.48065153896965,ms,3683924
+1,baseline,none,,timing_mae_ms:B1m_median,195.26406024990123,ms,3683924
+1,baseline,none,,timing_mae_ms:B2_ols,88.13336253463996,ms,3683924
+1,baseline,none,,timing_mae_ms:B3_table,85.85889248203641,ms,3683924
+1,baseline,none,,timing_mae_ms:H_tracker,62.048546140205225,ms,3683924
+1,baseline,none,,timing_mae_ms:F_floor,57.86289232693445,ms,3683924
+1,baseline,none,,best_plain_ms,85.85889248203641,ms,3683924
+1,baseline,none,,data_gate_(B3-F)/B3,0.3260698961491886,,3683924
