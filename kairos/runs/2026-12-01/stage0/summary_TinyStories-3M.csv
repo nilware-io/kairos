@@ -1,0 +1,11 @@
+stage,control,model,seed,metric,value,unit,n
+0,none,roneneldan/TinyStories-3M,0,validation_perplexity,5.990159053173554,per unit,4584152
+0,none,roneneldan/TinyStories-3M,0,validation_nats_per_unit,1.790117964892285,nat,4584152
+0,none,roneneldan/TinyStories-3M,0,timing_error,,s,0
+0,none,roneneldan/TinyStories-3M,0,word_surprisal_mean:all,4.889594974105849,nat,187
+0,none,roneneldan/TinyStories-3M,0,word_surprisal_mean:after_pause,3.850370641797781,nat,4
+0,none,roneneldan/TinyStories-3M,0,word_surprisal_mean:red_ball,4.060306730535295,nat,45
+0,none,roneneldan/TinyStories-3M,0,word_surprisal_mean:door,4.822974559206229,nat,39
+0,none,roneneldan/TinyStories-3M,0,word_surprisal_mean:quiet_owl,5.18482766243996,nat,33
+0,none,roneneldan/TinyStories-3M,0,word_surprisal_mean:sam_shares,3.9502621243397393,nat,33
+0,none,roneneldan/TinyStories-3M,0,word_surprisal_mean:rain_song,6.542878013808985,nat,37

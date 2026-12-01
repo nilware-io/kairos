@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: MIT
+# Στάδιο 0. Οι ακριβείς εκδόσεις που έτρεξαν γράφονται στο runs/<ημερομηνία>/stage0/record_<μοντέλο>.json.
+torch
+transformers
