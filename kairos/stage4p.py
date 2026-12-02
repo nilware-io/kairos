@@ -501,6 +501,10 @@ def cmd_compare(a):
         verdict = "στηρίζεται εν μέρει: με στίξη η σιωπή βοηθά μόνο μαζί με τις αλλαγές εκφωνήματος"
     else:
         verdict = "δεν στηρίζεται: με στίξη η σιωπή πριν από τη λέξη δεν φέρνει μετρήσιμη πληροφορία· το κέρδος του Σταδίου 3 το δίνει και η στίξη"
+    # prereg: «Αν το P1 περνά με R < 0,10, γράφεται "στηρίζεται, αλλά πρακτικά καλύπτεται από τη στίξη"»
+    if tests["P1_punct_strat_all"]["passes"] and gate <= 1e-4 and tests["P0_nopunct_full_all"]["passes"] \
+            and remaining["R_strat_all"]["ratio_of_means"] < 0.10:
+        verdict = "στηρίζεται, αλλά πρακτικά καλύπτεται από τη στίξη (R < 0,10): " + verdict
     counts = {k: int(v.sum()) for k, v in slices.items()}
     dec = {"verdict": verdict, "step0_max_gap_nats": gate, "words": counts, "remaining_fraction": remaining,
            "nats_per_unit_stage3_scale": per_unit, "punct_strat_share_by_slice": share, "tests": tests}
@@ -525,6 +529,8 @@ def main():
     p.add_argument("--smoke", action="store_true")
     p.add_argument("--prereg-commit", default="")
     a = p.parse_args()
+    if a.command == "train" and not a.arm:
+        p.error("train needs --arm")
     {"data": cmd_data, "train": cmd_train, "compare": cmd_compare}[a.command](a)
 
 

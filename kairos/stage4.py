@@ -142,9 +142,9 @@ _orig_make_batch = stage1.make_batch
 def make_batch(d, idx, arm, pre, device):
     """stage1.make_batch with the index positions, plus per-unit features
     (b, dur, sil) packed as x[..., 1:4]; the prefix gets zeros."""
-    bt = _orig_make_batch(d, idx, "index", pre, device)
     if "feat" not in d:
-        return bt
+        return _orig_make_batch(d, idx, arm, pre, device)   # not Stage 4 data: unchanged behaviour
+    bt = _orig_make_batch(d, idx, "index", pre, device)
     B, W = bt["ids"].shape
     F = torch.zeros(B, W, 3)
     for r, i in enumerate(idx):
@@ -338,6 +338,8 @@ def main():
     p.add_argument("--smoke", action="store_true")
     p.add_argument("--prereg-commit", default="")
     a = p.parse_args()
+    if a.command == "train" and not a.arm:
+        p.error("train needs --arm")
     {"data": cmd_data, "train": cmd_train, "compare": cmd_compare}[a.command](a)
 
 

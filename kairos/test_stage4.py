@@ -28,7 +28,9 @@ for i in range(len(dv["u_off"]) - 1):
     a, e = int(dv["u_off"][i]), int(dv["u_off"][i + 1])
     t = tau[a:e]
     # inside a word the next unit is exactly 10 ms later; the last unit of a segment has b = 1
-    inside = (t[1:] - t[:-1] - 0.01).abs() < 1e-9
+    step = t[1:] - t[:-1]
+    # inside a word: +10 ms, or +0 once the unit index passes timing.SUB_CAP
+    inside = ((step - 0.01).abs() < 1e-9) | (step.abs() < 1e-12)
     assert torch.equal(~inside, last[a:e - 1]), i
     assert bool(last[e - 1])
     if i > 50:
