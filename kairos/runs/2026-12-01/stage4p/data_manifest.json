@@ -1,0 +1,129 @@
+{
+ "source": {
+  "name": "LibriSpeech-PC",
+  "url": "https://www.openslr.org/145/",
+  "file": "manifests.tar.gz",
+  "sha256": "96d4eae2222b29b66437a21959252419bcd4762e5042e71e023790171054d1c0",
+  "license": "CC BY 4.0 (NVIDIA)",
+  "field": "text_raw"
+ },
+ "alignments": {
+  "repo": "Holger1997/LibriSpeech-Alignments",
+  "revision": "89e76f7abc5f43123505452b253a995713377be0",
+  "origin": "https://github.com/CorentinJ/librispeech-alignments (MFA word alignments of LibriSpeech)"
+ },
+ "margin_units": 16,
+ "train": {
+  "utterances": 281115,
+  "not_in_pc": 25097,
+  "word_mismatch": 11495,
+  "used": 244523,
+  "runs": 31110,
+  "segments": 43169,
+  "words": 8121773,
+  "hours": 824.7530266666668,
+  "nopunct": {
+   "units": 8914047,
+   "ties": 4
+  },
+  "punct": {
+   "units": 10084815,
+   "ties": 22
+  },
+  "mark_class_after_word": {
+   "none": 6933044,
+   "semicolon": 60068,
+   "comma": 543714,
+   "period": 263072,
+   "dash": 21914,
+   "semicolon+utt": 14969,
+   "comma+utt": 66710,
+   "exclamation": 24456,
+   "exclamation+utt": 4188,
+   "question": 26777,
+   "period+utt": 80340,
+   "none+utt": 29117,
+   "question+utt": 5368,
+   "dash+utt": 176,
+   "other": 4205,
+   "other+utt": 486
+  },
+  "mark_after_word": {
+   "none": 6967794,
+   ",": 591707,
+   ".": 317351,
+   ";": 63943,
+   "\".": 37397,
+   ",\"": 30196,
+   "-": 17801,
+   "\"?": 17518,
+   "!": 16144,
+   "?": 13634,
+   ":": 13337,
+   "\"!": 11452,
+   "'.": 3266,
+   "\"": 2759,
+   ",-": 2080
+  },
+  "utterance_changes": 213413,
+  "utterance_changes_after_sentence_mark": 95369
+ },
+ "valid": {
+  "utterances": 11125,
+  "not_in_pc": 595,
+  "word_mismatch": 107,
+  "used": 10423,
+  "runs": 723,
+  "segments": 1021,
+  "words": 193843,
+  "hours": 19.341138038194444,
+  "nopunct": {
+   "units": 213416,
+   "ties": 0,
+   "content_units": 213324
+  },
+  "punct": {
+   "units": 241487,
+   "ties": 0,
+   "content_units": 211083
+  },
+  "mark_class_after_word": {
+   "none": 164981,
+   "comma": 14455,
+   "period+utt": 7977,
+   "other": 144,
+   "exclamation": 342,
+   "exclamation+utt": 511,
+   "dash": 520,
+   "semicolon": 1655,
+   "question+utt": 712,
+   "period": 975,
+   "none+utt": 66,
+   "question": 348,
+   "comma+utt": 49,
+   "semicolon+utt": 68,
+   "dash+utt": 18,
+   "other+utt": 1
+  },
+  "mark_after_word": {
+   "none": 165060,
+   ",": 13673,
+   ".": 8502,
+   ";": 1313,
+   "\".": 1144,
+   ",\"": 805,
+   "\"?": 572,
+   "!": 525,
+   "?": 496,
+   "-": 458,
+   ":": 398,
+   "\"!": 320,
+   "\"": 111,
+   ".\"": 52,
+   ".-": 49
+  },
+  "utterance_changes": 9700,
+  "utterance_changes_after_sentence_mark": 9493
+ },
+ "wall_seconds": 2322.9
+}
