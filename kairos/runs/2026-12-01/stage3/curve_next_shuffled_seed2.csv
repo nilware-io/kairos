@@ -1,0 +1,9 @@
+stage,control,model,seed,step,train_lm_nats,valid1000_ppl,seconds
+3,next_shuffled,roneneldan/TinyStories-3M,2,500,5.321864128112793,237.73012499556927,59.8
+3,next_shuffled,roneneldan/TinyStories-3M,2,1000,5.1923298835754395,198.35664554459203,118.5
+3,next_shuffled,roneneldan/TinyStories-3M,2,1500,5.153249740600586,178.71045972509586,178.6
+3,next_shuffled,roneneldan/TinyStories-3M,2,2000,5.1318511962890625,164.97667488240003,238.6
+3,next_shuffled,roneneldan/TinyStories-3M,2,2500,5.1060662269592285,155.68754898322513,298.6
+3,next_shuffled,roneneldan/TinyStories-3M,2,3000,4.726621627807617,150.62655458966907,358.9
+3,next_shuffled,roneneldan/TinyStories-3M,2,3500,4.930332183837891,147.29120821276888,418.5
+3,next_shuffled,roneneldan/TinyStories-3M,2,3977,4.748016357421875,146.46131107694242,475.5

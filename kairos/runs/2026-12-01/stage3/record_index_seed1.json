@@ -1,0 +1,122 @@
+{
+ "id": "2026-12-01/stage3/index_seed1",
+ "article": "T00 (v0, χρόνος της επόμενης μονάδας)",
+ "arm": "index",
+ "seed": 1,
+ "prereg_commit": "4eb926a",
+ "passes": 3,
+ "steps": 3977,
+ "parameters": 8041024,
+ "lambda_time": 0.0,
+ "data": {
+  "alignments": {
+   "repo": "Holger1997/LibriSpeech-Alignments",
+   "revision": "89e76f7abc5f43123505452b253a995713377be0",
+   "origin": "https://github.com/CorentinJ/librispeech-alignments (MFA word alignments of LibriSpeech)"
+  },
+  "train_sets": [
+   "train-clean-100",
+   "train-clean-360",
+   "train-other-500"
+  ],
+  "valid_sets": [
+   "dev-clean",
+   "dev-other",
+   "test-clean",
+   "test-other"
+  ]
+ },
+ "results": {
+  "step0": {
+   "N": 232272,
+   "nats": 7.800135301153227,
+   "ppl": 2440.9322162269673,
+   "slices": {
+    "rest": {
+     "n": 210912,
+     "nats": 7.65502024016653,
+     "ppl": 2111.2178502237807
+    },
+    "after_pause": {
+     "n": 9245,
+     "nats": 8.43766436243481,
+     "ppl": 4617.756972694083
+    },
+    "after_long_silence": {
+     "n": 12115,
+     "nats": 9.839966219129119,
+     "ppl": 18769.081973277287
+    }
+   },
+   "mae_ms": 374.89451968114315,
+   "median_ae_ms": 402.4555320336861,
+   "head_nll": 4.158883083359669,
+   "cover50": 0.6772384497899961,
+   "cover90": 0.9848415425735013,
+   "heads": 209520
+  },
+  "final": {
+   "N": 232272,
+   "nats": 5.139969901898002,
+   "ppl": 170.71063017803988,
+   "slices": {
+    "rest": {
+     "n": 210912,
+     "nats": 5.109984077595002,
+     "ppl": 165.66771702424379
+    },
+    "after_pause": {
+     "n": 9245,
+     "nats": 5.223942164588411,
+     "ppl": 185.66466395226303
+    },
+    "after_long_silence": {
+     "n": 12115,
+     "nats": 5.59791844558942,
+     "ppl": 269.86408559981527
+    }
+   },
+   "mae_ms": 374.89451968114315,
+   "median_ae_ms": 402.4555320336861,
+   "head_nll": 4.158883083359669,
+   "cover50": 0.6772384497899961,
+   "cover90": 0.9848415425735013,
+   "heads": 209520
+  },
+  "projection_norms": {},
+  "orthonormality_total_error": 0.1460620053332553
+ },
+ "checkpoint": {
+  "path": "/home/skmp/.cache/kairos/stage1b/ckpt_s3_index_seed1.pt",
+  "sha256": "7bf5795dfec33b26003ca61dc4f32ce5c685a907906eb5d9e8ccdc4179e4995d"
+ },
+ "environment": {
+  "python": "3.14.4",
+  "torch": "2.15.0+cu132",
+  "transformers": "5.25.0",
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 5070 Ti",
+  "nvidia_driver": "621.24",
+  "git_commit": "4eb926a436357d6a4f1766dafb9e543aab8f299c",
+  "git_uncommitted": "M kairos/runs/2026-12-01/metrics/orthonormality.json\n?? kairos/runs/2026-12-01/stage3/curve_dual_seed0.csv\n?? kairos/runs/2026-12-01/stage3/curve_index_seed0.csv\n?? kairos/runs/2026-12-01/stage3/curve_index_seed1.csv\n?? kairos/runs/2026-12-01/stage3/curve_next_seed0.csv\n?? kairos/runs/2026-12-01/stage3/curve_next_shuffled_seed0.csv\n?? kairos/runs/2026-12-01/stage3/record_dual_seed0.json\n?? kairos/runs/2026-12-01/stage3/record_index_seed0.json\n?? kairos/runs/2026-12-01/stage3/record_next_seed0.json\n?? kairos/runs/2026-12-01/stage3/record_next_shuffled_seed0.json\n?? kairos/runs/2026-12-01/stage3/summary_dual_seed0.csv\n?? kairos/runs/2026-12-01/stage3/summary_index_seed0.csv\n?? kairos/runs/2026-12-01/stage3/summary_index_seed1.csv\n?? kairos/runs/2026-12-01/stage3/summary_next_seed0.csv\n?? kairos/runs/2026-12-01/stage3/summary_next_shuffled_seed0.csv",
+  "source_sha256": {
+   "check_licenses.py": "6ab4796eeffb996ccb38a3cf2fa79ce5035e852b3f0551321d571a930bac8da3",
+   "metrics.py": "6e008e429effd5f366f5002f3ac6920bb517e76b69c4aeda082e17bdd4b43b3e",
+   "stage0.py": "f860e04a9e79185f47c3ad97a9ca01aca1db973425427fcd4110293543f4aae9",
+   "stage1.py": "ffd5126f257d57d139452f375af548edfc67860a24e33f83b16216a26c108651",
+   "stage1b.py": "b3936e74903ffd1a1d9968f197d70af3c22fada606c8300ddca75c2cb0948041",
+   "stage2.py": "d42330d09046d6f7efa99a851d7a4236a98246fb17048503c62954c97ee9dac1",
+   "stage3.py": "cfb2d13b76604dbc20687a398aa28e2abe23e77b71dfe2a0f85a2d4e99ac981b",
+   "stories.py": "78a6468fa3bd1f591e75f8464a15f862f1c7593b145df8e9c7dbc088973ea0d9",
+   "test_metrics.py": "f79ad1f780b8a85a0e25ad979b4ec6512359dbe2966dca7c49e7149ec57f5584",
+   "test_stage1.py": "b670e2a0c4f7e398ebbd937c686ce0858920baf695c4e3ffb49e250b5d17285a",
+   "test_stage2.py": "014f3f52245ef62b75ce41a734acb386b8f7ca53ee1ca46ed893f8a380d102b4",
+   "test_stage3.py": "42769832a1eb7965e96d5c7ce83b16f1c6f523ce85cbc1a655f86b03b2f5549e",
+   "timing.py": "f235efe7cb9807b98994a95c631727eae519d2e271c8858af1e85bd823a94f85"
+  },
+  "deviation": "Το Τ ορίζει αφιερωμένο μηχάνημα με Ubuntu Server 26.04 (Linux 7.0)· η εκτέλεση έγινε σε WSL2 πάνω σε Windows, με πυρήνα και GPU όπως στα πεδία platform και gpu.",
+  "allocator": "expandable_segments:True"
+ },
+ "wall_seconds": 483.0
+}
