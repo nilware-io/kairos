@@ -1,0 +1,28 @@
+stage,control,model,seed,metric,value,unit,n
+2,dual,roneneldan/TinyStories-3M,0,step0:validation_perplexity,2440.9322162269673,per unit,232272
+2,dual,roneneldan/TinyStories-3M,0,step0:validation_nats_per_unit,7.800135301153227,nat,232272
+2,dual,roneneldan/TinyStories-3M,0,step0:timing_mae_ms,374.89451968114315,ms,209520
+2,dual,roneneldan/TinyStories-3M,0,step0:perplexity:rest,2111.2178502237807,per unit,210912
+2,dual,roneneldan/TinyStories-3M,0,step0:nats:rest,7.65502024016653,nat,210912
+2,dual,roneneldan/TinyStories-3M,0,step0:perplexity:after_pause,4617.756972694083,per unit,9245
+2,dual,roneneldan/TinyStories-3M,0,step0:nats:after_pause,8.43766436243481,nat,9245
+2,dual,roneneldan/TinyStories-3M,0,step0:perplexity:after_long_silence,18769.081973277287,per unit,12115
+2,dual,roneneldan/TinyStories-3M,0,step0:nats:after_long_silence,9.839966219129119,nat,12115
+2,dual,roneneldan/TinyStories-3M,0,final:validation_perplexity,179.02035152741698,per unit,232272
+2,dual,roneneldan/TinyStories-3M,0,final:validation_nats_per_unit,5.187499495061784,nat,232272
+2,dual,roneneldan/TinyStories-3M,0,final:timing_mae_ms,111.66362365198393,ms,209520
+2,dual,roneneldan/TinyStories-3M,0,final:perplexity:rest,174.39356613753566,per unit,210912
+2,dual,roneneldan/TinyStories-3M,0,final:nats:rest,5.161314619381161,nat,210912
+2,dual,roneneldan/TinyStories-3M,0,final:perplexity:after_pause,188.70708703903918,per unit,9245
+2,dual,roneneldan/TinyStories-3M,0,final:nats:after_pause,5.24019600884487,nat,9245
+2,dual,roneneldan/TinyStories-3M,0,final:perplexity:after_long_silence,271.27778803562387,per unit,12115
+2,dual,roneneldan/TinyStories-3M,0,final:nats:after_long_silence,5.603143343978567,nat,12115
+2,dual,roneneldan/TinyStories-3M,0,final:timing_median_ae_ms,43.9087008504262,ms,209520
+2,dual,roneneldan/TinyStories-3M,0,final:head_nll,2.704587882733849,nat,209520
+2,dual,roneneldan/TinyStories-3M,0,final:cover50,0.4991122565864834,,209520
+2,dual,roneneldan/TinyStories-3M,0,final:cover90,0.8982483772432226,,209520
+2,dual,roneneldan/TinyStories-3M,0,time_projection_norm,0.2803162634372711,,
+2,dual,roneneldan/TinyStories-3M,0,steps,3977,,
+2,dual,roneneldan/TinyStories-3M,0,train_seconds,484.2,s,
+2,dual,roneneldan/TinyStories-3M,0,peak_reserved_gib,9.31,GiB,
+2,dual,roneneldan/TinyStories-3M,0,parameters,8057536,,

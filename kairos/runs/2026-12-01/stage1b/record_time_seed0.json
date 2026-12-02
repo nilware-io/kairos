@@ -1,0 +1,120 @@
+{
+ "id": "2026-12-01/stage1b/time_seed0",
+ "article": "T00 (v0, σημασιολογική δοκιμή χρόνου)",
+ "arm": "time",
+ "seed": 0,
+ "prereg_commit": "de4ec89",
+ "passes": 3,
+ "steps": 3977,
+ "parameters": 8041024,
+ "data": {
+  "alignments": {
+   "repo": "Holger1997/LibriSpeech-Alignments",
+   "revision": "89e76f7abc5f43123505452b253a995713377be0",
+   "origin": "https://github.com/CorentinJ/librispeech-alignments (MFA word alignments of LibriSpeech)"
+  },
+  "train_sets": [
+   "train-clean-100",
+   "train-clean-360",
+   "train-other-500"
+  ],
+  "valid_sets": [
+   "dev-clean",
+   "dev-other",
+   "test-clean",
+   "test-other"
+  ]
+ },
+ "init_fit": {
+  "relative_residual": 0.11622186303826465,
+  "columns": 99
+ },
+ "results": {
+  "step0": {
+   "N": 232272,
+   "nats": 7.809146827743281,
+   "ppl": 2463.028151321696,
+   "slices": {
+    "rest": {
+     "n": 210912,
+     "nats": 7.664341564691917,
+     "ppl": 2130.9892013836816
+    },
+    "after_pause": {
+     "n": 9245,
+     "nats": 8.450706758864804,
+     "ppl": 4678.378052504671
+    },
+    "after_long_silence": {
+     "n": 12115,
+     "nats": 9.84050845196705,
+     "ppl": 18779.261945569233
+    }
+   },
+   "mae_ms": 374.89451968114315,
+   "median_ae_ms": 402.4555320336861,
+   "head_nll": 4.158883083359669,
+   "cover50": 0.6772384497899961,
+   "cover90": 0.9848415425735013,
+   "heads": 209520
+  },
+  "final": {
+   "N": 232272,
+   "nats": 5.195454749941273,
+   "ppl": 180.45018385202292,
+   "slices": {
+    "rest": {
+     "n": 210912,
+     "nats": 5.169273464212174,
+     "ppl": 175.78707547647895
+    },
+    "after_pause": {
+     "n": 9245,
+     "nats": 5.247165396783503,
+     "ppl": 190.0268535758642
+    },
+    "after_long_silence": {
+     "n": 12115,
+     "nats": 5.611788419412112,
+     "ppl": 273.6331715411059
+    }
+   },
+   "mae_ms": 111.9215931134701,
+   "median_ae_ms": 44.002791209649004,
+   "head_nll": 2.708058401972314,
+   "cover50": 0.4983438335242459,
+   "cover90": 0.8978092783505155,
+   "heads": 209520
+  },
+  "orthonormality_total_error": 0.14135089988181862
+ },
+ "checkpoint": {
+  "path": "/home/skmp/.cache/kairos/stage1b/ckpt_time_seed0.pt",
+  "sha256": "b3fb0a8a887a067f2909b2e92b37722d7a191ea3ec691df776d5fde2e282c267"
+ },
+ "environment": {
+  "python": "3.14.4",
+  "torch": "2.15.0+cu132",
+  "transformers": "5.25.0",
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 5070 Ti",
+  "nvidia_driver": "621.24",
+  "git_commit": "3ce38becb163a72c08668953029ef97663d836a8",
+  "git_uncommitted": "M kairos/runs/2026-12-01/metrics/orthonormality.json\n?? kairos/runs/2026-12-01/stage1b/curve_index_seed0.csv\n?? kairos/runs/2026-12-01/stage1b/curve_time_seed0.csv\n?? kairos/runs/2026-12-01/stage1b/oracle.csv\n?? kairos/runs/2026-12-01/stage1b/record_index_seed0.json\n?? kairos/runs/2026-12-01/stage1b/summary_index_seed0.csv\n?? kairos/runs/2026-12-01/stage1b/summary_time_seed0.csv",
+  "source_sha256": {
+   "check_licenses.py": "6ab4796eeffb996ccb38a3cf2fa79ce5035e852b3f0551321d571a930bac8da3",
+   "metrics.py": "6e008e429effd5f366f5002f3ac6920bb517e76b69c4aeda082e17bdd4b43b3e",
+   "stage0.py": "f860e04a9e79185f47c3ad97a9ca01aca1db973425427fcd4110293543f4aae9",
+   "stage1.py": "ffd5126f257d57d139452f375af548edfc67860a24e33f83b16216a26c108651",
+   "stage1b.py": "b3936e74903ffd1a1d9968f197d70af3c22fada606c8300ddca75c2cb0948041",
+   "stories.py": "78a6468fa3bd1f591e75f8464a15f862f1c7593b145df8e9c7dbc088973ea0d9",
+   "test_metrics.py": "f79ad1f780b8a85a0e25ad979b4ec6512359dbe2966dca7c49e7149ec57f5584",
+   "test_stage1.py": "b670e2a0c4f7e398ebbd937c686ce0858920baf695c4e3ffb49e250b5d17285a",
+   "timing.py": "f235efe7cb9807b98994a95c631727eae519d2e271c8858af1e85bd823a94f85"
+  },
+  "deviation": "Το Τ ορίζει αφιερωμένο μηχάνημα με Ubuntu Server 26.04 (Linux 7.0)· η εκτέλεση έγινε σε WSL2 πάνω σε Windows, με πυρήνα και GPU όπως στα πεδία platform και gpu.",
+  "allocator": "expandable_segments:True"
+ },
+ "wall_seconds": 485.4
+}

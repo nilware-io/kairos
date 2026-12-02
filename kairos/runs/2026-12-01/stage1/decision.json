@@ -1,0 +1,41 @@
+{
+ "decision": "περιορισμός",
+ "v0_threshold_passed": true,
+ "d_ms": [
+  23.640551330271705,
+  23.53851894506208,
+  23.615696956071332
+ ],
+ "d_mean_ms": 23.598255743801705,
+ "sigma_ms": 0.03463434453299855,
+ "two_sigma_ms": 0.0692686890659971,
+ "gates": {
+  "data_gate": true,
+  "leak_index_ge_0.97_B3": true,
+  "leak_time_ge_0.95_F": true,
+  "step0_ppl_le_1.10_stage0": true
+ },
+ "flags": {
+  "index_head_undertrained_gt_1.15_B3": false,
+  "index_ppl_gt_1.10_wpe": false
+ },
+ "cost_guard_triggered": true,
+ "oracle_gain_G": -0.0025552761808660097,
+ "proposals": {
+  "time_mae_le_0.8_best_plain": true,
+  "time_mae_le_100ms": true,
+  "ppl_minus_1pct_overall": "μη ελέγξιμο (G < 1%)",
+  "ppl_minus_5pct_after_long_silence": "μη ελέγξιμο (G < 1%)"
+ },
+ "baselines_ms": {
+  "best_plain": 85.85889248203641,
+  "B3": 85.85889248203641,
+  "H_tracker": 62.048546140205225,
+  "F_floor": 57.86289232693445
+ },
+ "captured_fraction": [
+  0.7919216140164017,
+  0.7894052922176149,
+  0.7911576850968006
+ ]
+}

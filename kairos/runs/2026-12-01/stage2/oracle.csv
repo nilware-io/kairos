@@ -1,0 +1,7 @@
+stage,control,model,seed,metric,value,unit,n
+2,oracle_v2,roneneldan/TinyStories-3M,0,nats_at_word_end:frozen,5.236405962885405,nat,209520
+2,oracle_v2,roneneldan/TinyStories-3M,0,nats_at_word_end:comparator,5.205666709920294,nat,209520
+2,oracle_v2,roneneldan/TinyStories-3M,0,nats_at_word_end:oracle,5.150553441348081,nat,209520
+2,oracle_v2,roneneldan/TinyStories-3M,0,oracle_gain_G2,0.010587168108012959,,209520
+2,oracle_v2,roneneldan/TinyStories-3M,0,train_rows,3000153,,8562
+2,oracle_v2,roneneldan/TinyStories-3M,0,frozen_checkpoint_sha256,ab2f3a561675840b8ce0f2d32d4c33ccd3781a780cbcacdd6f67b74585fb4dd4,,

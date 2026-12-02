@@ -1,0 +1,129 @@
+{
+ "id": "2026-12-01/stage1/index_seed1",
+ "article": "T00 (v0, στάδιο 1)",
+ "arm": "index",
+ "seed": 1,
+ "prereg": "runs/<date>/stage1/prereg.md",
+ "prereg_commit": "7ff9187",
+ "settings": {
+  "C_T": 3.125,
+  "periods": [
+   0.25,
+   2048.0,
+   64
+  ],
+  "fit_min_period": 2.0,
+  "ridge": 0.01,
+  "bins": [
+   64,
+   0.05,
+   160.0
+  ],
+  "lambda_time": 1.0,
+  "lr": 0.0002,
+  "betas": [
+   0.9,
+   0.95
+  ],
+  "warmup": 200,
+  "clip": 1.0,
+  "token_budget": 8192,
+  "per_seed": 200000,
+  "pool": 250000,
+  "context": 512
+ },
+ "init_fit": {
+  "relative_residual": 0.11622186303826465,
+  "columns": 99
+ },
+ "parameters": 8041024,
+ "steps": 5525,
+ "results": {
+  "step0": {
+   "N": 4584152,
+   "nats": 1.8087533389902741,
+   "ppl": 6.102834522010015,
+   "slices": {
+    "rest": {
+     "n": 4129743,
+     "nats": 1.746465610735811,
+     "ppl": 5.734299570761956
+    },
+    "after_pause": {
+     "n": 438180,
+     "nats": 2.381544474872815,
+     "ppl": 10.8216036585668
+    },
+    "after_long_silence": {
+     "n": 16229,
+     "nats": 2.19366244144632,
+     "ppl": 8.967997808906773
+    }
+   },
+   "mae_ms": 382.36056982453334,
+   "median_ae_ms": 391.0783946051016,
+   "head_nll": 4.158883083359671,
+   "cover50": 0.8820328540979673,
+   "cover90": 1.0,
+   "heads": 3683924
+  },
+  "final": {
+   "N": 4584152,
+   "nats": 1.7599843022874806,
+   "ppl": 5.812346153147476,
+   "slices": {
+    "rest": {
+     "n": 4129743,
+     "nats": 1.7901421674811793,
+     "ppl": 5.990304032284957
+    },
+    "after_pause": {
+     "n": 438180,
+     "nats": 1.4864333354294235,
+     "ppl": 4.42129807645582
+    },
+    "after_long_silence": {
+     "n": 16229,
+     "nats": 1.4716319687637216,
+     "ppl": 4.356338751817867
+    }
+   },
+   "mae_ms": 87.68093278994826,
+   "median_ae_ms": 47.0830600412658,
+   "head_nll": 2.552585384984445,
+   "cover50": 0.505427093501386,
+   "cover90": 0.9072448291549988,
+   "heads": 3683924
+  },
+  "orthonormality_total_error": 0.14291798887942134
+ },
+ "checkpoint": {
+  "path": "/home/skmp/.cache/kairos/stage1/ckpt_index_seed1.pt",
+  "sha256": "2a898c062a4d308e05528e9bc4f950cfa4d7bd0eaa534c2e5c6559ad79d99028"
+ },
+ "environment": {
+  "python": "3.14.4",
+  "torch": "2.15.0+cu132",
+  "transformers": "5.25.0",
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 5070 Ti",
+  "nvidia_driver": "621.24",
+  "git_commit": "de4ec89ba32fffeb8ccb5cff9f9923c09640f4d0",
+  "git_uncommitted": "M kairos/runs/2026-12-01/metrics/orthonormality.json\n?? kairos/runs/2026-12-01/stage1/curve_index_seed0.csv\n?? kairos/runs/2026-12-01/stage1/curve_index_seed1.csv\n?? kairos/runs/2026-12-01/stage1/curve_time_seed0.csv\n?? kairos/runs/2026-12-01/stage1/record_index_seed0.json\n?? kairos/runs/2026-12-01/stage1/record_time_seed0.json\n?? kairos/runs/2026-12-01/stage1/summary_index_seed0.csv\n?? kairos/runs/2026-12-01/stage1/summary_index_seed1.csv\n?? kairos/runs/2026-12-01/stage1/summary_time_seed0.csv\n?? kairos/runs/2026-12-01/stage1/surprisal_words_index_seed0.csv\n?? kairos/runs/2026-12-01/stage1/surprisal_words_index_seed1.csv\n?? kairos/runs/2026-12-01/stage1/surprisal_words_time_seed0.csv",
+  "source_sha256": {
+   "check_licenses.py": "6ab4796eeffb996ccb38a3cf2fa79ce5035e852b3f0551321d571a930bac8da3",
+   "metrics.py": "6e008e429effd5f366f5002f3ac6920bb517e76b69c4aeda082e17bdd4b43b3e",
+   "stage0.py": "f860e04a9e79185f47c3ad97a9ca01aca1db973425427fcd4110293543f4aae9",
+   "stage1.py": "ffd5126f257d57d139452f375af548edfc67860a24e33f83b16216a26c108651",
+   "stage1b.py": "7842e319d0a7cde14bf0635d9a8dc004dcb3a5e242e4289bd87a71db1eb92cc4",
+   "stories.py": "78a6468fa3bd1f591e75f8464a15f862f1c7593b145df8e9c7dbc088973ea0d9",
+   "test_metrics.py": "f79ad1f780b8a85a0e25ad979b4ec6512359dbe2966dca7c49e7149ec57f5584",
+   "test_stage1.py": "b670e2a0c4f7e398ebbd937c686ce0858920baf695c4e3ffb49e250b5d17285a",
+   "timing.py": "f235efe7cb9807b98994a95c631727eae519d2e271c8858af1e85bd823a94f85"
+  },
+  "deviation": "Το Τ ορίζει αφιερωμένο μηχάνημα με Ubuntu Server 26.04 (Linux 7.0)· η εκτέλεση έγινε σε WSL2 πάνω σε Windows, με πυρήνα και GPU όπως στα πεδία platform και gpu.",
+  "allocator": "expandable_segments:True"
+ },
+ "wall_seconds": 705.2
+}

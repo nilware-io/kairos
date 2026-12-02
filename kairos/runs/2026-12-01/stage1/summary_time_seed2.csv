@@ -1,0 +1,44 @@
+stage,control,model,seed,metric,value,unit,n
+1,time,roneneldan/TinyStories-3M,2,step0:validation_perplexity,6.43295686451635,per unit,4584152
+1,time,roneneldan/TinyStories-3M,2,step0:validation_nats_per_unit,1.8614342870614966,nat,4584152
+1,time,roneneldan/TinyStories-3M,2,step0:timing_mae_ms,382.36056982453334,ms,3683924
+1,time,roneneldan/TinyStories-3M,2,final:validation_perplexity,6.049326909268114,per unit,4584152
+1,time,roneneldan/TinyStories-3M,2,final:validation_nats_per_unit,1.7999470111870632,nat,4584152
+1,time,roneneldan/TinyStories-3M,2,final:timing_mae_ms,64.09674041216785,ms,3683924
+1,time,roneneldan/TinyStories-3M,2,final:perplexity:rest,6.232444317823532,per unit,4129743
+1,time,roneneldan/TinyStories-3M,2,final:perplexity:after_pause,4.61581520211063,per unit,438180
+1,time,roneneldan/TinyStories-3M,2,final:perplexity:after_long_silence,4.543373244282041,per unit,16229
+1,time,roneneldan/TinyStories-3M,2,final:timing_median_ae_ms,31.038984278931565,ms,3683924
+1,time,roneneldan/TinyStories-3M,2,final:head_nll,2.1969082726190186,nat,3683924
+1,time,roneneldan/TinyStories-3M,2,final:cover50,0.5126731713249242,,3683924
+1,time,roneneldan/TinyStories-3M,2,final:cover90,0.913346203667611,,3683924
+1,time,roneneldan/TinyStories-3M,2,final:timing_mae_ms:class:none,35.894847473186616,ms,3132983
+1,time,roneneldan/TinyStories-3M,2,final:timing_mae_ms:class:comma,99.99183573958324,ms,173083
+1,time,roneneldan/TinyStories-3M,2,final:timing_mae_ms:class:sentence,196.37082557604856,ms,278060
+1,time,roneneldan/TinyStories-3M,2,final:timing_mae_ms:class:paragraph,310.66404513797124,ms,86638
+1,time,roneneldan/TinyStories-3M,2,final:timing_mae_ms:class:long,1887.8801821743543,ms,13160
+1,time,roneneldan/TinyStories-3M,2,final:timing_mae_ms:word:0-4,55.54431683367352,ms,109945
+1,time,roneneldan/TinyStories-3M,2,final:timing_mae_ms:word:5-19,60.926571160017744,ms,329827
+1,time,roneneldan/TinyStories-3M,2,final:timing_mae_ms:word:20-49,65.97158686897657,ms,659622
+1,time,roneneldan/TinyStories-3M,2,final:timing_mae_ms:word:50-,64.3866243193902,ms,2584530
+1,time,roneneldan/TinyStories-3M,2,five:slow:surprisal_mean,5.561796303229075,,187
+1,time,roneneldan/TinyStories-3M,2,five:slow:surprisal_after_pause,3.8124703246483618,,4
+1,time,roneneldan/TinyStories-3M,2,five:slow:interval_mae_ms,179.3467948265289,,182
+1,time,roneneldan/TinyStories-3M,2,five:slow:surprisal_mean:red_ball,4.239053083095505,,45
+1,time,roneneldan/TinyStories-3M,2,five:slow:surprisal_mean:door,5.857382466707473,,39
+1,time,roneneldan/TinyStories-3M,2,five:slow:surprisal_mean:quiet_owl,5.732229493670543,,33
+1,time,roneneldan/TinyStories-3M,2,five:slow:surprisal_mean:sam_shares,4.529633190844865,,33
+1,time,roneneldan/TinyStories-3M,2,five:slow:surprisal_mean:rain_song,7.627544193890255,,37
+1,time,roneneldan/TinyStories-3M,2,five:fast:surprisal_mean,5.618523277845834,,187
+1,time,roneneldan/TinyStories-3M,2,five:fast:surprisal_after_pause,3.717357121168983,,4
+1,time,roneneldan/TinyStories-3M,2,five:fast:interval_mae_ms,102.7236668329753,,182
+1,time,roneneldan/TinyStories-3M,2,five:fast:surprisal_mean:red_ball,4.359020176938282,,45
+1,time,roneneldan/TinyStories-3M,2,five:fast:surprisal_mean:door,6.130142588140252,,39
+1,time,roneneldan/TinyStories-3M,2,five:fast:surprisal_mean:quiet_owl,5.7026977284819935,,33
+1,time,roneneldan/TinyStories-3M,2,five:fast:surprisal_mean:sam_shares,4.46051602784749,,33
+1,time,roneneldan/TinyStories-3M,2,five:fast:surprisal_mean:rain_song,7.568819732394742,,37
+1,time,roneneldan/TinyStories-3M,2,five:slow_fast_pred_ratio_geomean,1.4899549223143767,,182
+1,time,roneneldan/TinyStories-3M,2,steps,5527,,
+1,time,roneneldan/TinyStories-3M,2,train_seconds,659.8,s,
+1,time,roneneldan/TinyStories-3M,2,peak_reserved_gib,9.27,GiB,
+1,time,roneneldan/TinyStories-3M,2,parameters,8041024,,

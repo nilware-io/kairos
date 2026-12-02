@@ -1,0 +1,80 @@
+{
+ "train": {
+  "segments": 26722,
+  "words": 9399384,
+  "units": 10344789,
+  "heads": 9372662,
+  "hours": 956.7935630555555,
+  "units_per_second": 3.003315041985864,
+  "tied_unit_times": 21,
+  "gap_class_fraction": {
+   "none": 0.8285362258875867,
+   "short": 0.07933999967138472,
+   "pause": 0.06498175224925427,
+   "utterance": 0.027142022191774334
+  },
+  "long_silences": 101418,
+  "interval_s": {
+   "mean": 0.36602309856047305,
+   "median": 0.2599999999999909,
+   "min": 0.029999999999972715,
+   "max": 11.850000000000001
+  }
+ },
+ "valid": {
+  "segments": 730,
+  "words": 210250,
+  "units": 232272,
+  "heads": 209520,
+  "hours": 21.11317689236111,
+  "units_per_second": 3.055911496831335,
+  "tied_unit_times": 0,
+  "gap_class_fraction": {
+   "none": 0.826999809087438,
+   "short": 0.08116170294005345,
+   "pause": 0.042225085910652924,
+   "utterance": 0.04961340206185567
+  },
+  "long_silences": 1313,
+  "interval_s": {
+   "mean": 0.36100103480574647,
+   "median": 0.2599999999999909,
+   "min": 0.029999999999972715,
+   "max": 2.8700000000000045
+  }
+ },
+ "chapters": {
+  "train": 5466,
+  "valid": 365
+ },
+ "skipped": {
+  "files": 1544,
+  "lines": 0
+ },
+ "sources": {
+  "alignments": {
+   "repo": "Holger1997/LibriSpeech-Alignments",
+   "revision": "89e76f7abc5f43123505452b253a995713377be0",
+   "origin": "https://github.com/CorentinJ/librispeech-alignments (MFA word alignments of LibriSpeech)"
+  },
+  "train_sets": [
+   "train-clean-100",
+   "train-clean-360",
+   "train-other-500"
+  ],
+  "valid_sets": [
+   "dev-clean",
+   "dev-other",
+   "test-clean",
+   "test-other"
+  ],
+  "speakers": "LibriSpeech splits have disjoint speakers"
+ },
+ "settings": {
+  "pause_s": 0.3,
+  "long_s": 1.0,
+  "C_T": 3.125,
+  "context": 512
+ },
+ "wall_seconds": 661.3
+}
