@@ -1,0 +1,8 @@
+stage,control,model,seed,step,train_lm_nats,seconds
+4p,nopunct_index,roneneldan/TinyStories-3M,0,500,5.598256587982178,60.2
+4p,nopunct_index,roneneldan/TinyStories-3M,0,1000,5.413084030151367,118.4
+4p,nopunct_index,roneneldan/TinyStories-3M,0,1500,5.290642261505127,176.6
+4p,nopunct_index,roneneldan/TinyStories-3M,0,2000,5.166435718536377,234.2
+4p,nopunct_index,roneneldan/TinyStories-3M,0,2500,5.057912349700928,292.0
+4p,nopunct_index,roneneldan/TinyStories-3M,0,3000,5.165167808532715,349.7
+4p,nopunct_index,roneneldan/TinyStories-3M,0,3482,4.983605861663818,406.2

@@ -1,0 +1,16 @@
+[heavy] start 16:13:14: /home/skmp/projects/kairos/kairos/.venv/bin/python runs/2026-12-01/stage4p/audit/lp_shares.py
+a. fixed points
+  s0: P0=0.11887 = fixed 0.04257 (0.358) + moved 0.07630; R_moved/moved=0.1446
+  s0: P1=0.01640 = fixed 0.00536 (0.327) + moved 0.01104 (0.673); P0=0.11887; R=0.1379; R_moved_only=0.0928; fixed frac of words=0.792
+  s1: P0=0.11945 = fixed 0.04349 (0.364) + moved 0.07596; R_moved/moved=0.1460
+  s1: P1=0.01627 = fixed 0.00517 (0.318) + moved 0.01109 (0.682); P0=0.11945; R=0.1362; R_moved_only=0.0929; fixed frac of words=0.793
+  s2: P0=0.11885 = fixed 0.04232 (0.356) + moved 0.07653; R_moved/moved=0.1541
+  s2: P1=0.01672 = fixed 0.00493 (0.295) + moved 0.01179 (0.705); P0=0.11885; R=0.1407; R_moved_only=0.0992; fixed frac of words=0.792
+b. stratum none (prev word unmarked, no utt change): P1 by mark AFTER the scored word
+  next-mark none         n= 139115 d/word=+0.0152 [0.0149, 0.0151, 0.0157] share of P1=0.668 mean real silence before=0.0086
+  next-mark comma        n=  12478 d/word=+0.0164 [0.0153, 0.0161, 0.0178] share of P1=0.064 mean real silence before=0.0027
+  next-mark semicolon    n=   1610 d/word=+0.0106 [0.008, 0.0104, 0.0134] share of P1=0.005 mean real silence before=0.0021
+  next-mark dash         n=    484 d/word=+0.0128 [0.0187, 0.0206, -0.0009] share of P1=0.002 mean real silence before=0.0023
+  next-mark period       n=   9498 d/word=+0.0116 [0.0122, 0.0102, 0.0123] share of P1=0.035 mean real silence before=0.0033
+  next-mark exclamation  n=    666 d/word=+0.0138 [0.0238, 0.0095, 0.008] share of P1=0.003 mean real silence before=0.0041
+  next-mark question     n=    997 d/word=+0.0149 [0.0113, 0.0203, 0.0129] share of P1=0.005 mean real silence before=0.0014

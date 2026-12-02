@@ -1,0 +1,77 @@
+[heavy] waiting for lock (16:11:37): /home/skmp/projects/kairos/kairos/.venv/bin/python runs/2026-12-01/stage4p/audit/lp_leaks.py
+[heavy] start 16:11:39: /home/skmp/projects/kairos/kairos/.venv/bin/python runs/2026-12-01/stage4p/audit/lp_leaks.py
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer GPT2Tokenizer. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+[2] nopunct: within-word steps in real: {0.01: 19573} (n=19573)
+[1,2] nopunct shuffled s0: ids/u_off equal; max |within-word step - real| = 2.84e-14
+[1,2] nopunct shuffled s1: ids/u_off equal; max |within-word step - real| = 2.84e-14
+[1,2] nopunct shuffled s2: ids/u_off equal; max |within-word step - real| = 2.84e-14
+[1,2] nopunct strat s0: ids/u_off equal; max |within-word step - real| = 2.84e-14
+[1,2] nopunct strat s1: ids/u_off equal; max |within-word step - real| = 2.84e-14
+[1,2] nopunct strat s2: ids/u_off equal; max |within-word step - real| = 2.84e-14
+[2] punct: within-word steps in real: {0.01: 47644} (n=47644)
+[1,2] punct shuffled s0: ids/u_off equal; max |within-word step - real| = 2.84e-14
+[1,2] punct shuffled s1: ids/u_off equal; max |within-word step - real| = 2.84e-14
+[1,2] punct shuffled s2: ids/u_off equal; max |within-word step - real| = 2.84e-14
+[1,2] punct strat s0: ids/u_off equal; max |within-word step - real| = 2.84e-14
+[1,2] punct strat s1: ids/u_off equal; max |within-word step - real| = 2.84e-14
+[1,2] punct strat s2: ids/u_off equal; max |within-word step - real| = 2.84e-14
+[3] real: max |onset_nopunct - onset_punct| = 0.00e+00
+[3] shuffled_s0: max |onset_nopunct - onset_punct| = 0.00e+00
+[3] shuffled_s1: max |onset_nopunct - onset_punct| = 0.00e+00
+[3] shuffled_s2: max |onset_nopunct - onset_punct| = 0.00e+00
+[3] strat_s0: max |onset_nopunct - onset_punct| = 0.00e+00
+[3] strat_s1: max |onset_nopunct - onset_punct| = 0.00e+00
+[3] strat_s2: max |onset_nopunct - onset_punct| = 0.00e+00
+[6] non-alnum chars in punct display words: {',': 14544, '.': 9963, '"': 4230, "'": 2620, ';': 1335, '?': 1118, '!': 901, '-': 609, ':': 420, ')': 83, '(': 69, ']': 14, '[': 1}
+[6] words with opening (leading) punctuation: 1359 of 193843
+[4] shuffled s0: strata/segments whose silence multiset differs: 0 of 1021; min silence -0.0000; fixed points 0.691
+[4] strat s0: strata/segments whose silence multiset differs: 0 of 5621; min silence -0.0000; fixed points 0.792
+     stratum none         n= 165047 fixed-point frac=0.886 mean real sil=0.008s
+     stratum comma        n=  14504 fixed-point frac=0.190 mean real sil=0.205s
+     stratum semicolon    n=   1723 fixed-point frac=0.391 mean real sil=0.458s
+     stratum dash         n=    538 fixed-point frac=0.524 mean real sil=0.367s
+     stratum period       n=   8952 fixed-point frac=0.160 mean real sil=0.664s
+     stratum exclamation  n=    853 fixed-point frac=0.639 mean real sil=0.448s
+     stratum question     n=   1060 fixed-point frac=0.607 mean real sil=0.564s
+     stratum other        n=    145 fixed-point frac=0.869 mean real sil=0.153s
+[4] shuffled s1: strata/segments whose silence multiset differs: 0 of 1021; min silence -0.0000; fixed points 0.692
+[4] strat s1: strata/segments whose silence multiset differs: 0 of 5621; min silence -0.0000; fixed points 0.793
+[4] shuffled s2: strata/segments whose silence multiset differs: 0 of 1021; min silence -0.0000; fixed points 0.692
+[4] strat s2: strata/segments whose silence multiset differs: 0 of 5621; min silence -0.0000; fixed points 0.792
+[5] gap at last unit of w = onset(w+1) - tau(last unit of w); depends on dur(w), silence(w), k only.
+     stratum none, mark after NEXT word=none         n= 139115 mean sil real=0.0086 strat=0.0078
+     stratum none, mark after NEXT word=comma        n=  12478 mean sil real=0.0027 strat=0.0070
+     stratum none, mark after NEXT word=period       n=   9498 mean sil real=0.0033 strat=0.0068
+     stratum none, mark after NEXT word=semicolon    n=   1610 mean sil real=0.0021 strat=0.0068
+     stratum none, mark after NEXT word=question     n=    997 mean sil real=0.0014 strat=0.0083
+     stratum none, mark after NEXT word=exclamation  n=    666 mean sil real=0.0041 strat=0.0114
+     stratum none, mark after NEXT word=dash         n=    484 mean sil real=0.0023 strat=0.0066
+     stratum none, mark after NEXT word=other        n=    133 mean sil real=0.0098 strat=0.0070
+[7] scored words 192822; P1 per word mean over seeds 0.01646; P0 0.11906
+[7a] by stratum of the silence before the word (mark after previous word):
+     none                                   n= 164981 share of P1 mean=0.782 d/word=+0.0150 per seed [0.0147, 0.0149, 0.0156]
+     none+utt                               n=     66 share of P1 mean=0.018 d/word=+0.8759 per seed [0.8867, 0.893, 0.848]
+     comma                                  n=  14455 share of P1 mean=0.155 d/word=+0.0341 per seed [0.0357, 0.0324, 0.034]
+     comma+utt                              n=     49 share of P1 mean=0.003 d/word=+0.1909 per seed [0.1968, 0.2054, 0.1706]
+     semicolon                              n=   1655 share of P1 mean=0.001 d/word=+0.0013 per seed [0.0077, -0.0012, -0.0027]
+     semicolon+utt                          n=     68 share of P1 mean=-0.000 d/word=-0.0171 per seed [-0.0044, -0.0089, -0.0379]
+     dash                                   n=    520 share of P1 mean=0.001 d/word=+0.0046 per seed [-0.0044, 0.0126, 0.0057]
+     dash+utt                               n=     18 share of P1 mean=-0.001 d/word=-0.1735 per seed [-0.1786, -0.2047, -0.1373]
+     period                                 n=    975 share of P1 mean=0.005 d/word=+0.0147 per seed [0.0144, 0.012, 0.0178]
+     period+utt                             n=   7977 share of P1 mean=0.002 d/word=+0.0007 per seed [0.0023, 0.0006, -0.0008]
+     exclamation                            n=    342 share of P1 mean=0.009 d/word=+0.0797 per seed [0.0774, 0.0901, 0.0717]
+     exclamation+utt                        n=    511 share of P1 mean=0.004 d/word=+0.0257 per seed [0.0336, 0.0285, 0.0151]
+     question                               n=    348 share of P1 mean=0.016 d/word=+0.1487 per seed [0.1435, 0.1667, 0.1358]
+     question+utt                           n=    712 share of P1 mean=0.004 d/word=+0.0190 per seed [0.0224, 0.0188, 0.0157]
+     other                                  n=    144 share of P1 mean=0.002 d/word=+0.0468 per seed [0.0209, 0.0643, 0.0553]
+     other+utt                              n=      1 share of P1 mean=-0.000 d/word=-0.2809 per seed [-0.2534, -0.1845, -0.4049]
+[7b] by opening punctuation on the scored word:
+     leading punct                          n=   1359 share of P1 mean=-0.000 d/word=-0.0005 per seed [0.0015, 0.0014, -0.0043]
+     no leading punct                       n= 191463 share of P1 mean=1.000 d/word=+0.0166 per seed [0.0165, 0.0164, 0.0169]
+[7c] strat fixed points (seed-specific; silence unchanged):
+     s0: fixed n=152741 d/word=+0.0068; moved n=40081 d/word=+0.0531
+         real silence 0: fixed n=148231 d/word=+0.0064; moved n=11563 d/word=+0.0904
+     s1: fixed n=152865 d/word=+0.0065; moved n=39957 d/word=+0.0535
+         real silence 0: fixed n=148271 d/word=+0.0061; moved n=11523 d/word=+0.0962
+     s2: fixed n=152742 d/word=+0.0062; moved n=40080 d/word=+0.0567
+         real silence 0: fixed n=148253 d/word=+0.0059; moved n=11541 d/word=+0.1059
