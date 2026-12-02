@@ -1,0 +1,920 @@
+[
+ {
+  "task": "lit-prosody-redundancy",
+  "original": {
+   "items": [
+    {
+     "citation": "Wolf, Pimentel, Fedorenko, Cotterell, Warstadt, Wilcox, Regev (2023). Quantifying the redundancy between prosody and text. EMNLP 2023, pp. 9765-9784; arXiv:2311.17233",
+     "url": "https://arxiv.org/html/2311.17233v1",
+     "verified_primary": true,
+     "what_they_did": "Direction: text -> prosody only. They estimate MI(P_t; W) = H(P_t) - H(P_t | W) with p(prosody | text) models, using differential entropies in nats. Data: LibriTTS (585 h of LibriSpeech audiobooks, MFA alignments). Word-level features: prominence (Suni et al. toolkit), relative prominence, energy, duration per syllable, pause (silence from word t's offset to the onset of word t+1; zero for 89.4% of words), and f0 curve (8 DCT coefficients). Conditioning sets: current word only (fastText + MLP), past context (GPT-2), and past + future context (BERT/RoBERTa/DeBERTa). Pause entropies from Table 1: H = -5.189; given current word -5.537; given past -5.676; bidirectional -5.813. Implied MI: 0.35 nat (current word), 0.49 nat (past), 0.62 nat (bidirectional). Other features, bidirectional MI: duration 0.74, prominence 0.70, energy 0.30 nat. They report no prosody -> text (next-word surprisal) result. The authors note the estimators are cross-entropy upper bounds of unknown error. They also say pause gets most of its information from future context.",
+     "key_numbers": "Pause MI with text: 0.35 / 0.49 / 0.62 nat (word / past / bidirectional). Future-context increment for pause (bidirectional minus past) is about 0.137 nat. All MIs in this row are derived from their Table 1 entropies, not tabulated by the paper.",
+     "relation_to_ours": "Same corpus family (LibriSpeech/LibriTTS + MFA) and the same pause definition (gap after word t). Ours is the reverse direction: pause -> next-word surprisal, as a discrete-word cross-entropy reduction. MI is symmetric, so their (bidirectional - past) pause increment of about 0.137 nat is conceptually close to our I(pause; upcoming words | past). It is in the same ballpark as our 0.11 nat on unpunctuated text. Their number covers all future words, not only the next one, and is a difference of two upper-bound estimates. Their models do not test whether the redundancy runs through punctuation. Our punctuation-stratified null (0.11 -> 0.015 nat) is new relative to this paper."
+    },
+    {
+     "citation": "Regev, Ohams, Xie, Wolf, Fedorenko, Warstadt, Wilcox, Pimentel (2025). The time scale of redundancy between prosody and linguistic context. arXiv:2503.11630 (accepted to ACL 2025 per arXiv comments)",
+     "url": "https://arxiv.org/abs/2503.11630",
+     "verified_primary": true,
+     "what_they_did": "Follow-up to Wolf et al. using the same text -> prosody MI framework on English audiobooks. They vary how much past and future context the model sees. Predicting a word's prosodic features reliably needs 3-8 words of past context. Future context helps only over 1-2 words, which they link to short-term production planning. They suggest prosody helps listeners predict upcoming words.",
+     "key_numbers": "Past-context saturation at about 3-8 words; future-context benefit within 1-2 words. Only the abstract page was read; whether pause is among the features is not verified.",
+     "relation_to_ours": "The 1-2 word future window fits our result that the pause before word t+1 is informative about that word. It is still the text -> prosody direction, with no next-word surprisal measurement and no punctuation control."
+    },
+    {
+     "citation": "Gangireddy, Renals, Nankaku, Lee (2015). Prosodically-enhanced Recurrent Neural Network Language Models. Interspeech 2015 (doi 10.21437/Interspeech.2015-517)",
+     "url": "https://www.isca-archive.org/interspeech_2015/gangireddy15_interspeech.pdf",
+     "verified_primary": true,
+     "what_they_did": "RNNLM with an extra feature layer that gets a prosodic vector f_t for predicting word t. Each feature was tested separately: pause duration before the current word (zero if no pause), previous word's duration, previous word's final-phone duration, durations of the 3/5/10 preceding syllables, and syllable F0 statistics. Corpora: Switchboard (3.2M training tokens) and TED+AMI. Evaluated by perplexity and 100-best rescoring WER, with features from forced alignment.",
+     "key_numbers": "Switchboard eval2000 PPL: RNNLM 77.5 -> pause 66.5 (about 0.153 nat/token, -14%); word duration 76.7; final-phone duration 70.7; syllable duration (5) 65.0; F0 67.3. Validation: 78.4 -> 68.6 with pause (about 0.134 nat). TED tst2011: 198.0 -> 184.1 with pause (about 0.073 nat, -7%). WER gains are small (pause: 18.1 -> 18.0 GMM / 17.9 DNN).",
+     "relation_to_ours": "The closest prior work: the preceding pause as an input to next-word prediction, the same design as ours. Their gain on unpunctuated conversational transcripts (0.13-0.15 nat) matches our unpunctuated 0.11 nat. They do not control for punctuation or sentence and turn boundaries, so much of their gain is probably boundary information, which is what our 0.015 nat punctuated result points to. Their models are small RNNs, not a pretrained transformer. So the claim that pauses reduce LM perplexity is not novel; the punctuation-controlled residual is."
+    },
+    {
+     "citation": "Ward & Vega (2009). Towards the Use of Inferred Cognitive States in Language Modeling. IEEE ASRU 2009",
+     "url": "https://www.cs.utep.edu/nigel/papers/asru09.pdf",
+     "verified_primary": true,
+     "what_they_did": "Conditioned a Switchboard trigram on prosodic context of the upcoming word. Two features: (a) speaking-rate class of the previous word (fast / middling / slow from relative duration), plus an 'after-silence' class for a preceding silence of at least 1.2 s; (b) volume class over the 50 ms before word onset, which includes a 'silent' class. Combined with the trigram by interpolation.",
+     "key_numbers": "Switchboard test PPL: baseline 107.8; speaking rate 105.0 (-2.6%, about 0.026 nat); volume 105.1. Most of the volume gain came from words after silence (backchannels such as yeah, oh, um-hum).",
+     "relation_to_ours": "Also predicts the next word from preceding prosody and timing. The pause signal is coarse (a 1.2 s threshold, or the silent region just before onset). The gain is mostly turn and utterance-boundary information in dialogue, with no punctuation control."
+    },
+    {
+     "citation": "Ward & Walker (2009). Estimating the Potential of Signal and Interlocutor-Track Information for Language Modeling. Interspeech 2009, pp. 160-163",
+     "url": "https://www.cs.utep.edu/nigel/abstracts/guessing.html",
+     "verified_primary": true,
+     "what_they_did": "Shannon guessing game on spoken dialogue. Human teams predicted the next word given 1 word, 2 words, the full transcript so far, or the full dialogue audio so far.",
+     "key_numbers": "Full audio over full text: 0.64 bits/word (about 0.44 nat). Full text over trigram: 0.54 bits. The full paper PDF is encrypted; numbers come from the author's abstract page.",
+     "relation_to_ours": "A human upper-bound style estimate of what audio adds beyond text for next-word prediction. Audio here includes all prosody and the interlocutor track, not only pauses, and the speech is dialogue, not read speech. It is far larger than our punctuation-controlled 0.015 nat."
+    },
+    {
+     "citation": "Huang & Renals (2007). Using Prosodic Features in Language Models for Meetings. MLMI 2007, LNCS 4892, pp. 192-203",
+     "url": "https://www.cstr.ed.ac.uk/downloads/publications/2007/mlmi07.pdf",
+     "verified_primary": true,
+     "what_they_did": "Automatic syllable detection, with each syllable described by 4 features (F0, energy, F0 slope, duration) and vector-quantized to 16 codes. A word's prosody is the sequence of its syllable codes. This is modelled jointly with words by a factored LM (FLM) and by a hierarchical Bayesian prosody-topic model (HBM), evaluated with 4-fold cross-validation on the ICSI Meeting Corpus.",
+     "key_numbers": "Average PPL: trigram 78.5; FLM 73.5 (about 0.066 nat); HBM 70.5 (about 0.107 nat, more than 10% relative). WER: 29.3 -> 29.1 / 29.0.",
+     "relation_to_ours": "Prosody-conditioned word LM, but it uses the current word's own prosody, including its syllable count. That leaks word identity, as the authors themselves note. Not a clean pause-before-word test; there is no explicit pause feature."
+    },
+    {
+     "citation": "Tran, Toshniwal, Bansal, Gimpel, Livescu, Ostendorf (2018). Parsing Speech: a Neural Approach to Integrating Lexical and Acoustic-Prosodic Information. NAACL 2018, pp. 69-81",
+     "url": "https://ar5iv.arxiv.org/html/1704.07287",
+     "verified_primary": true,
+     "what_they_did": "Attention-based parser on Switchboard-NXT that takes text plus word-level prosody: pause embeddings before and after each word (6 bins: none, missing, <=0.05 s, 0.05-0.2 s, 0.2-1 s, >1 s), normalized word duration, and a CNN over f0 and energy frames. The task is parsing and disfluency detection, not language modelling.",
+     "key_numbers": "Dev parse F1: text-only 87.85; + pause 88.37; + duration 88.04; + f0/energy CNN 88.52; all features 88.59. Test: 87.99 -> 88.50 (p < 0.02). Gains are concentrated in disfluent sentences.",
+     "relation_to_ours": "Shows pauses carry structural information beyond text in conversational speech, with a modest gain over a strong text baseline. The target is syntax, not next-word surprisal. Their binned pause encoding is a useful design reference."
+    },
+    {
+     "citation": "Kharitonov et al. (2022). Text-Free Prosody-Aware Generative Spoken Language Modeling (pGSLM). ACL 2022, pp. 8666-8681; arXiv:2109.03264",
+     "url": "https://ar5iv.labs.arxiv.org/html/2109.03264",
+     "verified_primary": true,
+     "what_they_did": "Multi-stream transformer spoken LM over discovered units (HuBERT, CPC, or phones), with unit-duration and F0 streams as extra inputs and outputs. Trained on LibriSpeech-960 or Libri-Light 6k and evaluated teacher-forced on LibriSpeech dev-clean.",
+     "key_numbers": "Unit NLL, units-only input vs with prosody input: HuBERT base quantized 1.517 -> 1.441; HuBERT large LL6k 1.522 -> 1.406; CPC 1.511 -> 1.353. Units-out-only model: 1.522 -> 1.336. Authors: 'prosodic input universally improves speech content modelling'.",
+     "relation_to_ours": "Same audiobook domain, and prosody (duration, F0) as input improves content prediction. But the units are sub-word, there is no text or punctuation, and the gain mixes in segmentation and duration information. Not comparable to word-level nat/token."
+    },
+    {
+     "citation": "Stolcke, Shriberg, Hakkani-Tur, Tur (1999). Modeling the prosody of hidden events for improved word recognition. Eurospeech 1999",
+     "url": "https://www.isca-archive.org/eurospeech_1999/stolcke99_eurospeech.html",
+     "verified_primary": false,
+     "what_they_did": "Hidden-event n-gram LM over sentence boundaries and disfluencies, plus prosodic decision trees (pause, duration, pitch) that predict those events. Used in Switchboard N-best rescoring. Read from abstract-level snippets only; the full PDF was not opened.",
+     "key_numbers": "Abstract: a 'small but consistent reduction of word error'. No PPL numbers seen.",
+     "relation_to_ours": "Routes prosody into word prediction through boundary and disfluency events. Its implicit mechanism (pause -> boundary -> next word) is the one our punctuation-stratified null controls for. Not verified."
+    },
+    {
+     "citation": "Chen, Hasegawa-Johnson, Cohen, et al. (2006). Prosody dependent speech recognition on radio news corpus of American English. IEEE TASLP 14(1):232-245; also Chen et al., Eurospeech 2003",
+     "url": "https://www.isca-archive.org/eurospeech_2003/chen03c_eurospeech.html",
+     "verified_primary": false,
+     "what_they_did": "Joint p(words, prosody labels) with a prosody-dependent bigram or factored LM over ToBI-style pitch-accent and phrase-boundary tags, on the Boston University Radio News Corpus. Known from search snippets and abstracts only.",
+     "key_numbers": "Snippet: up to 11% absolute WER reduction over a prosody-independent HMM recognizer of similar size. LM perplexity numbers not seen. Not verified.",
+     "relation_to_ours": "Prosody enters the LM as categorical labels (accent, boundary), mostly for ASR. Read radio speech is close to our read-speech domain, but there is no next-word surprisal analysis controlled for punctuation."
+    }
+   ],
+   "novelty_assessment": "Not novel: pause or timing before word t used as an input lowers next-word perplexity. Gangireddy et al. 2015 (RNNLM, Switchboard) report the same design, with a gain of 77.5 -> 66.5 PPL (about 0.15 nat/token; about 0.07 nat on TED). Ward & Vega 2009 and Huang & Renals 2007 show smaller gains of the same kind. Our 0.11 nat/token on unpunctuated text roughly reproduces this known effect.\n\nAlso not novel: prosody and text are largely redundant. Wolf et al. 2023 (text -> prosody, LibriTTS) show this. By MI symmetry, their future-context increment for pause (about 0.137 nat, derived from their Table 1, from upper-bound estimators) is conceptually the same quantity as ours and in the same range.\n\nPlausibly novel, with no prior work found:\n(1) Measuring the pause -> next-word information on top of the book's own punctuation (LibriSpeech-PC text_raw). This shows most of the pause benefit is redundant with written punctuation: 0.11 -> 0.015 nat/token, about 1.5% PPL.\n(2) The stratified-shuffle null that permutes silences only within the same following punctuation mark. This isolates the within-punctuation-class residual. Prior LM work had no such control (Switchboard transcripts are unpunctuated), and Wolf et al. did not split by punctuation.\n(3) Doing this with a pretrained transformer LM on read audiobook speech, in the prosody -> text direction, rather than an RNN/n-gram on dialogue or text -> prosody MI.\n\nCaveats: Stolcke et al. 1999 and Chen/Hasegawa-Johnson 2006 were not verified from full text. Regev et al. 2025 was read from the abstract only. The search was not exhaustive for 2024-2026 speech-LLM papers that might report punctuation-controlled pause effects."
+  },
+  "verified": {
+   "items": [
+    {
+     "citation": "Wolf, Pimentel, Fedorenko, Cotterell, Warstadt, Wilcox, Regev (2023). Quantifying the redundancy between prosody and text. EMNLP 2023, pp. 9765-9784; arXiv:2311.17233",
+     "url": "https://arxiv.org/html/2311.17233v1",
+     "verified_primary": true,
+     "what_they_did": "VERIFIED. Direction is text -> prosody: they estimate MI(P_t; W) as H(P_t) - H(P_t | W) in nats, using cross-entropy estimators. Data: LibriTTS, about 585 h, 2,456 speakers. Pause is the silence from word t's offset to word t+1's onset; it is zero for 89.4% of words. Text conditions: current word (fastText + MLP), past context (GPT-2), and bidirectional context (BERT/RoBERTa/DeBERTa). Authors and venue match the ACL Anthology entry (aclanthology.org/2023.emnlp-main.606). CORRECTION / MISSING CAVEAT: the paper states that punctuation marks 'are considered in the bidirectional but not the autoregressive estimators', and the authors flag this as a confound. The paper says pauses 'gain most of their information with text from future context and almost none from past context'. The limitations section says the upper-bound estimates 'could be arbitrarily loose'.",
+     "key_numbers": "Table 1 pause entropies (verified): H = -5.189; given current word -5.537; given past -5.676; given bidirectional -5.813. Derived MI: 0.348 (current word), 0.487 (past), 0.624 (bidirectional) nat. Derived bidirectional-minus-past increment: 0.137 nat. Bidirectional MI for other features, derived from Table 1: duration 0.737, prominence 0.701, energy 0.298 nat (verified). These MIs are derived by us; the paper does not tabulate them.",
+     "relation_to_ours": "Same corpus family and same pause definition, but the opposite direction (text -> pause). CORRECTION: the 0.137 nat future-context increment is not a clean match for our unpunctuated 0.11 nat. Only the bidirectional models saw punctuation, so the increment mixes future words with punctuation. The authors themselves name punctuation as a confound but do not separate it out. Our stratified-shuffle null does that separation, so it stays novel relative to this paper. Their increment also covers all future words, not only word t+1."
+    },
+    {
+     "citation": "Regev, Ohams, Xie, Wolf, Fedorenko, Warstadt, Wilcox, Pimentel (2025). The time scale of redundancy between prosody and linguistic context. arXiv:2503.11630 (arXiv comment: 'accepted to ACL')",
+     "url": "https://arxiv.org/html/2503.11630",
+     "verified_primary": true,
+     "what_they_did": "VERIFIED and CORRECTED from the full HTML, not only the abstract. Features: f0, energy, duration per syllable, pause, and absolute and relative prominence. Pause is included (offset of word t to onset of word t+1; 89.4% are zero). Data: LibriTTS. The authors REMOVED PUNCTUATION from the text. They vary how much past and future context the text -> prosody MI estimate sees.",
+     "key_numbers": "Abstract: prosody in general needs about 3-8 past words, depending on the feature, and is redundant with the next 1-2 words. CORRECTION for pause specifically: MI with past context saturates after about 2 words, and MI with future context saturates after about 4 words. The authors call the pause estimates noisy, likely from data sparsity.",
+     "relation_to_ours": "The closest MI analogue on unpunctuated text: pause carries information about upcoming words up to about 4 words ahead, measured on punctuation-stripped LibriTTS. This matches our unpunctuated 0.11 nat setting in direction and corpus. It still measures text -> prosody, with no next-word surprisal measure and no comparison between punctuated and unpunctuated text."
+    },
+    {
+     "citation": "Gangireddy, Renals, Nankaku, Lee (2015). Prosodically-enhanced Recurrent Neural Network Language Models. Interspeech 2015, doi:10.21437/Interspeech.2015-517",
+     "url": "https://www.isca-archive.org/interspeech_2015/gangireddy15_interspeech.pdf",
+     "verified_primary": true,
+     "what_they_did": "VERIFIED from the PDF text. The RNNLM gets one prosodic feature per model: pause duration preceding the current word (zero if no pause); previous word's duration; final-phone duration of the previous word; durations of 3/5/10 preceding syllables; or syllable F0 statistics (mean, max, min, range) over 3/5/10 syllables. Switchboard: RNNLM trained on 3.2M tokens, 30k vocabulary, 300 hidden units. TED: 2.8M tokens of TED + AMI. Evaluation by PPL and 100-best WER. Features come from forced alignment and are not normalised for speaker.",
+     "key_numbers": "Table 1, eval2000-swbd, standalone RNNLM: 77.5 -> pause 66.5 (ln ratio 0.153 nat); word duration 76.7; final-phone duration 70.7; syllable duration (5) 65.0; F0 (5) 67.3. Validation: 78.4 -> 68.6 (0.134 nat). Interpolated with KN3: eval 70.8 -> 63.9 (0.103 nat); validation 70.6 -> 64.4. Paper text: pause gives 'about 13% relative'. Table 4 syllable duration: 3 syllables 63.5, 10 syllables 63.2 (best). TED tst2011: 198.0 -> 184.1 (0.073 nat); the 3-gram there is 120.2. WER (Table 2): RNNLM 18.1/18.1 -> pause 18.0 (GMM) / 17.9 (DNN), verified.",
+     "relation_to_ours": "Confirmed as the closest prior design: the pause before word t is an input to an LM predicting word t. ADDITION: the gain over the stronger interpolated baseline is 0.10 nat, very close to our unpunctuated 0.11. The paper has no punctuation or boundary control. Whether utterance segmentation already gives the LM boundary information is not stated in the parts we read. The pause-reduces-perplexity claim is not novel."
+    },
+    {
+     "citation": "Ward & Vega (2009). Towards the Use of Inferred Cognitive States in Language Modeling. IEEE ASRU 2009, pp. 323-326, doi:10.1109/ASRU.2009.5373290",
+     "url": "https://www.cs.utep.edu/nigel/papers/asru09.pdf",
+     "verified_primary": true,
+     "what_they_did": "VERIFIED from the PDF text. Pages and DOI come from search results (Crossref and the proceedings table of contents), not from the PDF. Speaking rate: each token is labelled after-slow, after-middling, after-fast, or after-silence. 'After-silence' means a preceding silence of at least 1.2 s, the value the authors use to define utterances. NOTE: the rate classes were computed from transcript timings, not from the signal. Volume: computed over 50 ms regions, labelled silent / quiet / moderate / loud, and taken from the 50 ms immediately before word onset. Combined with a trigram by interpolation (k = .99 for rate, .49 for volume). Data: Switchboard; training on 1000 tracks (about 652K words); test on 16 tracks (10,441 words); end-of-sentence tags ignored in evaluation.",
+     "key_numbers": "Table III: baseline 107.8; speaking rate 105.0 (2.6%, about 0.026 nat); volume 105.1 (about 0.025 nat). Conditioning on the current word's own rate gave 107.6. Most of the volume gain came from words in the after-silence context (yeah, oh, um-hum, uh-huh, well). All verified.",
+     "relation_to_ours": "Unchanged: coarse prosody and timing before word t predicts word t in dialogue, mostly through turn and utterance-boundary words. No punctuation control."
+    },
+    {
+     "citation": "Ward & Walker (2009). Estimating the Potential of Signal and Interlocutor-Track Information for Language Modeling. Interspeech 2009, pp. 160-163",
+     "url": "https://www.cs.utep.edu/nigel/abstracts/guessing.html",
+     "verified_primary": true,
+     "what_they_did": "VERIFIED from the author's abstract page only; the full paper was not read. Shannon guessing game on spoken dialogue: four teams of two subjects, with four context conditions (1 word, 2 words, all prior words, full dialogue audio so far).",
+     "key_numbers": "Full audio over full text: 0.64 bits/word (about 0.44 nat). Full text over trigram: 0.54 bits. Both from the abstract.",
+     "relation_to_ours": "Unchanged: a human estimate of what audio (all prosody plus the interlocutor track) adds in dialogue. It is not specific to pauses and much larger than our punctuation-controlled 0.015 nat."
+    },
+    {
+     "citation": "Huang & Renals (2007). Using Prosodic Features in Language Models for Meetings. MLMI 2007, LNCS 4892, pp. 192-203",
+     "url": "https://www.cstr.ed.ac.uk/downloads/publications/2007/mlmi07.pdf",
+     "verified_primary": true,
+     "what_they_did": "VERIFIED from the PDF text. Automatic syllable detection, with 4 features per syllable (duration, average energy, average F0, F0 slope), vector-quantized into 16 codewords (s0-s15). A word's prosodic representation is its sequence of syllable codes. Modelled with an FLM and with an HBM (LDA-like prosody-topic model). Evaluated by 4-fold cross-validation on the ICSI Meeting Corpus with 500-best rescoring.",
+     "key_numbers": "Table 2, average PPL: trigram 78.5; FLM 73.5 (0.066 nat); HBM 70.5 (0.108 nat; the paper says 'over 10% relative'). Table 3, average WER: baseline 3-gram 29.3; FLM 29.1; HBM 29.0. All verified.",
+     "relation_to_ours": "CORRECTION on wording: the authors do not explicitly say the features 'leak word identity'. They observe that sentences that improved usually had representations with 'the right number of syllables in a word'. Reading this as identity leakage is our inference, though a reasonable one. The model uses the current word's own prosody and has no explicit pause feature, so it is not a clean pause-before-word test."
+    },
+    {
+     "citation": "Tran, Toshniwal, Bansal, Gimpel, Livescu, Ostendorf (2018). Parsing Speech: a Neural Approach to Integrating Lexical and Acoustic-Prosodic Information. NAACL 2018, pp. 69-81",
+     "url": "https://ar5iv.arxiv.org/html/1704.07287",
+     "verified_primary": true,
+     "what_they_did": "VERIFIED. Venue and pages confirmed on the ACL Anthology (N18-1007). Parser on Switchboard-NXT using text plus pause embeddings in 6 bins (no pause; missing; 0 < p <= 0.05 s; 0.05-0.2 s; 0.2-1 s; > 1 s, which includes turn boundaries), word duration, and an f0/energy CNN.",
+     "key_numbers": "Dev F1: text-only 87.85; + pause 88.37; + duration 88.04; + f0/E-CNN 88.52; all features 88.59. Test: 87.99 -> 88.50 (p < 0.02, bootstrap). Dev F1 on disfluent sentences: 85.90 -> 87.02; on fluent sentences flat (92.07 vs 92.03). All verified.",
+     "relation_to_ours": "Unchanged: the target is syntax, not next-word surprisal. Their binned pause encoding is a useful design reference."
+    },
+    {
+     "citation": "Kharitonov, Lee, Polyak, Adi, Copet, Lakhotia, Nguyen, Riviere, Mohamed, Dupoux, Hsu (2022). Text-Free Prosody-Aware Generative Spoken Language Modeling. ACL 2022 (Vol. 1), pp. 8666-8681; arXiv:2109.03264",
+     "url": "https://ar5iv.labs.arxiv.org/html/2109.03264",
+     "verified_primary": true,
+     "what_they_did": "VERIFIED. Venue and pages confirmed on the ACL Anthology (2022.acl-long.593). Multi-stream transformer over units (HuBERT, CPC, phones) with duration and log-F0 streams. Trained on LS960 or LL-6K; teacher-forced evaluation on LibriSpeech dev-clean.",
+     "key_numbers": "uu NLL, without vs with prosodic input: HuBERT base quantized 1.517 -> 1.441; HuBERT large LL-6K quantized 1.522 -> 1.406; HuBERT large continuous 1.513 -> 1.421; CPC 1.511 -> 1.353; phone 1.559 -> 1.485. Quote verified: 'prosodic input universally improves speech content modelling'. NOT VERIFIED: the earlier '1.522 -> 1.336 units-out-only' figure; we did not find it in what we read, so drop it.",
+     "relation_to_ours": "Unchanged: units are sub-word and there is no text or punctuation, so the numbers are not comparable to word-level nat/token."
+    },
+    {
+     "citation": "Stolcke, Shriberg, Hakkani-Tur, Tur (1999). Modeling the prosody of hidden events for improved word recognition. Eurospeech 1999, pp. 311-314, doi:10.21437/Eurospeech.1999-81",
+     "url": "https://www.isca-archive.org/eurospeech_1999/stolcke99_eurospeech.html",
+     "verified_primary": false,
+     "what_they_did": "Abstract page verified; full text not read. The LM is extended with hidden events (sentence boundaries, disfluencies), combined with prosodic decision trees that predict those events. Used for Switchboard N-best rescoring.",
+     "key_numbers": "Abstract: 'small but consistent reduction of word error'. No PPL numbers seen. Full paper not verified.",
+     "relation_to_ours": "Prosody enters word prediction through boundary and disfluency events (pause -> boundary -> next word). This is the mechanism our punctuation-stratified null controls for."
+    },
+    {
+     "citation": "Chen, Hasegawa-Johnson, Cohen, Borys, Kim, Cole, Choi (2006). Prosody dependent speech recognition on radio news corpus of American English. IEEE Trans. Audio, Speech, and Language Processing 14(1):232-245 (per DBLP)",
+     "url": "https://dblp.org/rec/journals/taslp/ChenHCBKCC06",
+     "verified_primary": false,
+     "what_they_did": "CORRECTED. The original URL (isca-archive eurospeech_2003/chen03c) points to a DIFFERENT paper: Chen, Borys, Hasegawa-Johnson, Cole (2003), 'Prosody dependent speech recognition with explicit duration modelling at intonational phrase boundaries', Eurospeech 2003, pp. 393-396. That paper uses an explicit-duration HMM on the BU Radio News Corpus with ToBI boundaries, and reports a 1% improvement in both word and boundary recognition accuracy. The 2006 journal paper itself was not opened. Bibliographic data comes from the DBLP search result only.",
+     "key_numbers": "The '11% absolute WER reduction' figure is from Ken Chen's 2004 dissertation abstract (IDEALS, ideals.illinois.edu/items/82155), not from the 2006 journal paper. NOT VERIFIED. The 2003 Eurospeech paper reports a 1% accuracy gain.",
+     "relation_to_ours": "Prosody (accent and boundary labels) enters joint acoustic, pronunciation, and LM models for ASR on read radio news. There is no punctuation-controlled next-word surprisal analysis. Not verified from full text."
+    }
+   ],
+   "novelty_assessment": "The earlier conclusions mostly hold, with two corrections.\n\n(a) Not novel: a pause before word t, used as an input, lowers next-word perplexity. Gangireddy et al. 2015 (verified) report Switchboard eval PPL 77.5 -> 66.5, about 0.153 nat. Over the stronger KN3-interpolated baseline the gain is 70.8 -> 63.9, about 0.10 nat, which is very close to our unpunctuated 0.11. Ward & Vega 2009 and Huang & Renals 2007 (verified) show smaller related gains.\n\n(b) CORRECTION on Wolf et al. 2023: their bidirectional-minus-past pause increment (0.137 nat, derived) is NOT a clean analogue of our unpunctuated number. The paper states that punctuation is seen by the bidirectional estimators but not by the autoregressive ones, and the authors flag this as a confound. So the increment mixes future words with punctuation. The cleaner analogue is Regev et al. 2025. They strip punctuation and find that pause shares information with up to about 4 future words (and saturates after about 2 past words). Their numbers are noisy text -> prosody MI estimates, not next-word nat/token.\n\n(c) Still plausibly novel, with no counter-example found:\n1. Measuring pause -> next-word information on top of the book's original punctuation: 0.11 -> 0.015 nat/token.\n2. The stratified-shuffle null within each following-punctuation class.\n3. Doing this with a pretrained transformer LM, in the prosody -> text direction, on read audiobook speech.\n\nWolf et al. 2023 explicitly name punctuation as an unresolved confound, which directly motivates contribution (1).\n\nCaveats:\n- Stolcke 1999: abstract only.\n- Chen 2006: not opened. The original URL pointed to a different 2003 paper, and the '11% WER' figure comes from a dissertation abstract.\n- Ward & Walker: abstract only.\n- The Kharitonov '1.336' figure was not found and should be dropped.\n- The 2024-2026 speech-LLM literature was not searched."
+  }
+ },
+ {
+  "task": "lit-punctuation-pause",
+  "original": {
+   "items": [
+    {
+     "citation": "Wolf, Pimentel, Fedorenko, Cotterell, Warstadt, Wilcox, Regev (2023). Quantifying the redundancy between prosody and text. EMNLP 2023.",
+     "url": "https://arxiv.org/html/2311.17233v1",
+     "verified_primary": true,
+     "what_they_did": "Uses LibriTTS audiobook speech (585 h) with MFA alignments. Estimates the mutual information between word-level prosody (including the pause after a word, modelled with a Gamma distribution) and text, using LLM embeddings from the current word, past context, or bidirectional context.",
+     "key_numbers": "Pause is 0 for 89.4% of words. Pause differential entropy is -5.189 marginal, -5.537 given the current word, -5.676 given past context and -5.813 bidirectional. The implied MI of about 0.35/0.49/0.62 nat is my own arithmetic from Table 1. The text says pauses get most of their information from future context.",
+     "relation_to_ours": "This is the closest work, but it runs in the opposite direction: it predicts the pause from text, and we predict the next word given the pause. The authors explicitly flag that bidirectional models can see upcoming punctuation, call this a possible confound, and leave separating punctuation from following-word effects to future work. Our stratified-shuffle null within punctuation class does exactly that separation, which makes it a direct novel contribution."
+    },
+    {
+     "citation": "Regev, Ohams, Xie, Wolf, Fedorenko, Warstadt, Wilcox, Pimentel (2025). The time scale of redundancy between prosody and linguistic context. ACL 2025 (arXiv 2503.11630).",
+     "url": "https://arxiv.org/abs/2503.11630",
+     "verified_primary": true,
+     "what_they_did": "Varies the amount of past and future context available when predicting word-level prosodic features from text.",
+     "key_numbers": "Prosody is predicted from about 3 to 8 past words. Its redundancy with upcoming words spans only 1 to 2 words, which the authors read as short-term production planning and as a cue that lets listeners predict upcoming words. I did not check the full text for pause-specific numbers.",
+     "relation_to_ours": "It supports our idea that prosody carries information about the next word or two. It still measures redundancy (prosody given text) rather than a gain in next-word surprisal, and it does not control for punctuation."
+    },
+    {
+     "citation": "Ward, Vega, Baumann (2012). Prosodic and temporal features for language modeling for dialog. Speech Communication 54(2):161-174.",
+     "url": "https://www.cs.utep.edu/nigel/abstracts/prosody-lm.html",
+     "verified_primary": true,
+     "what_they_did": "Adds prosodic and timing features of the preceding context (speaking rate, volume, pitch, time until end of utterance) to trigram LMs and measures perplexity.",
+     "key_numbers": "Up to 8.4% perplexity reduction on Switchboard and up to 1.0% relative WER reduction on Verbmobil II. The abstract does not name pause features.",
+     "relation_to_ours": "This is the most direct precedent for using prosody as input to an LM to lower next-word perplexity. It uses spontaneous dialog, n-gram LMs and no punctuation, and it does not isolate the silence before the target word. Our result is in read speech with a neural LM, and our 1.5% beyond-punctuation figure is a much stricter measure."
+    },
+    {
+     "citation": "Ward & Vega (2010). Studies in the Use of Time Into Utterance as a Predictive Feature for Language Modeling. UTEP-CS-10-22 tech report.",
+     "url": "https://www.cs.utep.edu/vladik/2010/tr10-22.pdf",
+     "verified_primary": true,
+     "what_they_did": "Conditions trigram word probabilities on time into the utterance, with utterances segmented by a 1.2 s pause threshold, on Switchboard.",
+     "key_numbers": "Perplexity 107.766 (baseline), 107.412 (time-into-utterance), 107.388 (merged buckets). The authors call this tiny compared with other non-lexical features.",
+     "relation_to_ours": "Timing features as LM input give only small gains. It does not use the pause right before the target word and has no punctuation control."
+    },
+    {
+     "citation": "Christensen, Gotoh, Renals (2001). Punctuation annotation using statistical prosody models. ISCA Prosody workshop.",
+     "url": "https://www.cstr.ed.ac.uk/downloads/publications/2001/pros01-punc.pdf",
+     "verified_primary": true,
+     "what_they_did": "Combines pause duration, phone duration and pitch with an n-gram LM to predict full stops, commas and question marks on Hub4 Broadcast News.",
+     "key_numbers": "Pause duration is the main useful prosodic cue. They cite their own earlier sentence-boundary work in which a pause-only model beat the LM, and the two combined did better still. I did not extract the per-class numbers.",
+     "relation_to_ours": "Classic evidence that pauses carry a lot of punctuation information (the reverse direction from ours). It explains why our gain drops from about 0.11 to about 0.015 nat once punctuation is in the text."
+    },
+    {
+     "citation": "Yuen, Ibrahim, Andreeva, Moebius (2023). Non-uniform cue-trading: Differential effects of surprisal on pause usage and pause duration in German. ICPhS 2023.",
+     "url": "https://www.coli.uni-saarland.de/~moebius/documents/yuen_etal_icphs2023.pdf",
+     "verified_primary": true,
+     "what_they_did": "Tests whether pauses are more likely in less predictable (high-surprisal) contexts in German read radio news (DIRNDL), controlling for prosodic boundary type, information status and accent.",
+     "key_numbers": "No relationship was found between pause usage and surprisal once boundary type was controlled. Pause duration and syllable duration traded off for accented items.",
+     "relation_to_ours": "Read-speech null result: with boundary structure (a proxy for punctuation) controlled, they found no surprisal-pause link. This contrasts with our small but positive within-punctuation gain. The differences are surprisal from an n-gram model, a different language, and a different direction (the pause as the outcome)."
+    },
+    {
+     "citation": "Goldman-Eisler (1958). Speech production and the predictability of words in context. Quarterly Journal of Experimental Psychology 10; companion paper: The predictability of words in context and the length of pauses in speech. Language and Speech 1(3).",
+     "url": "https://scilit.com/publications/3ee2639bb4545274e4e491b7d3b9bae9",
+     "verified_primary": false,
+     "what_they_did": "In spontaneous speech, compares the transition probability of words that follow hesitation pauses with words spoken fluently, using a guessing (Shannon-style) procedure.",
+     "key_numbers": "Words after pauses had lower transition probability. Pause length also varied with transition probability (per secondary summaries; not verified).",
+     "relation_to_ours": "The founding claim that pauses come before low-predictability words. It uses spontaneous speech, has no punctuation control, and treats the pause as an outcome."
+    },
+    {
+     "citation": "Beattie & Butterworth (1979). Contextual probability and word frequency as determinants of pauses and errors in spontaneous speech. Language and Speech 22:201-211.",
+     "url": "https://research.edgehill.ac.uk/en/publications/contextual-probability-and-word-frequency-as-determinants-of-paus/",
+     "verified_primary": false,
+     "what_they_did": "Uses cloze-based contextual probability and word frequency of content words to predict hesitation in spontaneous speech.",
+     "key_numbers": "Contextual probability predicted hesitation with frequency held constant. Frequency had no effect once probability was controlled (per abstract and excerpts; not verified).",
+     "relation_to_ours": "Psycholinguistic basis for pauses before unpredictable upcoming words. Again spontaneous speech, with no punctuation control."
+    },
+    {
+     "citation": "Dammalapati, Rajkumar, Agarwal (2019). Expectation and locality effects in the prediction of disfluent fillers and repairs in English speech. NAACL-SRW; follow-up with Ranjan, SCiL 2021.",
+     "url": "https://aclanthology.org/N19-3015/",
+     "verified_primary": false,
+     "what_they_did": "Predicts disfluencies on Switchboard from lexical surprisal, word duration and dependency-locality costs.",
+     "key_numbers": "The best predictors were the duration of the preceding word, the surprisal of the following word and DLT storage cost. UID was not significant (abstract via search; not verified).",
+     "relation_to_ours": "Modern LM-surprisal evidence that disfluencies come before high-surprisal words. It covers spontaneous speech and fillers rather than silent pauses in read speech, and has no punctuation."
+    },
+    {
+     "citation": "Arnold, Fagnano, Tanenhaus (2003). Disfluencies signal theee, um, new information. J. Psycholinguistic Research 32; also Arnold, Hudson Kam, Tanenhaus (2007), JEP:LMC.",
+     "url": "https://link.springer.com/article/10.1023/a:1021980931292",
+     "verified_primary": false,
+     "what_they_did": "Production corpus plus eye-tracking: disfluencies cluster before discourse-new referents, and listeners hearing 'thee uh' anticipate new or unknown referents.",
+     "key_numbers": "Qualitative or eye-tracking effects (not verified).",
+     "relation_to_ours": "Shows that listeners actually use hesitation to predict the upcoming word, which is the human counterpart of our LM result. It concerns filled pauses in spontaneous speech, not silences in read speech."
+    },
+    {
+     "citation": "Hong et al. (2023). Duration-aware pause insertion using pre-trained language model for multi-speaker TTS. arXiv 2302.13652.",
+     "url": "https://arxiv.org/abs/2302.13652",
+     "verified_primary": false,
+     "what_they_did": "On LibriTTS, separates punctuation-indicated pauses (at punctuation marks, >30 ms) from 'respiratory' pauses (word boundaries without punctuation, >50 ms) and predicts both from text with BERT.",
+     "key_numbers": "About 1.05M punctuation marks and about 170k respiratory pauses in the training split (per search snippet; not verified).",
+     "relation_to_ours": "Directly quantifies that audiobook speech has many pauses not at punctuation. These are the pauses that can carry next-word information beyond punctuation. Useful for describing what our stratified null leaves in."
+    }
+   ],
+   "novelty_assessment": "The core finding is not new: pauses come before less predictable words (Goldman-Eisler 1958; Beattie & Butterworth 1979; Dammalapati et al. 2019), and listeners use disfluencies to anticipate upcoming words (Arnold et al.). That work is mostly spontaneous speech, treats the pause as the outcome, and has no control for punctuation. One read-speech study (Yuen et al. 2023, German news) found no pause-surprisal link once prosodic boundaries were controlled.\n\nTwo lines are closest to ours. Ward, Vega & Baumann 2012 gave prosody and timing as input to an LM and got up to 8.4% lower perplexity, but on spontaneous dialog with n-gram LMs and without isolating the pause or punctuation. Wolf et al. 2023 and Regev et al. 2025 work on LibriTTS audiobooks with MFA alignments, but measure prosody predicted from text; Wolf et al. explicitly name punctuation as an unresolved confound for pauses.\n\nI found no prior study that:\n- (a) feeds the silence before a word to a neural LM as input and measures the change in next-word surprisal on read audiobook speech, and\n- (b) separates the part of that silence's information that is beyond punctuation with a null that shuffles pauses only among words with the same following punctuation.\n\nThe size of the drop (about 0.11 nat without punctuation, about 0.015 nat / 1.5% perplexity with it) fits the punctuation-restoration literature, where pause duration is the strongest prosodic cue to punctuation (Christensen et al. 2001). It also fits the fact that LibriTTS has many pauses that are not at punctuation (Hong et al. 2023). That beyond-punctuation residual appears to be our new contribution, subject to checking the papers I could not open: Goldman-Eisler, Beattie & Butterworth, Dammalapati, Arnold and Hong are marked not verified."
+  },
+  "verified": {
+   "items": [
+    {
+     "citation": "Wolf, Pimentel, Fedorenko, Cotterell, Warstadt, Wilcox, Regev (2023). Quantifying the redundancy between prosody and text. Proc. EMNLP 2023, pp. 9765-9784, doi:10.18653/v1/2023.emnlp-main.606 (arXiv 2311.17233).",
+     "url": "https://arxiv.org/html/2311.17233v1",
+     "verified_primary": true,
+     "what_they_did": "Uses LibriTTS (585 h, 2,456 speakers) aligned with the Montreal Forced Aligner. Estimates the mutual information between word-level prosody and text using LLM embeddings. Pause is the gap from a word's offset to the next word's onset, modelled with a Gamma distribution. Conditions on the current word, past context, or bidirectional context.",
+     "key_numbers": "Confirmed against the arXiv HTML. Pause is 0 for 89.4% of words. Table 1 differential entropies (± values from the paper): marginal -5.189±0.050, current word -5.537±0.033, past -5.676±0.003, bidirectional -5.813±0.015. The derived MI of 0.348/0.487/0.624 is correct arithmetic. The paper states that pauses get most of their information from future context. The EMNLP venue was confirmed through the ACL Anthology search result (2023.emnlp-main.606); the arXiv page itself names no venue. Correction: the anthology ID is 606, not 584.",
+     "relation_to_ours": "Confirmed. It runs in the opposite direction (pause predicted from text). The authors say punctuation is seen by the bidirectional estimators but not the autoregressive ones, call it a possible confound, and plan future work to separate punctuation from following-word effects. Our within-punctuation-class shuffle null addresses exactly that gap."
+    },
+    {
+     "citation": "Regev, Ohams, Xie, Wolf, Fedorenko, Warstadt, Wilcox, Pimentel (2025). The time scale of redundancy between prosody and linguistic context. ACL 2025 (arXiv 2503.11630).",
+     "url": "https://arxiv.org/abs/2503.11630",
+     "verified_primary": true,
+     "what_they_did": "Uses LibriTTS with MFA alignments. Varies how many past and future words are available when estimating the mutual information between a word's prosodic features (including pause) and its text context. Punctuation is removed from the text input; capitalization is kept.",
+     "key_numbers": "The abstract confirms prosody is predicted from about 3-8 past words and is redundant with about 1-2 future words. Pause-specific results from the full HTML: past MI saturates after about 2 words, future MI after about 4 words (the authors call this noisy). Pause shows 'weak past, strong future redundancy' and does not support the long-past hypothesis. The pause numbers come from the full text, read through a summarizing fetch; I did not check the figure values.",
+     "relation_to_ours": "Correction: the original claim that it 'does not control for punctuation' is inaccurate. The authors remove punctuation from the input, so their pause/future-word redundancy is measured without punctuation, though sentence boundaries may still leak through capitalization. It does not condition on punctuation class or measure next-word surprisal given the pause. The direction is still prosody given text."
+    },
+    {
+     "citation": "Ward, Vega, Baumann (2012). Prosodic and temporal features for language modeling for dialog. Speech Communication 54, 161-174.",
+     "url": "https://www.cs.utep.edu/nigel/abstracts/prosody-lm.html",
+     "verified_primary": true,
+     "what_they_did": "Adds prosodic and temporal features (recent speaking rate, volume, pitch, time until end of utterance) to trigram LMs for spontaneous dialog, and evaluates perplexity and WER.",
+     "key_numbers": "Confirmed from the author's abstract page: perplexity down up to 8.4% on Switchboard, WER down up to 1.0% on Verbmobil II. The abstract's list of most-informative features does not include pause before the word. The issue number (2) was not confirmed on that page.",
+     "relation_to_ours": "Confirmed as the closest precedent for prosody as LM input. It uses spontaneous dialog, n-gram LMs and no punctuation control, and does not isolate the silence before the target word."
+    },
+    {
+     "citation": "Ward & Vega (2010). Studies in the Use of Time Into Utterance as a Predictive Feature for Language Modeling. UTEP Technical Report UTEP-CS-10-22 (draft, Aug 12 2010).",
+     "url": "https://www.cs.utep.edu/vladik/2010/tr10-22.pdf",
+     "verified_primary": true,
+     "what_they_did": "Conditions trigram word probabilities on time into utterance (24 time buckets). The utterance-defining pause length was tuned; 1.2 s was best for the baseline and both augmented models.",
+     "key_numbers": "Confirmed: baseline 107.766, 24-bucket time-into-utterance 107.412, merged buckets 107.388. The authors say the benefit is 'tiny compared to that obtainable by other non-lexical features'. The corpus is only implied to be Switchboard (the text mentions acoustic models for Switchboard); the extracted text does not state it next to the numbers.",
+     "relation_to_ours": "Confirmed. Utterance-level timing gives tiny gains. There is no feature for the pause immediately before the target word and no punctuation."
+    },
+    {
+     "citation": "Christensen, Gotoh, Renals (2001). Punctuation annotation using statistical prosody models. ISCA Tutorial and Research Workshop on Prosody in Speech Recognition and Understanding (venue not printed in the PDF; not verified).",
+     "url": "https://www.cstr.ed.ac.uk/downloads/publications/2001/pros01-punc.pdf",
+     "verified_primary": true,
+     "what_they_did": "Hub4 Broadcast News, on ASR output (about 21% WER), not forced alignment. Finite-state models and MLPs combine an n-gram LM over words and punctuation with pause duration, phone/vowel duration and pitch features to predict full stop, comma and question mark.",
+     "key_numbers": "All punctuation: SER 1.04 for the LM alone vs 0.89 for LM + pause (P&R 0.25 to 0.42). Full stop: SER 0.79 to 0.41. Comma: only 0.88 to 0.81. Question marks were never detected. In the joint MLP, pause duration alone gives SER 1.06 / P&R 0.32, and all other single prosodic features largely fail. The cited earlier work (Gotoh & Renals 2000) found a pause-only model beat the LM for sentence boundaries, and the combination was better still. Confirmed.",
+     "relation_to_ours": "Confirmed: pause is the dominant prosodic cue to punctuation. The nuance is that the gain is almost all for full stops; commas are weakly signalled by pauses. This fits our large drop once punctuation is in the text."
+    },
+    {
+     "citation": "Yuen, Ibrahim, Andreeva, Moebius (2023). Non-uniform cue-trading: Differential effects of surprisal on pause usage and pause duration in German. ICPhS 2023 (paper ID 90).",
+     "url": "https://www.coli.uni-saarland.de/~moebius/documents/yuen_etal_icphs2023.pdf",
+     "verified_primary": true,
+     "what_they_did": "DIRNDL German radio news (5 h, 9 speakers). Analyses 2,490 word-final syllables, all of them immediately before an annotated intermediate or intonational phrase boundary. Surprisal is for the word-final syllable before the potential pause, from a syllable-level trigram LM (SRILM, Witten-Bell, trained on deWaC).",
+     "key_numbers": "Pause incidence was equal for low- vs high-surprisal halves: 562 vs 593 pauses, chi2=1.5, df=1, p=.21. Pause and syllable duration traded off only for accented, discourse-new items at intonational phrase boundaries (r test t=-2.1, df=209, p=.04).",
+     "relation_to_ours": "Correction: the null result is not 'after controlling boundary type'. It is a simple two-proportion test on a sample already restricted to phrase-boundary positions. More importantly, the surprisal is of the syllable before the pause, not the following word, so it does not test our direction (pause, then next-word predictability). It is weak evidence and not a direct contrast with our within-punctuation gain."
+    },
+    {
+     "citation": "Goldman-Eisler, F. (1958a). Speech production and the predictability of words in context. Quarterly Journal of Experimental Psychology 10(2):96-106. Goldman-Eisler, F. (1958b). The predictability of words in context and the length of pauses in speech. Language and Speech 1(3):226-231, doi:10.1177/002383095800100308.",
+     "url": "https://scilit.com/publications/3ee2639bb4545274e4e491b7d3b9bae9",
+     "verified_primary": false,
+     "what_they_did": "Spontaneous speech; transition probabilities of words estimated with a Shannon-style guessing procedure, related to hesitation pauses.",
+     "key_numbers": "Not verified: the scilit page returned no content. According to search-result abstracts, words following pauses had lower transition probability than words preceding pauses (QJEP). Transition probability also related to pause length (Language and Speech), and gaps replacing words that were originally after a pause took longer to fill. Correction: the comparison reported is words after vs before pauses, not after-pause vs fluent words.",
+     "relation_to_ours": "The founding claim that pauses come before low-predictability words. Spontaneous speech, no punctuation control, pause as the outcome."
+    },
+    {
+     "citation": "Beattie, G. & Butterworth, B. (1979). Contextual probability and word frequency as determinants of pauses and errors in spontaneous speech. Language and Speech 22:201-211.",
+     "url": "https://research.edgehill.ac.uk/en/publications/contextual-probability-and-word-frequency-as-determinants-of-paus/",
+     "verified_primary": false,
+     "what_they_did": "Cloze-based contextual probability and word frequency of content words in spontaneous speech, related to hesitations and errors.",
+     "key_numbers": "Confirmed from the institutional repository abstract (not the publisher full text): predictability affected hesitation with frequency held constant, and frequency had no effect with predictability controlled. Bibliographic details match.",
+     "relation_to_ours": "Psycholinguistic basis for pauses before unpredictable words. Spontaneous speech, no punctuation."
+    },
+    {
+     "citation": "Dammalapati, S., Rajkumar, R., Agarwal, S. (2019). Expectation and Locality Effects in the Prediction of Disfluent Fillers and Repairs in English Speech. NAACL 2019 Student Research Workshop, pp. 103-109. (Ranjan et al. SCiL 2021 follow-up not checked.)",
+     "url": "https://aclanthology.org/N19-3015/",
+     "verified_primary": true,
+     "what_they_did": "Logistic-regression classifiers on Switchboard predict disfluent fillers and repairs from lexical surprisal, word duration and DLT integration/storage costs, testing surprisal theory, UID and DLT.",
+     "key_numbers": "Confirmed from the ACL Anthology abstract: surprisal and DLT costs were the most promising predictors, UID was not significant, speakers spend more time on words preceding disfluencies, and reparandums behave differently from fillers. The specific ranking given earlier ('preceding-word duration, following-word surprisal, DLT storage cost') is not stated in that form in the abstract; not verified.",
+     "relation_to_ours": "LM-surprisal evidence that disfluency anticipates upcoming difficulty. Fillers and repairs in spontaneous speech, not silent pauses in read speech; no punctuation."
+    },
+    {
+     "citation": "Arnold, J.E., Fagnano, M., Tanenhaus, M.K. (2003). Disfluencies signal theee, um, new information. Journal of Psycholinguistic Research 32:25-36, doi:10.1023/A:1021980931292. (Arnold, Hudson Kam, Tanenhaus 2007 JEP:LMC not checked.)",
+     "url": "https://link.springer.com/article/10.1023/a:1021980931292",
+     "verified_primary": false,
+     "what_they_did": "Disfluency ('theee uh') and discourse-new referents. According to secondary sources, it includes a listener eye-tracking study showing that disfluency biases listeners toward new referents.",
+     "key_numbers": "Not verified: Springer redirects to a login page, and the hosted PDF copy failed with a TLS error. The bibliographic details come from search snippets.",
+     "relation_to_ours": "Human comprehension counterpart: listeners use hesitation to predict upcoming words. Filled pauses, not silences in read speech."
+    },
+    {
+     "citation": "Yang, D., Koriyama, T., Saito, Y., Saeki, T., Xin, D., Saruwatari, H. (2023). Duration-aware pause insertion using pre-trained language model for multi-speaker text-to-speech. ICASSP 2023 (arXiv 2302.13652). Correction: the first author is Dong Yang, not 'Hong'.",
+     "url": "https://arxiv.org/abs/2302.13652",
+     "verified_primary": true,
+     "what_they_did": "Dataset built from LibriTTS with MFA alignments. Punctuation-indicated pauses (PIPs) are silences over 30 ms at punctuation marks; respiratory pauses (RPs) are silences over 50 ms at word transitions without punctuation. BERT plus speaker-embedding models predict them, and pauses are categorized as brief (<300 ms), medium (300-700 ms) or long (>700 ms).",
+     "key_numbers": "Table 1, training split: 404,307 sentences, 9,098,772 tokens, 1,047,561 punctuation marks, 861,544 PIPs and 170,168 RPs (136,306 / 32,367 / 1,495 by category). Correction: the 1.05M figure counts punctuation marks, not punctuation pauses; PIPs are 0.86M. RP position prediction is hard (best F0.5=0.467; P 0.569, R 0.272). PIP position recall is 0.996.",
+     "relation_to_ours": "Confirms that in LibriTTS audiobooks about 17% of pauses over 30-50 ms fall at word boundaries without punctuation, and that these are poorly predictable from text even with BERT. These are the candidate carriers of our beyond-punctuation information. About 18% of punctuation marks have no pause, which a within-punctuation shuffle also exploits."
+    }
+   ],
+   "novelty_assessment": "Verifier summary. Eight of the eleven sources were opened and checked: Wolf, Regev, Ward 2012, Ward & Vega 2010, Christensen, Yuen, Dammalapati and Yang. Goldman-Eisler and Arnold could not be opened. Beattie & Butterworth was checked only from the repository abstract.\n\nMaterial corrections:\n- Yang et al. 2023: the first author is Dong Yang, not 'Hong'. The 1.05M figure counts punctuation marks. The real counts are 862k punctuation pauses and 170k pauses at unpunctuated word boundaries.\n- Yuen et al. 2023: the surprisal is of the syllable before the pause, not the following word, and the null is an uncontrolled two-proportion test (p=.21) on boundary-only items. It is not a direct contrast with our result.\n- Regev et al. 2025: the authors do remove punctuation from the input, so 'no punctuation control' is wrong. They still do not condition on punctuation class.\n- Wolf et al. 2023: the EMNLP anthology ID is 2023.emnlp-main.606.\n- Christensen et al. 2001: the pause gain is almost entirely for full stops; commas benefit only slightly.\n\nThe novelty claim holds against every source checked. No checked work feeds the pre-word silence to a neural LM and measures the change in next-word surprisal on read audiobook speech. None estimates the part of that information that goes beyond punctuation with a punctuation-stratified permutation null.\n\nClosest work:\n- Ward, Vega & Baumann 2012 used prosody as LM input, but on spontaneous dialog with n-grams, without pause before the word or punctuation control.\n- Wolf 2023 and Regev 2025 use the same kind of data (LibriTTS, MFA) and find pause information is mostly redundant with future words, in the direction from text to prosody. Wolf explicitly leaves the punctuation confound to future work.\n\nOur ~0.11 to ~0.015 nat drop fits two findings: pause is the dominant prosodic cue to punctuation (mainly full stops), and LibriTTS has many pauses at unpunctuated boundaries that text predicts poorly (RP F0.5 about 0.47 with BERT). Caveat: the Goldman-Eisler, Arnold and Beattie items remain secondary-source only."
+  }
+ },
+ {
+  "task": "lic-models",
+  "original": {
+   "items": [
+    {
+     "name": "roneneldan/TinyStories-1M",
+     "url": "https://huggingface.co/roneneldan/TinyStories-1M",
+     "licence_weights_or_data": "NONE STATED (no license metadata, no LICENSE file, no licence text in README.md/readme.md). Default = all rights reserved, so not permissive.",
+     "licence_source_url": "https://huggingface.co/api/models/roneneldan/TinyStories-1M ; https://huggingface.co/roneneldan/TinyStories-1M/blob/main/README.md",
+     "permissive": false,
+     "details": "GPT-Neo; hidden 64, 8 layers, 16 heads, alternating global/local attention; ~3.7M total params (tied), ~0.4M non-embedding (computed from config.json). Tokenizer: GPT-Neo/GPT-2 BPE, 50257 vocab. Training data: TinyStories dataset, CDLA-Sharing-1.0 (https://huggingface.co/datasets/roneneldan/TinyStories)."
+    },
+    {
+     "name": "roneneldan/TinyStories-3M (current KAIROS base)",
+     "url": "https://huggingface.co/roneneldan/TinyStories-3M",
+     "licence_weights_or_data": "NONE STATED (no metadata, no LICENSE file, README has no licence line).",
+     "licence_source_url": "https://huggingface.co/api/models/roneneldan/TinyStories-3M ; https://huggingface.co/roneneldan/TinyStories-3M/blob/main/README.md",
+     "permissive": false,
+     "details": "GPT-Neo; hidden 128, 8 layers, 16 heads; ~8.3M total params (tied), ~1.6M non-embedding. This matches the '8M-param' model in the KAIROS results. Tokenizer: GPT-Neo BPE, 50257 (tokenizer.json vocab 50257). Risk: we fine-tuned and are reporting on weights whose licence is not stated. OK for private research, but we should not redistribute the fine-tuned weights without clarifying the licence."
+    },
+    {
+     "name": "roneneldan/TinyStories-8M",
+     "url": "https://huggingface.co/roneneldan/TinyStories-8M",
+     "licence_weights_or_data": "NONE STATED",
+     "licence_source_url": "https://huggingface.co/api/models/roneneldan/TinyStories-8M ; https://huggingface.co/roneneldan/TinyStories-8M/blob/main/readme.md",
+     "permissive": false,
+     "details": "GPT-Neo; hidden 256, 8 layers, 16 heads; ~19.7M total, ~6.3M non-embedding. Tokenizer: GPT-Neo 50257."
+    },
+    {
+     "name": "roneneldan/TinyStories-28M",
+     "url": "https://huggingface.co/roneneldan/TinyStories-28M",
+     "licence_weights_or_data": "NONE STATED",
+     "licence_source_url": "https://huggingface.co/api/models/roneneldan/TinyStories-28M ; https://huggingface.co/roneneldan/TinyStories-28M/blob/main/readme.md",
+     "permissive": false,
+     "details": "GPT-Neo; hidden 512, 8 layers, 16 heads; ~52M total, ~25M non-embedding. Tokenizer: GPT-Neo 50257."
+    },
+    {
+     "name": "roneneldan/TinyStories-33M",
+     "url": "https://huggingface.co/roneneldan/TinyStories-33M",
+     "licence_weights_or_data": "MIT, but only as a free-text line ('License: mit') in the README body. The HF license metadata is empty and there is no LICENSE file.",
+     "licence_source_url": "https://huggingface.co/roneneldan/TinyStories-33M/blob/main/README.md",
+     "permissive": true,
+     "details": "GPT-Neo; hidden 768, only 4 layers, 16 heads; ~68.5M total, ~28M non-embedding. Tokenizer: GPT-Neo 50257. It is the only TinyStories checkpoint with a stated licence. Its shape (wide and shallow, 4 layers) differs from 1M-28M (8 layers), so it is a poor scaling step."
+    },
+    {
+     "name": "roneneldan/TinyStories-Instruct-{1M,3M,8M,28M,33M}",
+     "url": "https://huggingface.co/roneneldan/TinyStories-Instruct-33M",
+     "licence_weights_or_data": "NONE STATED (all five checked: no metadata, no LICENSE file, readme.md has no licence line)",
+     "licence_source_url": "https://huggingface.co/api/models/roneneldan/TinyStories-Instruct-33M (same check for -1M/-3M/-8M/-28M)",
+     "permissive": false,
+     "details": "Same architectures as the base models: 1M/3M/8M/28M are 8 layers with hidden 64/128/256/512, and 33M is 4 layers with hidden 768. GPT-Neo tokenizer, 50257. Instruction-tuned on TinyStories-Instruct data, so not useful for our setting."
+    },
+    {
+     "name": "EleutherAI/gpt-neo-125M (tokenizer source)",
+     "url": "https://huggingface.co/EleutherAI/gpt-neo-125m",
+     "licence_weights_or_data": "MIT",
+     "licence_source_url": "https://huggingface.co/EleutherAI/gpt-neo-125m/blob/main/README.md (YAML 'license: mit'; also in the HF API cardData)",
+     "permissive": true,
+     "details": "GPT-Neo; hidden 768, 12 layers, 12 heads; 125M params (safetensors total 150.4M, which includes buffers). Tokenizer: GPT-Neo/GPT-2 BPE, 50257, the same tokenizer as TinyStories. Trained on the Pile."
+    },
+    {
+     "name": "EleutherAI/pythia-14m",
+     "url": "https://huggingface.co/EleutherAI/pythia-14m",
+     "licence_weights_or_data": "Apache-2.0",
+     "licence_source_url": "https://huggingface.co/EleutherAI/pythia-14m/blob/main/README.md (YAML 'license: apache-2.0' and 'License: Apache 2.0')",
+     "permissive": true,
+     "details": "GPT-NeoX; hidden 128, 6 layers, 4 heads, FFN 512; ~14.1M total (untied), ~1.2M non-embedding. Tokenizer: GPT-NeoX-20B BPE (50254 in tokenizer.json, padded to 50304). This is NOT the GPT-Neo tokenizer."
+    },
+    {
+     "name": "EleutherAI/pythia-31m",
+     "url": "https://huggingface.co/EleutherAI/pythia-31m",
+     "licence_weights_or_data": "Apache-2.0",
+     "licence_source_url": "https://huggingface.co/api/models/EleutherAI/pythia-31m (cardData license apache-2.0); https://huggingface.co/EleutherAI/pythia-31m/blob/main/README.md",
+     "permissive": true,
+     "details": "GPT-NeoX; hidden 256, 6 layers, 8 heads, FFN 1024; 30.49M params (HF safetensors total), ~4.7M non-embedding. Tokenizer: GPT-NeoX-20B."
+    },
+    {
+     "name": "EleutherAI/pythia-70m (also -deduped)",
+     "url": "https://huggingface.co/EleutherAI/pythia-70m",
+     "licence_weights_or_data": "Apache-2.0",
+     "licence_source_url": "https://huggingface.co/EleutherAI/pythia-70m/blob/main/README.md (line 8 'license: apache-2.0'; line 61 'License: Apache 2.0')",
+     "permissive": true,
+     "details": "GPT-NeoX; hidden 512, 6 layers, 8 heads, FFN 2048; ~70.4M total (HF safetensors reports 95.6M, which includes buffers), ~18.9M non-embedding. Tokenizer: GPT-NeoX-20B. The card says 'Pythia uses the same tokenizer as GPT-NeoX-20B'."
+    },
+    {
+     "name": "EleutherAI/pythia-160m (also -deduped)",
+     "url": "https://huggingface.co/EleutherAI/pythia-160m",
+     "licence_weights_or_data": "Apache-2.0",
+     "licence_source_url": "https://huggingface.co/api/models/EleutherAI/pythia-160m (cardData license apache-2.0); https://huggingface.co/EleutherAI/pythia-160m/blob/main/README.md",
+     "permissive": true,
+     "details": "GPT-NeoX; hidden 768, 12 layers, 12 heads, FFN 3072; ~162M total, ~85M non-embedding. Tokenizer: GPT-NeoX-20B. Full fine-tuning in fp32 with Adam needs about 3 GB plus activations, so it fits easily in 16 GB."
+    },
+    {
+     "name": "openai-community/gpt2 (GPT-2 tokenizer alternative)",
+     "url": "https://huggingface.co/openai-community/gpt2",
+     "licence_weights_or_data": "MIT",
+     "licence_source_url": "https://huggingface.co/openai-community/gpt2/blob/main/README.md (YAML 'license: mit')",
+     "permissive": true,
+     "details": "124M params (HF safetensors total 137M); hidden 768, 12 layers. Tokenizer: GPT-2 BPE, 50257, the same as GPT-Neo/TinyStories."
+    },
+    {
+     "name": "distilbert/distilgpt2 (GPT-2 tokenizer alternative)",
+     "url": "https://huggingface.co/distilbert/distilgpt2",
+     "licence_weights_or_data": "Apache-2.0",
+     "licence_source_url": "https://huggingface.co/api/models/distilbert/distilgpt2 (cardData license apache-2.0)",
+     "permissive": true,
+     "details": "About 82M params (HF safetensors total 88.2M); hidden 768, 6 layers. Tokenizer: GPT-2 BPE, 50257. Distilled from GPT-2, so it is a different training recipe from GPT-Neo."
+    },
+    {
+     "name": "HuggingFaceTB/SmolLM-135M (noted only)",
+     "url": "https://huggingface.co/HuggingFaceTB/SmolLM-135M",
+     "licence_weights_or_data": "Apache-2.0",
+     "licence_source_url": "https://huggingface.co/api/models/HuggingFaceTB/SmolLM-135M (cardData license apache-2.0)",
+     "permissive": true,
+     "details": "134.5M params. It has its own tokenizer, so it shares no tokenizer with the others. Not recommended for this series."
+    }
+   ],
+   "recommendation": "How this was checked: everything was read on 2026-12-02 from the Hugging Face API (cardData and tags), the README files and config.json. Parameter counts were computed from config.json and cross-checked against the HF safetensors totals where available.\n\n1) Licence problem with the current base model. Of the TinyStories family, only TinyStories-33M states a licence, and only as a free-text 'License: mit' line in its README; there is no metadata and no LICENSE file. TinyStories-1M/3M/8M/28M and all the Instruct variants state no licence at all, which legally means all rights reserved. The TinyStories training data is CDLA-Sharing-1.0. Running and reporting results with TinyStories-3M is low risk. Redistributing our fine-tuned 3M weights is not cleared. A TinyStories ladder (1M/3M/8M/28M, which is architecturally clean: 8 layers with hidden 64 to 512) is therefore NOT permissive.\n\n2) Tokenizer correction. Pythia is Apache-2.0 for all of 14m, 31m, 70m and 160m, confirmed on each card. But Pythia does NOT use the GPT-Neo tokenizer: it uses the GPT-NeoX-20B tokenizer (50254 tokens, padded to 50304). Permissive models with the GPT-Neo/GPT-2 tokenizer that I checked are gpt-neo-125M (MIT), gpt2 (MIT, 124M), distilgpt2 (Apache-2.0, 82M) and TinyStories-33M (MIT in README text only). These come from different families and training recipes, so they do not form a controlled ladder.\n\n3) Recommended ladder: EleutherAI Pythia-14m, Pythia-70m and Pythia-160m (deduped variants optional), all Apache-2.0. Same data (the Pile), same tokenizer and same recipe; non-embedding parameters are about 1.2M, 18.9M and 85M, roughly 15x and 4.5x per step. Pythia-31m (about 4.7M non-embedding) can be added as a fourth point. All fit a 16 GB GPU for full fine-tuning in fp32 with AdamW; 160m needs about 3 GB plus activations. Re-run the silence-feature experiment, including the stratified-shuffle null and the PC-text condition, with the new tokenizer for all three sizes. Keep TinyStories-3M only as a replication anchor for the existing result. If the GPT-Neo tokenizer must be kept, the fallback ladder is TinyStories-33M (MIT in README text only), then distilgpt2 (Apache-2.0), then gpt-neo-125M (MIT), but it confounds model size with architecture and training data."
+  },
+  "verified": {
+   "items": [
+    {
+     "name": "roneneldan/TinyStories-1M",
+     "url": "https://huggingface.co/roneneldan/TinyStories-1M",
+     "licence_weights_or_data": "NONE STATED. API cardData.license = null, no license:* tag, no LICENSE file. README.md YAML has only 'datasets: roneneldan/TinyStories'. readme.md has no licence line. Training data licence: 'cdla-sharing-1.0' (dataset API tag).",
+     "licence_source_url": "https://huggingface.co/api/models/roneneldan/TinyStories-1M ; https://huggingface.co/roneneldan/TinyStories-1M/resolve/main/README.md ; https://huggingface.co/api/datasets/roneneldan/TinyStories",
+     "permissive": false,
+     "details": "VERIFIED against primary sources. config: hidden 64, 8 layers, 16 heads, vocab 50257, attention_types [[global,local],4] (alternating). Recomputed params: 3.75M total (tied), 0.40M non-embedding excluding position embeddings (0.53M if the 2048x64 position table is counted). The README tells users to load the tokenizer from EleutherAI/gpt-neo-125M."
+    },
+    {
+     "name": "roneneldan/TinyStories-3M (current KAIROS base)",
+     "url": "https://huggingface.co/roneneldan/TinyStories-3M",
+     "licence_weights_or_data": "NONE STATED. cardData null, no license tag, no LICENSE file. README.md has no YAML front matter and no licence line. readme.md has no licence line.",
+     "licence_source_url": "https://huggingface.co/api/models/roneneldan/TinyStories-3M ; https://huggingface.co/roneneldan/TinyStories-3M/resolve/main/README.md",
+     "permissive": false,
+     "details": "VERIFIED. hidden 128, 8 layers, 16 heads. Recomputed: 8.28M total (tied), 1.58M non-embedding (1.85M with position embeddings). tokenizer.json vocab 50257. This matches the 8M-param model in KAIROS. The risk statement is a judgement, not legal advice: research use is low risk, and redistributing fine-tuned weights is not cleared."
+    },
+    {
+     "name": "roneneldan/TinyStories-8M",
+     "url": "https://huggingface.co/roneneldan/TinyStories-8M",
+     "licence_weights_or_data": "NONE STATED. cardData null, no tag, no README.md (only readme.md), 0 matches for 'licen'.",
+     "licence_source_url": "https://huggingface.co/api/models/roneneldan/TinyStories-8M ; https://huggingface.co/roneneldan/TinyStories-8M/resolve/main/readme.md",
+     "permissive": false,
+     "details": "VERIFIED. hidden 256, 8 layers, 16 heads, vocab 50257. Recomputed: 19.70M total, 6.31M non-embedding."
+    },
+    {
+     "name": "roneneldan/TinyStories-28M",
+     "url": "https://huggingface.co/roneneldan/TinyStories-28M",
+     "licence_weights_or_data": "NONE STATED. cardData null, no tag, only readme.md, 0 matches for 'licen'.",
+     "licence_source_url": "https://huggingface.co/api/models/roneneldan/TinyStories-28M ; https://huggingface.co/roneneldan/TinyStories-28M/resolve/main/readme.md",
+     "permissive": false,
+     "details": "VERIFIED. hidden 512, 8 layers, 16 heads, vocab 50257. Recomputed: 51.99M total, 25.21M non-embedding."
+    },
+    {
+     "name": "roneneldan/TinyStories-33M",
+     "url": "https://huggingface.co/roneneldan/TinyStories-33M",
+     "licence_weights_or_data": "'License: mit', as a free-text line in the README.md body. The API cardData.license is null (YAML has only 'datasets'), there is no license tag and no LICENSE file.",
+     "licence_source_url": "https://huggingface.co/roneneldan/TinyStories-33M/resolve/main/README.md",
+     "permissive": true,
+     "details": "VERIFIED. hidden 768, 4 layers, 16 heads, attention_types [[global,local],2]. Recomputed: 68.51M total, 28.34M non-embedding. The README also lists training hyperparameters (lr 5e-4, context 512). It is the only TinyStories checkpoint with any licence statement. The licence is permissive, but because it is stated only in prose, its provenance is weaker than metadata."
+    },
+    {
+     "name": "roneneldan/TinyStories-Instruct-{1M,3M,8M,28M,33M}",
+     "url": "https://huggingface.co/roneneldan/TinyStories-Instruct-33M",
+     "licence_weights_or_data": "NONE STATED. All five were checked: cardData null, no tag, only readme.md, 0 matches for 'licen'.",
+     "licence_source_url": "https://huggingface.co/api/models/roneneldan/TinyStories-Instruct-33M (and -1M/-3M/-8M/-28M)",
+     "permissive": false,
+     "details": "Licence VERIFIED for all five. Architecture was verified only for Instruct-33M (768 hidden, 4 layers, 16 heads); the other Instruct configs were not opened (not verified). Not useful for this setting."
+    },
+    {
+     "name": "EleutherAI/gpt-neo-125M (tokenizer source)",
+     "url": "https://huggingface.co/EleutherAI/gpt-neo-125m",
+     "licence_weights_or_data": "mit (YAML 'license: mit', README line 8; API cardData 'mit'; tag license:mit)",
+     "licence_source_url": "https://huggingface.co/EleutherAI/gpt-neo-125m/resolve/main/README.md ; https://huggingface.co/api/models/EleutherAI/gpt-neo-125m",
+     "permissive": true,
+     "details": "VERIFIED. hidden 768, 12 layers, 12 heads, vocab 50257, alternating global/local attention. Recomputed: 125.2M params. The HF safetensors total is 150,364,416, and the extra comes from stored attention buffers (plausible, not itemised). Trained on the Pile (300B tokens, according to the README)."
+    },
+    {
+     "name": "EleutherAI/pythia-14m",
+     "url": "https://huggingface.co/EleutherAI/pythia-14m",
+     "licence_weights_or_data": "apache-2.0 (YAML line 8 'license: apache-2.0'; line 23 '**License:** Apache 2.0'; tag license:apache-2.0)",
+     "licence_source_url": "https://huggingface.co/EleutherAI/pythia-14m/resolve/main/README.md",
+     "permissive": true,
+     "details": "VERIFIED. hidden 128, 6 layers, 4 heads, FFN 512, vocab 50304, tie_word_embeddings false. Recomputed: 14.07M total, which exactly matches safetensors 14,067,712. Non-embedding is 1.19M. tokenizer.json has 50254 base vocab plus 25 added tokens, and the embedding is padded to 50304. NOT the GPT-Neo tokenizer. Correction to the original wording: the licence line is '**License:** Apache 2.0', not 'License: Apache 2.0'. Caveat: 14m/31m were added to the suite after the original Pythia paper. That they used an identical recipe is not verified."
+    },
+    {
+     "name": "EleutherAI/pythia-31m",
+     "url": "https://huggingface.co/EleutherAI/pythia-31m",
+     "licence_weights_or_data": "apache-2.0 (YAML 'license: apache-2.0'; cardData apache-2.0)",
+     "licence_source_url": "https://huggingface.co/api/models/EleutherAI/pythia-31m ; https://huggingface.co/EleutherAI/pythia-31m/resolve/main/README.md",
+     "permissive": true,
+     "details": "VERIFIED. hidden 256, 6 layers, 8 heads, FFN 1024, vocab 50304. Recomputed: 30.49M total, which matches safetensors 30,494,720. Non-embedding is 4.74M. Trained on EleutherAI/pile (YAML datasets)."
+    },
+    {
+     "name": "EleutherAI/pythia-70m (also -deduped)",
+     "url": "https://huggingface.co/EleutherAI/pythia-70m",
+     "licence_weights_or_data": "apache-2.0 (README line 8 'license: apache-2.0'; line 61 '- License: Apache 2.0')",
+     "licence_source_url": "https://huggingface.co/EleutherAI/pythia-70m/resolve/main/README.md",
+     "permissive": true,
+     "details": "VERIFIED for pythia-70m. The -deduped variant was not opened (not verified). hidden 512, 6 layers, 8 heads, FFN 2048. Recomputed: 70.43M total, 18.92M non-embedding. Safetensors reports 95,592,496; the difference, 25.2M, equals 6 x 2048^2 causal-mask buffers, which is consistent with the buffer explanation. README line 205: 'Pythia uses the same tokenizer as GPT-NeoX-20B'."
+    },
+    {
+     "name": "EleutherAI/pythia-160m (also -deduped)",
+     "url": "https://huggingface.co/EleutherAI/pythia-160m",
+     "licence_weights_or_data": "apache-2.0 (API cardData license apache-2.0; tag license:apache-2.0)",
+     "licence_source_url": "https://huggingface.co/api/models/EleutherAI/pythia-160m",
+     "permissive": true,
+     "details": "VERIFIED via API and config. The -deduped variant was not verified. hidden 768, 12 layers, 12 heads, FFN 3072. Recomputed: 162.3M total, 85.06M non-embedding. Safetensors reports 212.65M, and the extra 50.3M equals 12 x 2048^2 buffers. Memory: fp32 weights + grads + Adam states come to about 16 bytes/param, or about 2.6 GB plus activations, so it fits in 16 GB (estimate, not measured)."
+    },
+    {
+     "name": "openai-community/gpt2 (GPT-2 tokenizer alternative)",
+     "url": "https://huggingface.co/openai-community/gpt2",
+     "licence_weights_or_data": "mit (YAML 'license: mit', README line 6; cardData mit)",
+     "licence_source_url": "https://huggingface.co/openai-community/gpt2/resolve/main/README.md",
+     "permissive": true,
+     "details": "VERIFIED. hidden 768, 12 layers, 12 heads, vocab 50257, context 1024. Safetensors total 137,022,720; the nominal 124M was not recomputed here. The context of 1024 differs from 2048 for the GPT-Neo models."
+    },
+    {
+     "name": "distilbert/distilgpt2 (GPT-2 tokenizer alternative)",
+     "url": "https://huggingface.co/distilbert/distilgpt2",
+     "licence_weights_or_data": "apache-2.0 (YAML line 6 'license: apache-2.0'; line 36 '**License:** Apache 2.0')",
+     "licence_source_url": "https://huggingface.co/distilbert/distilgpt2/resolve/main/README.md",
+     "permissive": true,
+     "details": "VERIFIED. hidden 768, 6 layers, 12 heads, vocab 50257. The README states '82 million parameters'; safetensors total is 88,204,032. Distilled from GPT-2 124M."
+    },
+    {
+     "name": "HuggingFaceTB/SmolLM-135M (noted only)",
+     "url": "https://huggingface.co/HuggingFaceTB/SmolLM-135M",
+     "licence_weights_or_data": "apache-2.0 (API cardData; tag license:apache-2.0)",
+     "licence_source_url": "https://huggingface.co/api/models/HuggingFaceTB/SmolLM-135M",
+     "permissive": true,
+     "details": "VERIFIED: licence, and safetensors total 134,515,008. The config was not opened, and the claim that it has its own tokenizer was not verified beyond the presence of its own vocab.json/merges.txt."
+    }
+   ],
+   "recommendation": "Verification (2026-12-02): I opened every HF API record, every config.json and the README/readme files myself, and recomputed parameter counts from config. All licence claims in the original findings hold. Numbers match to within rounding. Pythia-14m and -31m totals match safetensors exactly, and the larger safetensors totals for 70m/160m/gpt-neo are explained by n_layers x ctx^2 mask buffers. Corrections and caveats: (a) pythia-14m's licence line reads '**License:** Apache 2.0'. (b) The TinyStories 'non-embedding' figures exclude position embeddings; counting them gives 1M 0.53M, 3M 1.85M, 8M 6.84M, 28M 26.3M. (c) The -deduped variants, the Instruct-1M/3M/8M/28M configs and the SmolLM config were not opened (not verified). (d) Pythia-14m/31m were released after the original suite paper, so claiming 'same recipe' for them is not verified. The 70m/160m/410m points are the paper-documented core. (e) The 160m memory figure is an estimate (about 2.6 GB of states plus activations).\n\nConclusion unchanged. TinyStories-1M/3M/8M/28M and all Instruct variants state no licence, so they are not permissive. TinyStories-33M has MIT only as a README prose line. The TinyStories dataset is CDLA-Sharing-1.0. The recommended permissive controlled ladder is Pythia 14m to 70m to 160m, with 31m optional (Apache-2.0, GPT-NeoX-20B tokenizer, the Pile). Keep TinyStories-3M as the replication anchor and do not redistribute its fine-tuned weights. The GPT-2-tokenizer fallback (TinyStories-33M, distilgpt2, gpt-neo-125M, gpt2) is permissive but confounded across families."
+  }
+ },
+ {
+  "task": "lic-spontaneous",
+  "original": {
+   "items": [
+    {
+     "name": "AMI Meeting Corpus",
+     "url": "https://groups.inf.ed.ac.uk/ami/corpus/",
+     "licence_weights_or_data": "CC BY 4.0 (audio + annotations)",
+     "licence_code": "NXT tooling separate (n/a)",
+     "licence_source_url": "https://groups.inf.ed.ac.uk/ami/corpus/license.shtml",
+     "permissive": true,
+     "details": "About 100h of English meetings (https://groups.inf.ed.ac.uk/ami/corpus/overview.shtml). About 1/3 are natural non-scenario meetings; 2/3 are role-played design-team meetings that are unscripted but controlled. Speakers are mostly non-native. WORD TIMINGS: confirmed by opening ami_public_manual_1.6.2.zip (22MB, 687 words/*.xml files). There are 1,147,779 <w> elements and every one has starttime/endtime (0 empty). Times come from forced alignment, at 10 ms resolution (https://groups.inf.ed.ac.uk/ami/corpus/transcription.shtml). PUNCTUATION: confirmed. Transcribers inserted punctuation tokens (punc=\"true\", zero duration): '.' 101,155, ',' 58,522, '?' 9,890. Example: <w starttime=\"77.44\" endtime=\"77.74\">Hi</w><w ... punc=\"true\">,</w>. DOWNLOAD (https://groups.inf.ed.ac.uk/ami/download/): headset-mix wav about 30MB per meeting, so about 5GB total for roughly 170 meetings (my estimate). Individual headsets are about 120MB per meeting (about 20GB). CAVEAT: the punctuation was added by transcribers who heard the audio, so it is partly derived from prosody and pauses, unlike the book punctuation in LibriSpeech-PC. A stratified-by-punctuation null is therefore more conservative here."
+    },
+    {
+     "name": "ICSI Meeting Corpus (Edinburgh NXT re-release)",
+     "url": "https://groups.inf.ed.ac.uk/ami/icsi/",
+     "licence_weights_or_data": "CC BY 4.0 (signals, transcription, some annotations; third-party annotations may differ)",
+     "licence_code": "n/a",
+     "licence_source_url": "https://groups.inf.ed.ac.uk/ami/icsi/download/",
+     "permissive": true,
+     "details": "About 70h of natural research-group meetings: spontaneous, with many native speakers. The LDC version (LDC2004S02) is paid, but the Edinburgh re-release is CC BY 4.0. WORD TIMINGS: confirmed by opening ICSI_core_NXT.zip (19MB, 494 Words files). It has 797,124 lexical words (c=\"W\"), of which 90,542 (about 11%) have empty start/end times, so they need re-alignment or must be dropped. PUNCTUATION: confirmed as typed tokens: c=\".\" 80,251 (sentence-final) and c=\"CM\" 71,604 (comma), plus quotes and hyphens. Disfluency and vocalsound markers are also included. DOWNLOAD: headset mix about 120MB per meeting, about 9GB for 75 meetings (my estimate). Individual channels are about 350MB per meeting. Same transcriber-punctuation caveat as AMI."
+    },
+    {
+     "name": "Earnings-21 / Earnings-22 (Rev)",
+     "url": "https://github.com/revdotcom/speech-datasets",
+     "licence_weights_or_data": "CC BY-SA 4.0",
+     "licence_code": "n/a",
+     "licence_source_url": "https://github.com/revdotcom/speech-datasets/tree/main/earnings21",
+     "permissive": true,
+     "details": "Earnings-21 is about 39h (44 calls). Earnings-22 is about 119h (125 calls, accented English). Earnings calls mix prepared remarks with spontaneous Q&A. PUNCTUATION and casing: confirmed. The .nlp files have a punctuation column, e.g. 'gentlemen|0|||,|LC'. WORD TIMINGS: the ts/endTs columns exist but are EMPTY in the released file I opened (4320211.nlp), so you need your own long-form forced alignment of hour-long calls with MFA (segmenting first). The ShareAlike licence only matters if you redistribute derived data."
+    },
+    {
+     "name": "VoxPopuli (English transcribed)",
+     "url": "https://github.com/facebookresearch/voxpopuli",
+     "licence_weights_or_data": "CC0 (plus European Parliament legal notice for raw recordings)",
+     "licence_code": "n/a",
+     "licence_source_url": "https://github.com/facebookresearch/voxpopuli",
+     "permissive": true,
+     "details": "543h of English European Parliament speeches: semi-spontaneous, often read from notes. Segments only; no word timings, so forced alignment is needed. raw_text punctuation: not verified (the HF card gives no English example: https://huggingface.co/datasets/facebook/voxpopuli). This is a fallback option, not ideal."
+    },
+    {
+     "name": "People's Speech (MLCommons)",
+     "url": "https://huggingface.co/datasets/MLCommons/peoples_speech",
+     "licence_weights_or_data": "CC BY 4.0 and CC BY-SA 4.0 subsets",
+     "licence_code": "n/a",
+     "licence_source_url": "https://huggingface.co/datasets/MLCommons/peoples_speech",
+     "permissive": true,
+     "details": "30,000+h from archive.org, a mix of speeches, oral histories and proceedings. The card says some data is poorly aligned. Preview transcripts are lowercase with no punctuation, and there are no word timings. Not suitable."
+    },
+    {
+     "name": "Spoken Wikipedia Corpora (English)",
+     "url": "https://nats.gitlab.io/swc/",
+     "licence_weights_or_data": "CC BY-SA 4.0",
+     "licence_code": "n/a",
+     "licence_source_url": "https://nats.gitlab.io/swc/",
+     "permissive": true,
+     "details": "READ speech (volunteers reading articles). 395h audio, 182h word-aligned, 77h phone-aligned. The text is Wikipedia, so it is punctuated (not verified on the page). Useful as a second read-speech replication domain, not as spontaneous speech."
+    },
+    {
+     "name": "NOTSOFAR-1 (Microsoft)",
+     "url": "https://github.com/microsoft/NOTSOFAR1-Challenge",
+     "licence_weights_or_data": "CC BY 4.0",
+     "licence_code": "see repo",
+     "licence_source_url": "https://huggingface.co/datasets/microsoft/NOTSOFAR",
+     "permissive": true,
+     "details": "Real recorded meetings: about 237-315 meetings of about 6 min each (about 24-31h by my calculation), plus about 1000h of simulated data. The pages I opened did not cover language, word timings or punctuation (not verified). Worth checking later."
+    },
+    {
+     "name": "DiPCo (Dinner Party Corpus)",
+     "url": "https://zenodo.org/record/8122551",
+     "licence_weights_or_data": "CDLA-Permissive (1.0 vs 2.0 differs between sources; not verified)",
+     "licence_code": "n/a",
+     "licence_source_url": "https://huggingface.co/datasets/huckiyang/DiPCo",
+     "permissive": true,
+     "details": "Spontaneous dinner-party talk, 10 sessions of 15-45 min (about 2.5-7.5h). 13.4GB archive. Human transcripts at segment level; word timings and punctuation not verified. Small."
+    },
+    {
+     "name": "GigaSpeech",
+     "url": "https://github.com/SpeechColab/GigaSpeech",
+     "licence_weights_or_data": "Non-commercial research/education only (access agreement); audio copyright not owned by SpeechColab",
+     "licence_code": "Apache-2.0 (code only)",
+     "licence_source_url": "https://huggingface.co/datasets/speechcolab/gigaspeech",
+     "permissive": false,
+     "details": "10kh transcribed, including 3,498h of podcasts and 3,845h of YouTube. Has <COMMA>/<PERIOD>/<QUESTIONMARK> tags but segment-level only. EXCLUDED because of the non-commercial terms."
+    },
+    {
+     "name": "SPGISpeech (Kensho)",
+     "url": "https://huggingface.co/datasets/kensho/spgispeech",
+     "licence_weights_or_data": "Kensho Terms: academic research and internal use only, no redistribution",
+     "licence_code": "n/a",
+     "licence_source_url": "https://huggingface.co/datasets/kensho/spgispeech",
+     "permissive": false,
+     "details": "5,000h of earnings calls with fully formatted punctuated transcripts, cut into 5-15s slices. No word timings. EXCLUDED."
+    },
+    {
+     "name": "Santa Barbara Corpus of Spoken American English",
+     "url": "https://www.linguistics.ucsb.edu/research/santa-barbara-corpus-spoken-american-english",
+     "licence_weights_or_data": "CC BY-ND 3.0 US (transcriptions)",
+     "licence_code": "n/a",
+     "licence_source_url": "https://www.linguistics.ucsb.edu/research/santa-barbara-corpus-spoken-american-english",
+     "permissive": false,
+     "details": "Highly natural conversation, about 249k words. Aligned at intonation-unit level only, not word level. The NoDerivatives licence rules it out under the task rules."
+    },
+    {
+     "name": "Buckeye Corpus",
+     "url": "https://buckeyecorpus.osu.edu/",
+     "licence_weights_or_data": "Free for non-commercial use only",
+     "licence_code": "n/a",
+     "licence_source_url": "https://buckeyecorpus.osu.edu/",
+     "permissive": false,
+     "details": "Spontaneous interviews with 40 Columbus speakers and time-aligned phonetic labels. Word-level detail not stated on the page (not verified). EXCLUDED as non-commercial."
+    },
+    {
+     "name": "Switchboard-1 Release 2",
+     "url": "https://catalog.ldc.upenn.edu/LDC97S62",
+     "licence_weights_or_data": "LDC User Agreement for Non-Members (paid)",
+     "licence_code": "n/a",
+     "licence_source_url": "https://catalog.ldc.upenn.edu/LDC97S62",
+     "permissive": false,
+     "details": "About 260h of conversational telephone speech. Confirmed NOT usable (LDC, paid)."
+    },
+    {
+     "name": "Fisher English Training Speech Part 1",
+     "url": "https://catalog.ldc.upenn.edu/LDC2004S13",
+     "licence_weights_or_data": "LDC User Agreement for Non-Members (paid)",
+     "licence_code": "n/a",
+     "licence_source_url": "https://catalog.ldc.upenn.edu/LDC2004S13",
+     "permissive": false,
+     "details": "984h (about 1,960h with Part 2) of telephone conversation. Confirmed NOT usable (LDC)."
+    },
+    {
+     "name": "CALLHOME American English Speech",
+     "url": "https://catalog.ldc.upenn.edu/LDC97S42",
+     "licence_weights_or_data": "LDC User Agreement for Non-Members (paid)",
+     "licence_code": "n/a",
+     "licence_source_url": "https://catalog.ldc.upenn.edu/LDC97S42",
+     "permissive": false,
+     "details": "About 56h of unscripted telephone calls. Confirmed NOT usable (LDC)."
+    },
+    {
+     "name": "Multilingual LibriSpeech (English)",
+     "url": "https://www.openslr.org/94/",
+     "licence_weights_or_data": "CC BY 4.0",
+     "licence_code": "n/a",
+     "licence_source_url": "https://www.openslr.org/94/",
+     "permissive": true,
+     "details": "READ audiobooks (LibriVox), the same domain as LibriSpeech. English is 2.4TB as FLAC or 651GB as Opus. Transcripts are normalised (punctuation not verified) and there are no word timings. Not useful for the spontaneous-speech question."
+    },
+    {
+     "name": "Mozilla Common Voice (English)",
+     "url": "https://commonvoice.mozilla.org/en/datasets",
+     "licence_weights_or_data": "CC0 (not verified: page not opened in this run)",
+     "licence_code": "n/a",
+     "licence_source_url": "https://commonvoice.mozilla.org/en/datasets",
+     "permissive": true,
+     "details": "READ single sentences with short clips. No word timings and too little context for a pause-before-next-word LM test. Not suitable."
+    }
+   ],
+   "recommendation": "1) AMI Meeting Corpus is the best match. It is CC BY 4.0, and I checked the downloaded annotations directly: 100% of its 1.15M words have forced-alignment start/end times, and the transcripts have punctuation tokens ('.', ',', '?'). It is about 100h, but only about 1/3 is natural meetings (the rest is role-played and unscripted) and most speakers are non-native. Download is small: 22MB of annotations plus about 5GB of headset-mix audio (my estimate). You can reuse the word timings directly. MFA re-alignment is optional, for consistency with LibriSpeech. 2) ICSI Meeting Corpus (Edinburgh re-release, CC BY 4.0) is fully natural meeting speech, about 70h. Its word times are included, but about 11% of words have no timing. Punctuation is coded ('.' and CM = comma). Using AMI and ICSI together gives about 170h of meeting speech in the same NXT format. Main caveat for the KAIROS test: punctuation in both corpora was added by transcribers who heard the audio, so it partly encodes the same pauses. The stratified-by-punctuation shuffle will therefore underestimate the extra information silence adds, compared with LibriSpeech-PC's book punctuation. Report results with and without punctuation. Optional third source: Earnings-21/22 (CC BY-SA 4.0, 158h, punctuated, Q&A is spontaneous), but its released word timings are empty, so it needs long-form MFA alignment. Excluded: GigaSpeech, SPGISpeech and Buckeye (non-commercial), Santa Barbara (no-derivatives licence, intonation-unit timing only), and Switchboard, Fisher and CallHome (paid LDC). Scratch copies of the AMI and ICSI annotation zips are at /tmp/claude-1000/-home-skmp/b45e61c6-6121-4c2c-a409-249eda65f2d3/scratchpad/ami/ami.zip and /tmp/claude-1000/-home-skmp/b45e61c6-6121-4c2c-a409-249eda65f2d3/scratchpad/icsi/core.zip."
+  },
+  "verified": {
+   "items": [
+    {
+     "name": "AMI Meeting Corpus",
+     "url": "https://groups.inf.ed.ac.uk/ami/corpus/",
+     "licence_weights_or_data": "\"Creative Commons Attribution 4.0 International Public License\" (CC BY 4.0), covering the corpus and its annotations",
+     "licence_code": "n/a (NXT tooling is separate)",
+     "licence_source_url": "https://groups.inf.ed.ac.uk/ami/corpus/license.shtml",
+     "permissive": true,
+     "details": "VERIFIED (primary pages opened, and I recounted the local zip). Overview page: 100h of meetings; about 1/3 are non-scenario (natural) and the rest are role-played scenario meetings; 'mostly non-native speakers'. Transcription page: word timings come from forced alignment, and punctuation is 'simplified standard English punctuation' (commas, hyphens, full stops, question marks). CORRECTION: the transcription page does NOT state a 10 ms resolution, so that claim is unverified. My recount of ami.zip words/ (687 files) found 1,147,783 <w> elements, of which 1,147,779 have numeric start and end times. So 4 lack times; the original claim of '0 empty' is slightly wrong, but coverage is still effectively 100%. Punctuation tokens with punc=\"true\": '.' 101,155, ',' 58,522, '?' 9,890 (matches the original). Download page: headset mix averages 30M per meeting and individual headsets average 120M per meeting (both confirmed). The total of about 5GB is still the other agent's estimate (not verified). Caveat stands: the punctuation was added by transcribers who heard the audio."
+    },
+    {
+     "name": "ICSI Meeting Corpus (Edinburgh NXT re-release)",
+     "url": "https://groups.inf.ed.ac.uk/ami/icsi/",
+     "licence_weights_or_data": "CC BY 4.0. Wording: 'All of the signals and transcription, and some of the annotations, have been released publicly under the Creative Commons Attribution 4.0 International Licence'",
+     "licence_code": "n/a",
+     "licence_source_url": "https://groups.inf.ed.ac.uk/ami/icsi/download/",
+     "permissive": true,
+     "details": "PARTLY VERIFIED. Confirmed on the pages: 'about 70 hours of meeting recordings'; core annotations v1.0 are 19MB; headset mix averages about 120MB per meeting and individual channels about 350MB per meeting. NOT verified: the page does not describe the speakers (the 'many native speakers' claim is unverified) or the number of meetings (75 is not stated, so the 9GB total is an estimate). The word counts (797,124 words, 90,542 with empty times, about 11%) and the punctuation counts (c='.' 80,251, c='CM' 71,604) could NOT be re-verified: the scratch core.zip is missing from /tmp/claude-1000/-home-skmp/b45e61c6-6121-4c2c-a409-249eda65f2d3/scratchpad/icsi/ (the directory is empty)."
+    },
+    {
+     "name": "Earnings-21 / Earnings-22 (Rev)",
+     "url": "https://github.com/revdotcom/speech-datasets",
+     "licence_weights_or_data": "CC BY-SA 4.0 (README badge on both the earnings21 and earnings22 folders)",
+     "licence_code": "n/a",
+     "licence_source_url": "https://github.com/revdotcom/speech-datasets/tree/main/earnings21",
+     "permissive": true,
+     "details": "VERIFIED. Repo page: earnings21 is '44 files totalling roughly 39 hours' (2020 calls); earnings22 is '125 files totalling roughly 119 hours' of English calls from global companies. The .nlp format has token|speaker|ts|endTs|punctuation|case|tags|wer_tags. I fetched the raw 4320211.nlp: 8,711 tokens, all with empty ts/endTs. This confirms that the released timings are empty and long-form forced alignment is needed. Note: ShareAlike is copyleft. Using the data internally is fine; derived datasets you redistribute must be CC BY-SA."
+    },
+    {
+     "name": "VoxPopuli (English transcribed)",
+     "url": "https://github.com/facebookresearch/voxpopuli",
+     "licence_weights_or_data": "\"CC0 (see also European Parliament's legal notice for the raw data)\"",
+     "licence_code": "n/a",
+     "licence_source_url": "https://github.com/facebookresearch/voxpopuli",
+     "permissive": true,
+     "details": "VERIFIED: CC0, and English (En) has 543 transcribed hours. Word timings are absent (segment-level). raw_text punctuation remains not verified. This is a fallback only."
+    },
+    {
+     "name": "People's Speech (MLCommons)",
+     "url": "https://huggingface.co/datasets/MLCommons/peoples_speech",
+     "licence_weights_or_data": "\"licensed for academic and commercial usage under CC-BY-SA and CC-BY 4.0\" (split into CC-BY and CC-BY-SA subsets)",
+     "licence_code": "n/a",
+     "licence_source_url": "https://huggingface.co/datasets/MLCommons/peoples_speech",
+     "permissive": true,
+     "details": "VERIFIED: 30,000+ hours. Card: 'a portion of data in the training, test, and dev sets is poorly aligned'. Viewer samples are lowercase with no punctuation. Not suitable."
+    },
+    {
+     "name": "Spoken Wikipedia Corpora (English)",
+     "url": "https://nats.gitlab.io/swc/",
+     "licence_weights_or_data": "CC BY-SA 4.0",
+     "licence_code": "n/a",
+     "licence_source_url": "https://nats.gitlab.io/swc/",
+     "permissive": true,
+     "details": "VERIFIED: English has 395h of audio, 182h word-aligned and 77h phone-aligned. This is READ speech. Punctuation is not stated on the page: it says the text is tokenized and normalized, with original characters kept outside tokens (not verified). Useful for replicating the read-speech result only."
+    },
+    {
+     "name": "NOTSOFAR-1 (Microsoft)",
+     "url": "https://github.com/microsoft/NOTSOFAR1-Challenge",
+     "licence_weights_or_data": "\"Creative Commons Attribution 4.0 International License (CC BY 4.0)\"",
+     "licence_code": "see repo (not verified)",
+     "licence_source_url": "https://huggingface.co/datasets/microsoft/NOTSOFAR",
+     "permissive": true,
+     "details": "PARTLY VERIFIED: the HF card says 315 meetings averaging 6 min each (about 31.5h, calculated). The '237' figure and the '~1000h simulated' figure were not seen on the card (not verified). Language, word timings and punctuation are not stated (not verified)."
+    },
+    {
+     "name": "DiPCo (Dinner Party Corpus)",
+     "url": "https://zenodo.org/record/8122551",
+     "licence_weights_or_data": "CDLA-Permissive 1.0 (Zenodo: 'Community Data License Agreement Permissive 1.0'; HF: 'cdla-permissive-1.0')",
+     "licence_code": "n/a",
+     "licence_source_url": "https://zenodo.org/record/8122551",
+     "permissive": true,
+     "details": "VERIFIED and CORRECTED: both sources say version 1.0, so there is no 1.0 vs 2.0 conflict. 10 sessions of 15-45 min each; DipCo.tgz is 13.4GB. Transcripts are JSON per session, with start and end times at utterance level and tags [noise]/[unintelligible]/[laugh]. No word timings are described, and punctuation is not described (not verified). Small."
+    },
+    {
+     "name": "GigaSpeech",
+     "url": "https://github.com/SpeechColab/GigaSpeech",
+     "licence_weights_or_data": "Gated terms: 'use the Database only for non-commercial research and educational purposes'; SpeechColab 'does not own the copyright of the audio files' (the HF metadata tag says apache-2.0)",
+     "licence_code": "Apache-2.0 (metadata tag; applying it to code only is the other agent's reading)",
+     "licence_source_url": "https://huggingface.co/datasets/speechcolab/gigaspeech",
+     "permissive": false,
+     "details": "VERIFIED: 10,000h transcribed, 3,498h of podcasts, 3,845h of YouTube, with <COMMA>/<QUESTIONMARK> tags. EXCLUDED as non-commercial."
+    },
+    {
+     "name": "SPGISpeech (Kensho)",
+     "url": "https://huggingface.co/datasets/kensho/spgispeech",
+     "licence_weights_or_data": "License 'other'; Kensho terms s1.1: 'provided for academic research purposes and internal use only'; no modification, derivative works or redistribution without consent",
+     "licence_code": "n/a",
+     "licence_source_url": "https://huggingface.co/datasets/kensho/spgispeech",
+     "permissive": false,
+     "details": "VERIFIED: about 5,000h, slices of 5-15 s, fully formatted transcripts with punctuation. EXCLUDED."
+    },
+    {
+     "name": "Santa Barbara Corpus of Spoken American English",
+     "url": "https://www.linguistics.ucsb.edu/research/santa-barbara-corpus-spoken-american-english",
+     "licence_weights_or_data": "\"Creative Commons Attribution-No Derivative Works 3.0 United States License\"",
+     "licence_code": "n/a",
+     "licence_source_url": "https://www.linguistics.ucsb.edu/research/santa-barbara-corpus-spoken-american-english",
+     "permissive": false,
+     "details": "VERIFIED: about 249,000 words; aligned 'at the level of individual intonation units'. EXCLUDED (ND licence, no word-level timing)."
+    },
+    {
+     "name": "Buckeye Corpus",
+     "url": "https://buckeyecorpus.osu.edu/",
+     "licence_weights_or_data": "\"FREE for noncommercial uses\" (registration plus Terms and Conditions of Use)",
+     "licence_code": "n/a",
+     "licence_source_url": "https://buckeyecorpus.osu.edu/",
+     "permissive": false,
+     "details": "VERIFIED: 40 Columbus, Ohio speakers in free conversation with an interviewer; orthographic transcription plus time-aligned phonetic labels. Word-level alignment is not stated on the page (not verified). EXCLUDED."
+    },
+    {
+     "name": "Switchboard-1 Release 2",
+     "url": "https://catalog.ldc.upenn.edu/LDC97S62",
+     "licence_weights_or_data": "LDC User Agreement for Non-Members",
+     "licence_code": "n/a",
+     "licence_source_url": "https://catalog.ldc.upenn.edu/LDC97S62",
+     "permissive": false,
+     "details": "VERIFIED: about 260h of conversational telephone speech. EXCLUDED (LDC licence)."
+    },
+    {
+     "name": "Fisher English Training Speech Part 1",
+     "url": "https://catalog.ldc.upenn.edu/LDC2004S13",
+     "licence_weights_or_data": "LDC User Agreement for Non-Members",
+     "licence_code": "n/a",
+     "licence_source_url": "https://catalog.ldc.upenn.edu/LDC2004S13",
+     "permissive": false,
+     "details": "VERIFIED: 984h; about 1,960h with Part 2. EXCLUDED (LDC)."
+    },
+    {
+     "name": "CALLHOME American English Speech",
+     "url": "https://catalog.ldc.upenn.edu/LDC97S42",
+     "licence_weights_or_data": "LDC User Agreement for Non-Members",
+     "licence_code": "n/a",
+     "licence_source_url": "https://catalog.ldc.upenn.edu/LDC97S42",
+     "permissive": false,
+     "details": "VERIFIED: about 56h from 120 unscripted calls between native speakers. EXCLUDED (LDC)."
+    },
+    {
+     "name": "Multilingual LibriSpeech (English)",
+     "url": "https://www.openslr.org/94/",
+     "licence_weights_or_data": "CC BY 4.0",
+     "licence_code": "n/a",
+     "licence_source_url": "https://www.openslr.org/94/",
+     "permissive": true,
+     "details": "VERIFIED: English is 2.4TB as FLAC and 651GB as Opus. READ audiobooks, so this does not help the spontaneous-speech question. Punctuation not verified."
+    },
+    {
+     "name": "Mozilla Common Voice (English)",
+     "url": "https://commonvoice.mozilla.org/en/datasets",
+     "licence_weights_or_data": "CC0 (not verified: the page is rendered in JavaScript and showed no licence text when fetched)",
+     "licence_code": "n/a",
+     "licence_source_url": "https://commonvoice.mozilla.org/en/datasets",
+     "permissive": true,
+     "details": "NOT VERIFIED (I fetched the page but it showed no licence text). Read single sentences with no word timings. Not suitable either way."
+    }
+   ],
+   "recommendation": "The other agent's recommendation stands after checking: (1) AMI first, (2) ICSI second, (3) Earnings-21/22 as an optional third source.\n\n**AMI.** The CC BY 4.0 licence is confirmed on the licence page. I recounted the local annotation zip: 1,147,779 of 1,147,783 words have forced-alignment start/end times. That means 4 words lack times, not 0, but coverage is effectively 100%. The punctuation counts match: '.' 101,155, ',' 58,522, '?' 9,890. The '10 ms resolution' claim is not on the cited transcription page.\n\n**ICSI.** The CC BY 4.0 licence (signals, transcripts and some annotations) and the 70h total are confirmed. I could not re-check the word, timing or punctuation counts because the scratch core.zip is missing. The number of meetings (75) and the claim about native speakers are also not on the page.\n\n**Earnings-21/22.** The CC BY-SA 4.0 licence is confirmed, as are 44 files / 39h and 125 files / 119h. I checked one released file (4320211.nlp, 8,711 tokens) and all its timing fields are empty, so the data needs your own long-form alignment.\n\n**DiPCo correction.** Both sources say CDLA-Permissive 1.0, so there is no 1.0 vs 2.0 conflict.\n\n**NOTSOFAR.** Only the 315-meeting count is confirmed; the '237' figure and the simulated-data hours were not seen.\n\n**Common Voice.** The CC0 licence remains not verified.\n\n**Exclusions.** Confirmed from the primary pages: GigaSpeech, SPGISpeech and Buckeye (non-commercial), Santa Barbara (no-derivatives licence), and Switchboard, Fisher and CallHome (LDC licence).\n\n**Main caveat for KAIROS.** AMI and ICSI punctuation was written by transcribers who heard the audio, so it partly encodes the pauses. Report results both with and without punctuation."
+  }
+ }
+]
