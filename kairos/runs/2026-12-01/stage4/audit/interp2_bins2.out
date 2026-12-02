@@ -1,0 +1,20 @@
+[heavy] waiting for lock (12:06:58): /home/skmp/projects/kairos/kairos/.venv/bin/python /home/skmp/.cache/kairos/stage4/audit/interp2/bins2.py
+[heavy] start 12:29:16: /home/skmp/projects/kairos/kairos/.venv/bin/python /home/skmp/.cache/kairos/stage4/audit/interp2/bins2.py
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer GPT2Tokenizer. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+nan 0 0 0 means 4.949458089497628 4.868680078446017 4.936770966424648
+bin                    n  share |    Q1/u   %Q1 |    Q4/u   %Q4 | shufsil-none/u     %
+in-word            22022  0.095 | -0.0186   -2% | -0.0175   -2% | -0.0011   -1%
+seg-first            730  0.003 |  0.0011    0% | -0.0002   -0% |  0.0013    0%
+sil=0             173273  0.746 |  0.0533   49% |  0.0482   53% |  0.0051   30%
+0<sil<0.3          16790  0.072 |  0.1559   14% |  0.1548   16% |  0.0011    1%
+0.3-1 (uflag1)      8579  0.037 |  0.2639   12% |  0.2721   15% | -0.0082   -2%
+uflag2             10663  0.046 |  0.4693   27% |  0.2692   18% |  0.2001   72%
+sil=0: Q4 shuffle-changed 0.0615 n=21129 contrib 0.0056 | unchanged 0.0464 n=152144 contrib 0.0304
+0<sil<0.3: Q4 shuffle-changed 0.1539 n=15664 contrib 0.0104 | unchanged 0.1666 n=1126 contrib 0.0008
+0.3-1 (uflag1): Q4 shuffle-changed 0.2783 n=8153 contrib 0.0098 | unchanged 0.1529 n=426 contrib 0.0003
+uflag2: Q4 shuffle-changed 0.3257 n=256 contrib 0.0004 | unchanged 0.2678 n=10407 contrib 0.0120
+Q1 total 0.0807780110516114 Q4 total 0.06809088797863092 bnd_dur - uttshuf 0.012687123072980486
+sil=0 top Q4 contributors (word,n,mean): [(' of', 5807, 0.13), (' to', 5006, 0.101), (' in', 2754, 0.147), (' was', 2227, 0.103), (' with', 1322, 0.168), (' is', 1459, 0.147), (' on', 981, 0.131), (' for', 1248, 0.098), (' by', 704, 0.161), (' you', 1472, 0.073), (' the', 10710, 0.01), (' that', 1906, 0.052), (' me', 897, 0.099), (' from', 645, 0.132), (' he', 1651, 0.051)]
+0.3-1 (uflag1) top Q4 contributors (word,n,mean): [(' and', 1624, 0.266), (' but', 434, 0.809), (' i', 311, 0.631), (' the', 378, 0.453), (' he', 196, 0.658), (' it', 119, 0.535), (' she', 109, 0.579), (' they', 90, 0.577), (' you', 88, 0.563), (' what', 52, 0.751), (' no', 63, 0.616), (' then', 58, 0.661), (' yes', 35, 0.925), (' so', 58, 0.541), (' a', 118, 0.255)]
+uppercase chars 0 punct 0
+"mister quilter is the apostle of the middle classes and we are glad to welcome his gospel nor is mister quilter's manner less interesting than his matter he tells us that at this festive season of the year with christmas and roast beef looming before us similes drawn from eating and its results occu"

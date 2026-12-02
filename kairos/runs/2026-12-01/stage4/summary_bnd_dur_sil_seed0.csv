@@ -1,0 +1,30 @@
+stage,control,model,seed,metric,value,unit,n
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,step0:validation_perplexity,2440.9322162269673,per unit,232272
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,step0:validation_nats_per_unit,7.800135301153227,nat,232272
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,step0:timing_mae_ms,374.89451968114315,ms,209520
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,step0:perplexity:rest,2111.2178502237807,per unit,210912
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,step0:nats:rest,7.65502024016653,nat,210912
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,step0:perplexity:after_pause,4617.756972694083,per unit,9245
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,step0:nats:after_pause,8.43766436243481,nat,9245
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,step0:perplexity:after_long_silence,18769.081973277287,per unit,12115
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,step0:nats:after_long_silence,9.839966219129119,nat,12115
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,final:validation_perplexity,130.15047670545553,per unit,232272
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,final:validation_nats_per_unit,4.868691294172672,nat,232272
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,final:timing_mae_ms,374.89451968114315,ms,209520
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,final:perplexity:rest,132.00292830451974,per unit,210912
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,final:nats:rest,4.882824106465456,nat,210912
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,final:perplexity:after_pause,104.20731892693408,per unit,9245
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,final:nats:after_pause,4.646382366074624,nat,9245
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,final:perplexity:after_long_silence,120.57785138939921,per unit,12115
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,final:nats:after_long_silence,4.7922956139391495,nat,12115
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,final:timing_median_ae_ms,402.4555320336861,ms,209520
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,final:head_nll,4.158883083359669,nat,209520
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,final:cover50,0.6772384497899961,,209520
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,final:cover90,0.9848415425735013,,209520
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,norm:eb,0.008441225625574589,,
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,norm:dpos,0.26041144132614136,,
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,norm:spos,0.6370772123336792,,
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,steps,3977,,
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,train_seconds,497.9,s,
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,peak_reserved_gib,9.28,GiB,
+4,bnd_dur_sil,roneneldan/TinyStories-3M,0,parameters,8074176,,

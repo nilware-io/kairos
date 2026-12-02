@@ -1,0 +1,130 @@
+{
+ "id": "2026-12-01/stage4/bnd_seed0",
+ "article": "T00 (v0, σιωπή και διάρκεια ως χωριστά κανάλια)",
+ "arm": "bnd",
+ "channels": [],
+ "seed": 0,
+ "prereg_commit": "27c61a0",
+ "passes": 3,
+ "steps": 3977,
+ "parameters": 8074176,
+ "lambda_time": 0.0,
+ "data": {
+  "alignments": {
+   "repo": "Holger1997/LibriSpeech-Alignments",
+   "revision": "89e76f7abc5f43123505452b253a995713377be0",
+   "origin": "https://github.com/CorentinJ/librispeech-alignments (MFA word alignments of LibriSpeech)"
+  },
+  "train_sets": [
+   "train-clean-100",
+   "train-clean-360",
+   "train-other-500"
+  ],
+  "valid_sets": [
+   "dev-clean",
+   "dev-other",
+   "test-clean",
+   "test-other"
+  ]
+ },
+ "results": {
+  "step0": {
+   "N": 232272,
+   "nats": 7.800135301153227,
+   "ppl": 2440.9322162269673,
+   "slices": {
+    "rest": {
+     "n": 210912,
+     "nats": 7.65502024016653,
+     "ppl": 2111.2178502237807
+    },
+    "after_pause": {
+     "n": 9245,
+     "nats": 8.43766436243481,
+     "ppl": 4617.756972694083
+    },
+    "after_long_silence": {
+     "n": 12115,
+     "nats": 9.839966219129119,
+     "ppl": 18769.081973277287
+    }
+   },
+   "mae_ms": 374.89451968114315,
+   "median_ae_ms": 402.4555320336861,
+   "head_nll": 4.158883083359669,
+   "cover50": 0.6772384497899961,
+   "cover90": 0.9848415425735013,
+   "heads": 209520
+  },
+  "final": {
+   "N": 232272,
+   "nats": 5.023812136835448,
+   "ppl": 151.98960598575036,
+   "slices": {
+    "rest": {
+     "n": 210912,
+     "nats": 4.999375943855694,
+     "ppl": 148.3205698521929
+    },
+    "after_pause": {
+     "n": 9245,
+     "nats": 5.065529153366471,
+     "ppl": 158.46427179522172
+    },
+    "after_long_silence": {
+     "n": 12115,
+     "nats": 5.417391378760075,
+     "ppl": 225.2906573005348
+    }
+   },
+   "mae_ms": 374.89451968114315,
+   "median_ae_ms": 402.4555320336861,
+   "head_nll": 4.158883083359669,
+   "cover50": 0.6772384497899961,
+   "cover90": 0.9848415425735013,
+   "heads": 209520
+  },
+  "norms": {
+   "eb": 0.36875832080841064,
+   "dpos": 0.0,
+   "spos": 0.0
+  },
+  "orthonormality_total_error": 0.1386731918262957
+ },
+ "checkpoint": {
+  "path": "/home/skmp/.cache/kairos/stage4/ckpt_bnd_seed0.pt",
+  "sha256": "e168fee280845639c6c210bba81c49f8e89968c24751823246bb962b1ca331d0"
+ },
+ "environment": {
+  "python": "3.14.4",
+  "torch": "2.15.0+cu132",
+  "transformers": "5.25.0",
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 5070 Ti",
+  "nvidia_driver": "621.24",
+  "git_commit": "27c61a053d63958d2f1e799e515df53d8c229d9d",
+  "git_uncommitted": "M kairos/runs/2026-12-01/metrics/orthonormality.json\n?? kairos/runs/2026-12-01/stage4/curve_bnd_seed0.csv\n?? kairos/runs/2026-12-01/stage4/summary_bnd_seed0.csv",
+  "source_sha256": {
+   "check_licenses.py": "1308a49b9c059aa23b17935e1ef8d55f6b6a0821d2c62b9f49a0b5606b1d39a2",
+   "metrics.py": "6e008e429effd5f366f5002f3ac6920bb517e76b69c4aeda082e17bdd4b43b3e",
+   "stage0.py": "4349f53986d06737dd6c141506ee0c117923bd03f3a87ccbbb795c951519af5d",
+   "stage1.py": "91b177d4ccfb0ff3f3a9ec7a1653cc92102d89b57b64a93765cd211dff3901b1",
+   "stage1b.py": "ff101534fac2095e6f43ba59e6a6d0966b780ce3ad233f638265730a0625f0a4",
+   "stage2.py": "dcb7dea8b6763e177ad07c90d3f96540fc603db1e440cec65906ecd080116d98",
+   "stage3.py": "d78e4a145bf8284724bc5465db1295887e9001dd07e5ff224382936505d3668a",
+   "stage3_probe.py": "24d1f2e87b0859cc495cf9188adac1aab573cc48819885ffb8b846e125f52a33",
+   "stage4.py": "6ba99fd1e584de2ca410dbdd0c0bfce1d511bb232c64f129cd7ed87030165150",
+   "stories.py": "78a6468fa3bd1f591e75f8464a15f862f1c7593b145df8e9c7dbc088973ea0d9",
+   "test_metrics.py": "f79ad1f780b8a85a0e25ad979b4ec6512359dbe2966dca7c49e7149ec57f5584",
+   "test_stage1.py": "b670e2a0c4f7e398ebbd937c686ce0858920baf695c4e3ffb49e250b5d17285a",
+   "test_stage2.py": "014f3f52245ef62b75ce41a734acb386b8f7ca53ee1ca46ed893f8a380d102b4",
+   "test_stage3.py": "42769832a1eb7965e96d5c7ce83b16f1c6f523ce85cbc1a655f86b03b2f5549e",
+   "test_stage4.py": "a41e7495601bd4555c1da93764cd575994ec277cf7988ec87c15e771afc29dd6",
+   "timing.py": "f235efe7cb9807b98994a95c631727eae519d2e271c8858af1e85bd823a94f85"
+  },
+  "deviation": "Το Τ ορίζει αφιερωμένο μηχάνημα με Ubuntu Server 26.04 (Linux 7.0)· η εκτέλεση έγινε σε WSL2 πάνω σε Windows, με πυρήνα και GPU όπως στα πεδία platform και gpu.",
+  "allocator": "expandable_segments:True"
+ },
+ "wall_seconds": 536.0
+}
