@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MIT
 # Stage 3 leak audit (exploratory, not pre-registered). Run from kairos/ after stage3_probe.py.
+import os; os.makedirs(str(__import__('stage1b').CACHE / 'audit'), exist_ok=True)
 import torch, numpy as np, collections
-d=torch.load('/home/skmp/.cache/kairos/stage1b/s3_probe.pt',weights_only=False)
+d=torch.load(str(__import__('stage1b').CACHE / 's3_probe.pt'),weights_only=False)
 N=d['nats']; S=[0,1,2]
 k=d['k'].numpy(); seg=d['seg'].numpy(); gr=d['gap_real'].numpy(); gs=d['gap_shuf'].numpy()
 cr=d['cls_real'].numpy(); cs=d['cls_shuf'].numpy(); dp=d['dur_prev'].numpy()
@@ -64,4 +65,4 @@ print('top30 share of N1 total:', sum(a[1] for w,a in top)/tot)
 print('bottom 10 words:')
 for w,a in sorted(agg.items(),key=lambda kv:kv[1][1])[:10]:
     print(f'{w:12s} {a[0]:6d} {a[1]:8.1f} {a[1]/a[0]:+7.3f}')
-np.save('/tmp/claude-1000/-home-skmp/b45e61c6-6121-4c2c-a409-249eda65f2d3/scratchpad/audit/D.npy',D)
+np.save(str(__import__('stage1b').CACHE / 'audit') + '/D.npy',D)

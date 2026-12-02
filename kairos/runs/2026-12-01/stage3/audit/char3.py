@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Stage 3 leak audit (exploratory, not pre-registered). Run from kairos/ after stage3_probe.py.
 import torch, numpy as np, collections
-d=torch.load('/home/skmp/.cache/kairos/stage1b/s3_probe.pt',weights_only=False)
+d=torch.load(str(__import__('stage1b').CACHE / 's3_probe.pt'),weights_only=False)
 N=d['nats']; S=[0,1,2]
 k=d['k'].numpy(); seg=d['seg'].numpy(); gr=d['gap_real'].numpy(); cr=d['cls_real'].numpy(); gs=d['gap_shuf'].numpy()
 word=np.array(d['word'],dtype=object)

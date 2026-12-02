@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: MIT
 # Stage 3 leak audit (exploratory, not pre-registered). Run from kairos/ after stage3_probe.py.
+import os; os.makedirs(str(__import__('stage1b').CACHE / 'audit'), exist_ok=True)
 import torch, numpy as np, re
 from collections import defaultdict
-d = torch.load('/home/skmp/.cache/kairos/stage1b/s3_probe.pt', weights_only=False)
+d = torch.load(str(__import__('stage1b').CACHE / 's3_probe.pt'), weights_only=False)
 N = len(d['word'])
 k = d['k'].numpy(); seg = d['seg'].numpy(); widx = d['w_idx'].numpy()
 gr = d['gap_real'].numpy(); gs = d['gap_shuf'].numpy()
@@ -110,4 +111,4 @@ for lab, m in [('valid short-gap wi', valid),
                ('wi pause (cls 2)', wi & (cr == 2) & scored), ('wi utt change (3)', wi & (cr == 3) & scored),
                ('wi first word (-1)', wi & (cr == -1) & scored), ('non-initial k>0', (k > 0) & scored)]:
     print(f"  {lab:22s} n={m.sum():6d} frac={m.sum()/scored.sum():.3f} meanD={D[m].mean():.4f} sumshare={D[m].sum()/tot:.3f} contrib/unit={D[m].sum()/scored.sum():.4f}")
-np.savez('/tmp/claude-1000/-home-skmp/b45e61c6-6121-4c2c-a409-249eda65f2d3/scratchpad/audit/leak_cache.npz', idx=idx, cl=cl, fl=fl)
+np.savez(str(__import__('stage1b').CACHE / 'audit') + '/leak_cache.npz', idx=idx, cl=cl, fl=fl)

@@ -26,8 +26,13 @@ PERMISSIVE = re.compile(
     r"^(apache(-2\.0| 2\.0| software license| license 2\.0| 2\.0 license)?"
     r"|mit( license)?|bsd(-[23]-clause)?( license)?|[23]-clause bsd license"
     r"|bsd 3-clause( license)?|new bsd license)$", re.I)
-# Copyleft is accepted for the prototype phase and listed (Στεφ, 2026-12-01).
-COPYLEFT = re.compile(r"gpl|mpl|mozilla", re.I)
+# Copyleft is accepted for the prototype phase and listed (Στεφ, 2026-12-01):
+# GPL, LGPL and MPL only, matched as whole licence names (not substrings, so
+# "Simplified BSD" or "implied" do not match, and AGPL/SSPL stay UNDECIDED).
+COPYLEFT = re.compile(
+    r"^(l?gpl|mpl)(-?v?[0-9.]+)?(-only|-or-later|\+)?( with .*)?$"
+    r"|^gnu (lesser |library )?general public license( v?[0-9.]+)?( or later)?( \(.*)?$"
+    r"|^mozilla public license( [0-9.]+)?( \(.*)?$", re.I)
 
 # Other licences accepted by name (Στεφ, 2026-12-01).
 ACCEPTED = {
@@ -72,7 +77,8 @@ def classify(name, licence):
     parts = [p for p in parts if p]
     if parts and all(PERMISSIVE.match(p) for p in parts):
         return "permissive"
-    if COPYLEFT.search(licence):
+    if parts and all(PERMISSIVE.match(p) or COPYLEFT.match(p) for p in parts) \
+            and any(COPYLEFT.match(p) for p in parts):
         return "copyleft"
     return "UNDECIDED"
 

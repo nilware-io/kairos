@@ -303,7 +303,7 @@ def cmd_baselines(a):
 def cmd_oracle(a):
     stage1.CACHE = CACHE
     stage1.out_dir = out_dir
-    stage1.cmd_oracle(a)
+    stage1.cmd_oracle(a, stage="1b")
 
 
 # ---------------------------------------------------------------- train
@@ -355,6 +355,8 @@ def cmd_train(a):
         l_lm = nats.mean()
         l_t = F.cross_entropy(tlog.float(), stage1.bin_of(b["hd"]))
         loss = l_lm + stage1.LAMBDA_TIME * l_t
+        if not torch.isfinite(loss):
+            raise SystemExit(f"non-finite loss at step {step}")
         opt.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), stage1.CLIP)

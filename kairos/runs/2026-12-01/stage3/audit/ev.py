@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: MIT
 # Stage 3 leak audit (exploratory, not pre-registered). Run from kairos/ after stage3_probe.py.
+import os; os.makedirs(str(__import__('stage1b').CACHE / 'audit'), exist_ok=True)
 import os, sys, torch, time
 os.environ["CUDA_VISIBLE_DEVICES"]=""
 import stage0, stage1, stage1b, stage3
 torch.set_num_threads(int(os.environ.get("NT","8")))
 arm, seed, data, variant = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]
-out=f"/tmp/claude-1000/-home-skmp/b45e61c6-6121-4c2c-a409-249eda65f2d3/scratchpad/audit/nats_{arm}_{seed}_{data}_{variant}.pt"
+out=f"{__import__('stage1b').CACHE}/audit/nats_{arm}_{seed}_{data}_{variant}.pt"
 tok=stage1.tokenizer(); pre=stage0.prefix(tok)
 d=dict(stage1b.load(data))
 tau=d["tau"].clone()

@@ -2,7 +2,7 @@
 # Stage 3 leak audit (exploratory, not pre-registered). Run from kairos/ after stage3_probe.py.
 import torch, math, collections
 import stage1b
-P=torch.load('/home/skmp/.cache/kairos/stage1b/s3_probe.pt',weights_only=False)
+P=torch.load(str(__import__('stage1b').CACHE / 's3_probe.pt'),weights_only=False)
 dv=stage1b.load('valid'); ds=stage1b.load('valid_shuffled')
 print('ids eq', torch.equal(dv['ids'],ds['ids']), torch.equal(P['ids'],dv['ids']), 'u_off eq', torch.equal(dv['u_off'],ds['u_off']))
 print('tau_real eq', torch.equal(P['tau_real'],dv['tau']), 'tau_shuf eq', torch.equal(P['tau_shuf'],ds['tau']))

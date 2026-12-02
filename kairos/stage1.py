@@ -642,6 +642,8 @@ def cmd_train(a):
         l_lm = nats.mean()
         l_t = F.cross_entropy(tlog.float(), bin_of(b["hd"]))
         loss = l_lm + LAMBDA_TIME * l_t
+        if not torch.isfinite(loss):
+            raise SystemExit(f"non-finite loss at step {step}")
         opt.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), CLIP)
@@ -740,7 +742,7 @@ def collect(model, d, stories, pre, device):
     return torch.cat(H), torch.cat(Y), torch.cat(D)
 
 
-def cmd_oracle(a):
+def cmd_oracle(a, stage=1):
     device = "cuda"
     tok = tokenizer()
     pre = stage0.prefix(tok)
@@ -778,7 +780,7 @@ def cmd_oracle(a):
         base = sum(float(F.cross_entropy(Hv[i:i + 8192].to(device) @ W.T, Yv[i:i + 8192].to(device), reduction="sum"))
                    for i in range(0, len(Hv), 8192)) / len(Hv)
     G = (res["comparator"] - res["oracle"]) / res["comparator"]
-    common = {"stage": 1, "control": "oracle", "model": MODEL_ID, "seed": 0}
+    common = {"stage": stage, "control": "oracle", "model": MODEL_ID, "seed": 0}
     rows = [{**common, "metric": "nats_at_word_end:base", "value": base, "unit": "nat", "n": len(Hv)},
             {**common, "metric": "nats_at_word_end:comparator", "value": res["comparator"], "unit": "nat", "n": len(Hv)},
             {**common, "metric": "nats_at_word_end:oracle", "value": res["oracle"], "unit": "nat", "n": len(Hv)},

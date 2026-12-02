@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Stage 3 leak audit (exploratory, not pre-registered). Run from kairos/ after stage3_probe.py.
 import torch, collections, statistics, math, random
-P=torch.load('/home/skmp/.cache/kairos/stage1b/s3_probe.pt',weights_only=False)
+P=torch.load(str(__import__('stage1b').CACHE / 's3_probe.pt'),weights_only=False)
 k=P['k']; gr=P['gap_real']; W=P['word']; cr=P['cls_real']; PW=P['prev_word']; D=P['dur_prev']
 mm=((k==0)&(cr>=0)).nonzero().flatten().tolist()
 by=collections.defaultdict(list)

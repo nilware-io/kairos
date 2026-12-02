@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: MIT
 # Stage 3 leak audit (exploratory, not pre-registered). Run from kairos/ after stage3_probe.py.
+import os; os.makedirs(str(__import__('stage1b').CACHE / 'audit'), exist_ok=True)
 import torch, numpy as np
 from collections import Counter
-_src=open('/tmp/claude-1000/-home-skmp/b45e61c6-6121-4c2c-a409-249eda65f2d3/scratchpad/audit/leak.py').read().split("wi = (k == 0)")[0]
+_src=open(__file__.rsplit('/', 1)[0] + '/leak.py').read().split("wi = (k == 0)")[0]
 exec(_src.split("print('N'")[0]); exec('def pclass'+_src.split('def pclass')[1])
-c = np.load('/tmp/claude-1000/-home-skmp/b45e61c6-6121-4c2c-a409-249eda65f2d3/scratchpad/audit/leak_cache.npz')
+c = np.load(str(__import__('stage1b').CACHE / 'audit') + '/leak_cache.npz')
 idx, cl, fl = c['idx'], c['cl'], c['fl']
 g = gr[idx]; gsh = gs[idx]; dd = D[idx]
 ws = np.array([words[i] for i in idx])

@@ -170,7 +170,7 @@ def environment(device):
     def run(*cmd):
         try:
             return subprocess.run(cmd, capture_output=True, text=True, timeout=20).stdout.strip()
-        except OSError:
+        except (OSError, subprocess.TimeoutExpired):
             return None
     return {
         "python": sys.version.split()[0], "torch": torch.__version__,
