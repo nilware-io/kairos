@@ -7,7 +7,7 @@ from pathlib import Path
 F = Path(__file__).with_name("where_words.csv.gz")
 rows = list(csv.DictReader(gzip.open(F, "rt", encoding="utf-8")))
 nw = len(rows)
-U_all = 241487  # placeholder, rescaled below with total
+# (the unit total is computed below)
 def gb(g):
     g = float(g)
     return "0" if g <= 1e-6 else "<0.1" if g < 0.1 else "0.1-0.3" if g < 0.3 else "0.3-1" if g < 1 else ">=1"
