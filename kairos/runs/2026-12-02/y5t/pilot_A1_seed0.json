@@ -1,0 +1,51 @@
+{
+ "pilot": "A1_seed0",
+ "steps_run": 500,
+ "schedule_steps": 3553,
+ "ms_per_step": 193.5,
+ "peak_gib": 7.88,
+ "curve": [
+  {
+   "step": 250,
+   "loss": 2.047617197036743,
+   "seconds": 47.0,
+   "L0_sd_rad": 0.00939,
+   "L0_rho_idx": 0.272,
+   "L1_sd_rad": 0.00767,
+   "L1_rho_idx": 0.563,
+   "L2_sd_rad": 0.01067,
+   "L2_rho_idx": 0.222,
+   "L3_sd_rad": 0.01004,
+   "L3_rho_idx": 0.09,
+   "L4_sd_rad": 0.01019,
+   "L4_rho_idx": 0.095,
+   "L5_sd_rad": 0.00894,
+   "L5_rho_idx": 0.181,
+   "L6_sd_rad": 0.01185,
+   "L6_rho_idx": 0.309,
+   "L7_sd_rad": 0.01283,
+   "L7_rho_idx": 0.081
+  },
+  {
+   "step": 500,
+   "loss": 1.942171573638916,
+   "seconds": 94.4,
+   "L0_sd_rad": 0.01066,
+   "L0_rho_idx": 0.125,
+   "L1_sd_rad": 0.03182,
+   "L1_rho_idx": 0.937,
+   "L2_sd_rad": 0.02907,
+   "L2_rho_idx": 0.642,
+   "L3_sd_rad": 0.01468,
+   "L3_rho_idx": 0.095,
+   "L4_sd_rad": 0.01856,
+   "L4_rho_idx": 0.406,
+   "L5_sd_rad": 0.01709,
+   "L5_rho_idx": 0.269,
+   "L6_sd_rad": 0.01783,
+   "L6_rho_idx": 0.254,
+   "L7_sd_rad": 0.01738,
+   "L7_rho_idx": 0.321
+  }
+ ]
+}
