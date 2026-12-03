@@ -121,7 +121,7 @@ numpy memmap shards: phone uint8, δ and γ in frames (uint8 / uint16), offsets 
 
 ## 8. Tests and gates
 
-**CPU tests (`test_y6f.py`):**
+**CPU tests (`test_upsilon6phi.py`):**
 - T1 identity at init (injections add 0, τ̃ = e).
 - T2 causality by autograd Jacobian, with the corrected block spec: γ-head_k does not depend on γ_m for k < m; phone/δ heads_k not on γ_m for k < m − 1; layers ≤ 5 at k not on γ_m for k < m; δ-head_k not on p_m for k < m − 1; nothing at k depends on δ_m for k < m. Run on the training attention path.
 - T3 padding and batch invariance; T4 no attention or injection across `<eos>`; T5 SDPA = eager; T6 shuffle invariants (multisets per stratum, WITHOUT nats identical across arms); T7 likelihood sums to 1; T8 shared parameters equal at init; T9 Kokoro merge keeps total time; T10 chunk-cut drift.
