@@ -1,0 +1,29 @@
+{
+ "generator": "chrono_stories.py",
+ "n_ts": 120000,
+ "n_syn": 20000,
+ "n_dev": 1500,
+ "n_test": 4000,
+ "tokens": {
+  "0": {
+   "ts_tokens": 25980415,
+   "syn_tokens": 1692870
+  },
+  "1": {
+   "ts_tokens": 25969907,
+   "syn_tokens": 1690776
+  },
+  "2": {
+   "ts_tokens": 25974775,
+   "syn_tokens": 1691055
+  },
+  "3": {
+   "ts_tokens": 25961777,
+   "syn_tokens": 1693993
+  },
+  "4": {
+   "ts_tokens": 25963507,
+   "syn_tokens": 1691870
+  }
+ }
+}
