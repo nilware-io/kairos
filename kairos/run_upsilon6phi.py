@@ -1,0 +1,216 @@
+# SPDX-License-Identifier: MIT
+"""Υ6Φ driver: every pre-registered run in order (runs/2026-12-03/upsilon6phi/prereg.md).
+
+Run the whole thing under `heavy` (one job; it never calls `heavy` itself):
+  heavy .venv/bin/python run_upsilon6phi.py STEP --prereg-commit <hash>
+STEP = synth (calibrate, pack, check, look-ahead, PC4), phase1 (8 bases + PC1 evals + PC1 gate),
+phase2 (all arms), eval (all evals), compare (decision.json + PC3), extra (seeds 3-4 if PC3 failed),
+or all. Finished checkpoints and evals are skipped, so a step can be restarted after a crash.
+"""
+
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import stage_upsilon6phi as S
+
+HERE = Path(__file__).resolve().parent
+PY = sys.executable
+DATE = "2026-12-03"
+OUT = S.out_dir(DATE)            # honours KAIROS_RUNS_UPSILON6PHI, like the stage script
+LA_MAX_RATIO = 2.0               # look-ahead gate (prereg)
+LA_MIN_REAL_GAIN = 0.01          # below this the real gain is not measurable: gate void, recorded
+
+PHASE1_EPOCHS = 4
+PHASE1_BASES = [("main", 0), ("V", 0), ("V", 1), ("without", 0), ("without", 1), ("rotonly", 0),
+                ("vcurr", 0), ("vwomb", 0)]
+SEEDS = [0, 1, 2]
+EXTRA_SEEDS = [3, 4]              # only if PC3 fails (design §8)
+
+
+def phase2_runs(seeds):
+    """(family, arm, base, seed) of every Phase-2 run."""
+    r = []
+    for s in seeds:
+        for arm in ("real", "strat", "shuffled", "gstrat", "dshuf", "planted", "planted_strat", "stratB"):
+            r.append(("main", arm, 0, s))
+        for b in (0, 1):
+            r.append(("V", "real", b, s))
+            r.append(("without", "real", b, s))
+        for arm in ("strat", "shuffled"):
+            r.append(("V", arm, 0, s))
+        for fam in ("rotonly", "vcurr", "vwomb"):
+            r.append((fam, "real", 0, s))
+    return r
+
+
+def evals(seeds):
+    """(ckpt tag, corpus, variant or None, override, reveal) of every eval."""
+    e = []
+    for fam, arm, b, s in phase2_runs(seeds):
+        t = S.p2_tag(fam, arm, b, s)
+        if arm in ("planted", "planted_strat"):
+            e.append((t, "control_b", "planted", "", "none"))           # PC2
+            continue
+        if arm == "stratB":
+            e.append((t, "control_b", None, "", "none"))                 # PC2′
+            continue
+        e.append((t, "control_a", None, "", "none"))                     # every test
+        if arm in ("strat", "shuffled", "gstrat", "dshuf"):
+            e.append((t, "control_a", S.arm_variant(arm, s), "", "none"))  # P*_total (own times)
+        if fam == "main" and arm == "strat":
+            e.append((t, "control_b", None, "", "none"))                 # PC2′
+        if fam == "main" and arm == "real":
+            e.append((t, "control_b", None, "", "none"))                 # PC3
+        if fam == "V" and arm == "real":
+            e.append((t, "control_a", None, "lastdur", "none"))          # H1_beyond_lastdur
+            e.append((t, "control_a", None, "rot_off", "none"))          # H3_rotation_off_full
+        if fam == "vcurr":
+            for rv in ("gamma", "gamma_delta"):                          # descriptive
+                e.append((t, "control_a", None, "", rv))
+        if fam == "main" and arm == "real" and b == 0:                   # descriptive pathway ablations
+            for ov in ("head_pathway", "inject_mean", "inject_off,resid_off", "rot_off", "rot_off@6+7",
+                       "pseudo_time", "query_e"):
+                e.append((t, "control_a", None, ov, "none"))
+    return e
+
+
+def run(cmd):
+    print("+", " ".join(cmd), flush=True)
+    subprocess.run(cmd, cwd=HERE, check=True)
+
+
+def stage(*args):
+    run([PY, "stage_upsilon6phi.py", *args])
+
+
+def tts(*args):
+    run([PY, "upsilon6phi_tts.py", *args])
+
+
+def ev(tag, corpus, var, ov, reveal, pc):
+    name = S.eval_tag(tag, corpus, var, ov) + ("" if reveal == "none" else f"__reveal_{reveal}")
+    if (OUT / f"eval_{name}.json").exists() and (S.CACHE / "eval" / f"{name}.pt").exists():
+        return
+    cmd = ["eval", "--ckpt", str(S.ckpt_path(tag)), "--corpus", corpus, "--date", DATE, "--prereg-commit", pc]
+    if var:
+        cmd += ["--variant", var]
+    if ov:
+        cmd += ["--override", ov]
+    if reveal != "none":
+        cmd += ["--reveal", reveal]
+    stage(*cmd)
+
+
+def lookahead_gate():
+    """R_la = synthetic / real gain (word-internal next phone, 25 ms bins). Real corpus: the training pool
+    (26k documents), so both estimates use large samples."""
+    r = json.loads((OUT / "lookahead_tts.json").read_text())
+    cell = lambda k: next(v for n, v in r.items() if n.startswith(k))["bin25ms"]["word-internal next phone"]["gain"]
+    gs, gr = cell("synthetic:"), cell("real:")
+    g = {"synthetic_gain": gs, "real_gain": gr, "max_ratio": LA_MAX_RATIO, "min_real_gain": LA_MIN_REAL_GAIN}
+    if gr < LA_MIN_REAL_GAIN:
+        g.update(ratio=None, passes=None, note="real gain not measurable: void, recorded; no noise added")
+    else:
+        g.update(ratio=gs / gr, passes=gs / gr <= LA_MAX_RATIO)
+    (OUT / "gate_lookahead.json").write_text(json.dumps(g, indent=1))
+    print("look-ahead", json.dumps(g))
+    if g["passes"] is False:
+        raise SystemExit("look-ahead gate failed: add duration noise (prereg) as a recorded deviation, then rerun")
+
+
+def step_synth(a):
+    corp = S.CACHE / "corpus"
+    if not (S.CACHE / "calib" / "tts.json").exists():
+        tts("calibrate", "--real", "train")
+    for split in ("train", "valid"):
+        if not (corp / f"tinystories_{split}" / "meta.json").exists():
+            tts("pack", "--split", split, "--name", f"tinystories_{split}")
+    run([PY, "upsilon6phi_data.py", "check", "--corpora", "tinystories_train", "tinystories_valid"])
+    if not (OUT / "lookahead_tts.json").exists() or "tinystories_train" not in (OUT / "lookahead_tts.json").read_text():
+        tts("lookahead", "--synthetic", "tinystories_train", "--real-corpus", "train", "--date", DATE)
+    if not (OUT / "pc4.json").exists():
+        tts("pc4", "--real-corpus", "control_b", "--docs", "200", "--workers", "36", "--threads", "1", "--date", DATE)
+    lookahead_gate()
+
+
+def step_phase1(a):
+    for fam, s in PHASE1_BASES:
+        if not done(S.p1_tag(fam, s)):
+            stage("phase1", "--family", fam, "--seed", str(s), "--corpus", "tinystories_train",
+                  "--epochs", str(PHASE1_EPOCHS), "--valid", "tinystories_valid", "--valid-docs", "2000",
+                  "--date", DATE, "--prereg-commit", a.prereg_commit)
+    for fam in S.GATE_TESTS["PC1_liveness"]["families"]:
+        for s in (0, 1):
+            if (fam, s) in PHASE1_BASES:
+                ev(S.p1_tag(fam, s), "control_b", None, "", "none", a.prereg_commit)
+                ev(S.p1_tag(fam, s), "control_b", f"gstrat_s{s}", "", "none", a.prereg_commit)
+    g = S.gate_pc1("", [0, 1])
+    (OUT / "gate_pc1.json").write_text(json.dumps(g, indent=1))
+    print("PC1", json.dumps(g))
+    if not g["passes"]:
+        raise SystemExit("PC1 failed: stop (pre-registered)")
+
+
+def done(tag):
+    return S.ckpt_path(tag).exists() and (OUT / f"record_{tag}.json").exists()
+
+
+def step_phase2(a, seeds=SEEDS):
+    g = OUT / "gate_pc1.json"
+    if not (g.exists() and json.loads(g.read_text())["passes"] is True):
+        raise SystemExit("PC1 has not passed: no Phase 2 (prereg)")
+    for fam, arm, b, s in phase2_runs(seeds):
+        if not done(S.p2_tag(fam, arm, b, s)):
+            stage("phase2", "--family", fam, "--arm", arm, "--seed", str(s), "--base-seed", str(b),
+                  "--corpus", "train", "--replay-corpus", "tinystories_train", "--passes", "3",
+                  "--date", DATE, "--prereg-commit", a.prereg_commit)
+
+
+def step_eval(a, seeds=SEEDS):
+    for e in evals(seeds):
+        ev(*e, a.prereg_commit)
+
+
+def step_compare(a, seeds=SEEDS):
+    stage("compare", "--date", DATE, "--bases", "0", "1", "--seeds", *map(str, seeds),
+          "--prereg-commit", a.prereg_commit)
+
+
+def pc3_failed():
+    d = json.loads((OUT / "decision.json").read_text())
+    p = d["results"]["PC3_seed_noise"]["passes"]
+    if p is None:
+        raise SystemExit("PC3 could not be computed (missing evals)")
+    return p is False
+
+
+def step_extra(a):
+    if not pc3_failed():
+        print("PC3 passed: no extra seeds")
+        return
+    seeds = SEEDS + EXTRA_SEEDS
+    run([PY, "upsilon6phi_data.py", "variants", "--corpora", "train", "control_b", "control_a",
+         "--seeds", *map(str, EXTRA_SEEDS)])
+    run([PY, "upsilon6phi_data.py", "check", "--corpora", "train", "control_b", "control_a"])
+    (OUT / "decision_3seeds.json").write_text((OUT / "decision.json").read_text())   # kept; the 5-seed file decides
+    step_phase2(a, seeds)
+    step_eval(a, seeds)
+    step_compare(a, seeds)
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("step", choices=["synth", "phase1", "phase2", "eval", "compare", "extra", "all"])
+    p.add_argument("--prereg-commit", required=True)
+    a = p.parse_args()
+    steps = {"synth": step_synth, "phase1": step_phase1, "phase2": step_phase2, "eval": step_eval,
+             "compare": step_compare, "extra": step_extra}
+    for k in (list(steps) if a.step == "all" else [a.step]):
+        steps[k](a)
+
+
+if __name__ == "__main__":
+    main()

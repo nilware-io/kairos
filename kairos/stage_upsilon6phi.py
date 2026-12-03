@@ -1141,13 +1141,14 @@ def cmd_eval(a):
     print(json.dumps(rec, ensure_ascii=False, indent=1))
 
 
-# ---------------------------------------------------------------- compare (draft; finalised with the prereg)
+# ---------------------------------------------------------------- compare (fixed by the prereg, runs/2026-12-03/upsilon6phi/prereg.md)
 
 # One eval = (phase, family, arm, eval corpus, eval variant, override). "own" = the arm's own variant at that seed.
 # d = value(a) - value(b) per pair; value = mean phone nats per word over the slice (words not first in their document).
 # Pairs: H1 and H3_rotation_off_full over base seeds x seeds (V and WITHOUT have 2 Phase-1 bases, design §6);
 # H3_rotonly_vs_without and the rest over seeds at base seed 0 (main, ROTONLY, vcurr, vwomb have 1 base).
-# Family of the Υ4Σ-style tests (P0/P1/PC2/PC2'/PC3): OPEN (main or V), to be fixed before the prereg; the
+# Family of the Υ4Σ-style tests (P0/P1/PC2/PC2'/PC3): main, fixed by the prereg (runs/2026-12-03/upsilon6phi/
+# prereg.md): like the Υ4Σ model, main's phone head sees the silence before the unit it predicts. The
 # family is written into every test spec below. H3_rotation_off_full is the eval ablation on V (design: "the full
 # model"; V is the H1 family).
 H2_FAMILY = "main"
@@ -1185,10 +1186,11 @@ TESTS = {
 }
 GATES = {"PC1_min_nats_per_word": 0.02, "PC3_max_two_sigma": 0.002}
 # Gates computed by compare (design §8). PC1: Phase-1 checkpoint p1_<family>_s<base> scored on control_b
-# (joint-block shuffled_s<base> minus real), phone nats per word; pass if d >= PC1_min_nats_per_word for every
+# (γ-only shuffle gstrat_s<base> minus real; design §8 "shuffling γ"), phone nats per word; pass if d >= PC1_min_nats_per_word for every
 # family and base present. Step-0: every Phase-2 arm of a (family, base) starts from the same Phase-1 checkpoint
 # (sha256 in the records), so strat - real = 0 at step 0 by construction; T6 covers an untrained WITHOUT model.
-GATE_TESTS = {"PC1_liveness": {"families": ("main", "V"), "corpus": "control_b", "a": "shuffled_s{base}", "b": "real"},
+GATE_TESTS = {"PC1_liveness": {"families": ("main", "V"), "bases": {"main": (0,), "V": (0, 1)}, "corpus": "control_b",
+                                "a": "gstrat_s{base}", "b": "real"},
               "Step0_same_base": {"records": "record_p2_*.json"}}
 BASES, SEEDS = (0, 1), (0, 1, 2)
 
@@ -1213,13 +1215,14 @@ def gate_pc1(suffix, bases):
     g = GATE_TESTS["PC1_liveness"]
     rows = []
     for fam in g["families"]:
-        for base in bases:
+        for base in [b for b in bases if b in g["bases"][fam]]:
             va = word_value(p1_tag(fam, base), g["corpus"] + suffix, g["a"].format(base=base))
             vb = word_value(p1_tag(fam, base), g["corpus"] + suffix, g["b"])
-            if va is not None and vb is not None:
-                rows.append({"family": fam, "base": base, "shuffled": va, "real": vb, "d": va - vb})
-    return {"rows": rows, "passes": None if not rows else all(r["d"] >= GATES["PC1_min_nats_per_word"] for r in rows),
-            "on_fail": "stop"}
+            rows.append({"family": fam, "base": base, "shuffled": va, "real": vb,
+                         "d": None if va is None or vb is None else va - vb})
+    # every expected (family, base) row must be present: a missing eval is a failure, not a pass
+    return {"rows": rows, "passes": bool(rows) and all(r["d"] is not None and r["d"] >= GATES["PC1_min_nats_per_word"]
+                                                       for r in rows), "on_fail": "stop"}
 
 
 def gate_step0(out):
