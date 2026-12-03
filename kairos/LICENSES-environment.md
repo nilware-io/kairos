@@ -9,24 +9,36 @@
 | annotated-types | 0.8.0 | MIT; MIT License | permissive | https://pypi.org/project/annotated-types/0.8.0/ |
 | anyio | 4.16.0 | MIT | permissive | https://pypi.org/project/anyio/4.16.0/ |
 | click | 8.5.1 | BSD-3-Clause | permissive | https://pypi.org/project/click/8.5.1/ |
+| cloudpickle | 3.1.3 | BSD-3-Clause | permissive | https://pypi.org/project/cloudpickle/3.1.3/ |
 | cuda-bindings | 13.5.0 | Apache-2.0 | substrate | https://pypi.org/project/cuda-bindings/13.5.0/ |
 | cuda-pathfinder | 1.9.1 | Apache-2.0 | substrate | https://pypi.org/project/cuda-pathfinder/1.9.1/ |
 | cuda-toolkit | 13.2.2 | καμία δηλωμένη | substrate | https://pypi.org/project/cuda-toolkit/13.2.2/ |
+| defusedxml | 0.7.1 | PSFL; Python Software Foundation License | UNDECIDED | https://pypi.org/project/defusedxml/0.7.1/ |
+| distance | 0.1.3 | GNU General Public License (GPL) | copyleft | https://pypi.org/project/distance/0.1.3/ |
 | filelock | 4.3.2 | MIT | permissive | https://pypi.org/project/filelock/4.3.2/ |
 | fsspec | 2026.9.0 | BSD-3-Clause | permissive | https://pypi.org/project/fsspec/2026.9.0/ |
+| g2p-en | 2.1.0 | Apache Software License | permissive | https://pypi.org/project/g2p-en/2.1.0/ |
 | h11 | 0.16.0 | MIT; MIT License | permissive | https://pypi.org/project/h11/0.16.0/ |
 | hf-xet | 1.8.0 | Apache-2.0; Apache Software License | permissive | https://pypi.org/project/hf-xet/1.8.0/ |
 | httpcore2 | 2.17.0 | BSD-3-Clause; BSD License | permissive | https://pypi.org/project/httpcore2/2.17.0/ |
 | httpx2 | 2.17.0 | BSD-3-Clause; BSD License | permissive | https://pypi.org/project/httpx2/2.17.0/ |
 | huggingface-hub | 2.5.0 | Apache-2.0; Apache Software License | permissive | https://pypi.org/project/huggingface-hub/2.5.0/ |
 | idna | 3.20 | BSD-3-Clause | permissive | https://pypi.org/project/idna/3.20/ |
+| inflect | 7.6.0 | MIT | permissive | https://pypi.org/project/inflect/7.6.0/ |
+| jaraco.functools | 4.6.0 | MIT | permissive | https://pypi.org/project/jaraco.functools/4.6.0/ |
 | jinja2 | 3.1.6 | BSD License | permissive | https://pypi.org/project/jinja2/3.1.6/ |
+| joblib | 1.6.0 | BSD-3-Clause | permissive | https://pypi.org/project/joblib/1.6.0/ |
 | kernels | 0.19.1 | Apache-2.0 | permissive | https://pypi.org/project/kernels/0.19.1/ |
+| kokoro | 0.7.16 | Apache 2.0; Apache Software License | permissive | https://pypi.org/project/kokoro/0.7.16/ |
+| loguru | 0.8.0 | MIT License | permissive | https://pypi.org/project/loguru/0.8.0/ |
 | markdown-it-py | 4.3.0 | MIT License | permissive | https://pypi.org/project/markdown-it-py/4.3.0/ |
 | markupsafe | 3.0.4 | BSD-3-Clause | permissive | https://pypi.org/project/markupsafe/3.0.4/ |
 | mdurl | 0.1.2 | MIT License | permissive | https://pypi.org/project/mdurl/0.1.2/ |
+| misaki | 0.7.4 | Apache 2.0; Apache Software License | permissive | https://pypi.org/project/misaki/0.7.4/ |
+| more-itertools | 11.2.1 | MIT | permissive | https://pypi.org/project/more-itertools/11.2.1/ |
 | mpmath | 1.3.0 | BSD; BSD License | permissive | https://pypi.org/project/mpmath/1.3.0/ |
 | networkx | 3.7 | BSD-3-Clause | permissive | https://pypi.org/project/networkx/3.7/ |
+| nltk | 3.10.4 | Apache License, Version 2.0; Apache Software License | UNDECIDED | https://pypi.org/project/nltk/3.10.4/ |
 | numpy | 2.5.5 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 | accepted | https://pypi.org/project/numpy/2.5.5/ |
 | nvidia-cublas | 13.4.1.3 | LicenseRef-NVIDIA-Proprietary | substrate | https://pypi.org/project/nvidia-cublas/13.4.1.3/ |
 | nvidia-cuda-cccl | 13.3.5.0.6 | LicenseRef-NVIDIA-Proprietary | substrate | https://pypi.org/project/nvidia-cuda-cccl/13.3.5.0.6/ |
@@ -62,6 +74,7 @@
 | transformers | 5.25.0 | Apache 2.0 License | permissive | https://pypi.org/project/transformers/5.25.0/ |
 | triton | 3.9.0 | MIT | permissive | https://pypi.org/project/triton/3.9.0/ |
 | truststore | 0.10.5 | MIT | permissive | https://pypi.org/project/truststore/0.10.5/ |
+| typeguard | 4.6.1 | MIT | permissive | https://pypi.org/project/typeguard/4.6.1/ |
 | typer | 0.29.3 | MIT | permissive | https://pypi.org/project/typer/0.29.3/ |
 | typing-extensions | 4.16.0 | PSF-2.0 | accepted | https://pypi.org/project/typing-extensions/4.16.0/ |
 | typing-inspection | 0.4.5 | MIT | permissive | https://pypi.org/project/typing-inspection/0.4.5/ |
