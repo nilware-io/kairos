@@ -34,6 +34,7 @@ All confirmatory tests are on Control A (real LibriSpeech dev+test, held out; §
 | H1 | Time is core | **V vs WITHOUT**, phone nats per word, with ≥ 2 Phase-1 base seeds per family. Reported also "beyond the last-duration channel" (δ_i replaced by its phone × word-position mean at eval). | F1: house rule fails. F2 (harm): V worse than WITHOUT under the house rule (the Υ5Τ C3 pattern). |
 | H2 | Silence carries information beyond punctuation class **and beyond durations** | **P1_info** = strat-trained model scored on real γ − real model (cross-eval, as the Υ4Σ audit), joint-block shuffle (§7), slice "all" | F3: P1_info fails the house rule. Its ratio R_info = P1_info / P0_info is reported against Υ4Σ's 0.058–0.076, no threshold. |
 | H4 | Gradual training helps (Στεφ, 3/12 05:38) | **V-curriculum vs V**, phone nats per word on Control A, same seeds, both evaluated with nothing revealed | F5: house rule fails (no gain from the curriculum). Exploratory with 1 base seed; becomes confirmatory only if a 2nd base seed is added before its Phase 2. |
+| H5 | A "womb" curriculum (time first, coarse sounds, then fine phonemes) helps (Στεφ, 3/12 05:41) | **V-womb vs V**, phone nats per word on Control A, same seeds, both evaluated as pure V | F6: house rule fails. Exploratory with 1 base seed, like H4. V-womb vs V-curriculum is descriptive. |
 | H3 | The attention rotation is used when it has a job | Training-time **rotation-only** arm (no stream injection) vs WITHOUT-timing, plus eval ablations on the full model | F4: rotation-only ≤ WITHOUT (rotation cannot carry time even alone). Eval rotation-off < 2σ in the full model is recorded as "inert when injection exists" (replication of Υ5Τ). |
 | — | Descriptive | main vs WITHOUT (leaky: main sees the true γ of the unit it predicts); main − V; γ-NLL vs a punctuation oracle; |Δτ| per layer; probes | — |
 
@@ -103,14 +104,19 @@ numpy memmap shards: phone uint8, δ and γ in frames (uint8 / uint16), offsets 
   - Phone head tied to the embedding; δ head gets the teacher-forced p_{i+1}.
   - Zeroed at `<eos>`, pads and packed-document boundaries.
 - **V (predict everything):** no late injection; γ, phone and δ heads all read layer 10, past only.
-- **V-curriculum** (Στεφ's idea, 3/12 05:33; approved 05:38): the V architecture plus the late-injection path of main, carrying the true next-unit γ_{i+1} AND δ_{i+1} (zero-init U_γ, U_δ, layers 6–10), each revealed per position with a probability that is annealed during training. Schedule (pre-registered): Phase 1 first 30% of steps: γ and δ revealed (p = 1); the model predicts the phone given both. Next 30%: p_δ ramps linearly 1 → 0 while γ stays revealed (the main setting: phone, then δ, knowing only γ). Next 30%: p_γ ramps 1 → 0. Last 10% of Phase 1 and all of Phase 2: nothing revealed (pure V). Heads: γ, phone and δ heads on LN(h^10) as in V; a revealed quantity is not scored at that position (its nats are excluded from the loss, not counted as 0). Smooth ramps, not steps, to limit dependence on the revealed duration (which carries much phone information). Evaluated with nothing revealed for H4; also evaluated with γ revealed and with γ+δ revealed (descriptive: how much each variable tells, on the same weights).
+- **V-curriculum** (Στεφ's idea, 3/12 05:36; approved 05:38): the V architecture plus the late-injection path of main, carrying the true next-unit γ_{i+1} AND δ_{i+1} (zero-init U_γ, U_δ, layers 6–10), each revealed per position with a probability that is annealed during training. Schedule (pre-registered): Phase 1 first 30% of steps: γ and δ revealed (p = 1); the model predicts the phone given both. Next 30%: p_δ ramps linearly 1 → 0 while γ stays revealed (the main setting: phone, then δ, knowing only γ). Next 30%: p_γ ramps 1 → 0. Last 10% of Phase 1 and all of Phase 2: nothing revealed (pure V). Heads: γ, phone and δ heads on LN(h^10) as in V; a revealed quantity is not scored at that position (its nats are excluded from the loss, not counted as 0). Smooth ramps, not steps, to limit dependence on the revealed duration (which carries much phone information). Evaluated with nothing revealed for H4; also evaluated with γ revealed and with γ+δ revealed (descriptive: how much each variable tells, on the same weights).
+- **V-womb** (approved by Στεφ 3/12 05:41; modelled on hearing in the womb, where low frequencies pass: rhythm, melody, durations, pauses, but not clear phoneme identity; phoneme categories settle at 6–12 months): the V architecture with a **factored phone output** p(phone) = p(class) · p(phone | class), so phone nats = class nats + within-class nats exactly (same total distribution as V's softmax). Classes (12 × 2 word positions + spn): vowel with stress 0/1/2, stop, fricative, affricate, nasal, liquid (L, R), glide (W, Y), HH, ER-vowels kept with vowels by stress. Input embedding of a unit = E_class[class] + g · E_fine[phone], where g ∈ {0,1} per position.
+  - Phase 1, first 30% of steps ("womb"): g = 0 everywhere (only coarse class identity, full τ/δ/γ); loss = γ + class + δ nats (within-class phone loss off).
+  - Next 30%: g revealed per position with probability ramping 0 → 1; within-class loss on, weighted by the same ramp.
+  - Remaining 40% and all of Phase 2: g = 1, full loss: pure V.
+  - Nothing about the next unit is ever revealed (no late injection). Evaluated as pure V.
 - **WITHOUT:** same trunk, no timing inputs, but **keeps γ/δ heads** (timing predicted from phones), and the 8 time pairs get pseudo-time i · 80 ms, so it does not lose positional resolution.
 - **τ at the output:** no separate τ head, because τ_{i+1} = e_i + γ_{i+1} exactly; a τ head would count γ twice (D7).
 - **Likelihoods:** γ = P(0) + (1 − P(0)) × discretised mixture of 4 log-normals, support from 30 ms on real data (MFA minimum) and 25 ms on synthetic; δ likewise. Interval-censored on each source's grid. Loss = γ + phone + δ nats, weights 1.
 
 ## 6. Training
 
-- **Phase 1** (per family, TinyStories-synthetic only): main, V, WITHOUT, ROTONLY, V-curriculum (1 base seed). **2 base seeds** for V and WITHOUT (H1 needs base variance), 1 for main.
+- **Phase 1** (per family, TinyStories-synthetic only): main, V, WITHOUT, ROTONLY, V-curriculum (1 base seed), V-womb (1 base seed). **2 base seeds** for V and WITHOUT (H1 needs base variance), 1 for main.
 - **Phase 2** (per arm × seed): the arm's version of the LibriSpeech training pool (real / shuffled / strat) + 20% synthetic replay, identical across arms, 3 passes. The real-arm Phase-2 model is the "TinyStories + LibriSpeech" model Στεφ asked for.
 - AdamW (0.9, 0.95), peak LR 1e-3, 1k warmup, cosine to 1e-4, bf16, 65,536 phones per batch.
 
@@ -153,6 +159,7 @@ The only in-repo throughput is Υ5Τ: ≈ 4.4% MFU (small batches, padding, no c
 | Phase 1: main 1 + V 2 + WITHOUT 2 + rotation-only family 1 = 6 bases | 6 GPU-h (250k pool / good MFU) | 30 GPU-h |
 | Phase 2: ≈ 30 runs (3 families × 3 arms × 3 seeds, rotation-only, PC2, PC2′, δ-shuffled) | 5 GPU-h | 30 GPU-h |
 | V-curriculum: 1 Phase-1 base + 3 Phase-2 real-arm seeds | 2 GPU-h | 10 GPU-h |
+| V-womb: 1 Phase-1 base + 3 Phase-2 real-arm seeds | 2 GPU-h | 10 GPU-h |
 | Evals, ablations, probes | 1 | 3 |
 | Kokoro | ≈ 12 h CPU (250k pool) | ≈ 100 h CPU (full TinyStories) |
 | **GPU total** | **≈ 12 GPU-h** | **≈ 60 GPU-h** |
@@ -187,7 +194,8 @@ Kokoro-82M (Apache-2.0; training data "a few hundred hours", undisclosed, may in
 | D10 | Seeds | 3 per arm (5 if PC3 fails); 2 base seeds for V and WITHOUT |
 | D11 | Rotation-only training arm | yes |
 | D12 | Fetch LibriSpeech metadata for the book check | yes, before the prereg (free, ≈ 33 MB) |
-| D13 | Gradual training (Στεφ, 3/12 05:33) | **Approved 05:38:** V-curriculum family as above, compared with V (H4); the approved H1 (V vs WITHOUT) is unchanged |
+| D13 | Gradual training (Στεφ, 3/12 05:36) | **Approved 05:38:** V-curriculum family as above, compared with V (H4); the approved H1 (V vs WITHOUT) is unchanged |
+| D14 | "Womb" curriculum (session proposal after Στεφ's question, 3/12 05:39) | **Approved 05:41:** V-womb family as above, compared with V (H5) |
 
 ## 14. Order of work (after Στεφ's OK)
 
