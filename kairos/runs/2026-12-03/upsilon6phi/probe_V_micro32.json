@@ -1,0 +1,54 @@
+[
+ {
+  "family": "V",
+  "config": {
+   "d": 384,
+   "L": 10,
+   "H": 6,
+   "late": 5
+  },
+  "compile": 0,
+  "micro": 32,
+  "steps": 60,
+  "timed_steps": 45,
+  "s_per_step": 0.465955728954739,
+  "positions_per_s": 140648.55506125966,
+  "unit_positions_per_s": 128640.86923979511,
+  "fill": 0.9146263122558593,
+  "parameters": 18310681,
+  "flops_per_token": 133457046,
+  "mfu": 0.2133015986664098,
+  "mfu_unit_positions": 0.19509125458653773,
+  "peak_flops": 88000000000000.0,
+  "peak_allocated_gib": 7.7265944480896,
+  "peak_reserved_gib": 7.86328125,
+  "first_step_s": 3.317013740539551,
+  "wall_s": 30.69402241706848
+ },
+ {
+  "family": "V",
+  "config": {
+   "d": 384,
+   "L": 10,
+   "H": 6,
+   "late": 5
+  },
+  "compile": 2,
+  "micro": 32,
+  "steps": 60,
+  "timed_steps": 45,
+  "s_per_step": 0.43760044839647083,
+  "positions_per_s": 149762.18657944258,
+  "unit_positions_per_s": 136976.43642652952,
+  "fill": 0.9146263122558593,
+  "parameters": 18310681,
+  "flops_per_token": 133457046,
+  "mfu": 0.22712294344765058,
+  "mfu_unit_positions": 0.20773262019422076,
+  "peak_flops": 88000000000000.0,
+  "peak_allocated_gib": 8.497037410736084,
+  "peak_reserved_gib": 8.765625,
+  "first_step_s": 14.999992370605469,
+  "wall_s": 40.91272735595703
+ }
+]
