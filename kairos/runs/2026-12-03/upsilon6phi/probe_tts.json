@@ -1,0 +1,60 @@
+{
+ "layouts": [
+  {
+   "layout": "16x4",
+   "workers": 16,
+   "threads": 4,
+   "stories": 300,
+   "seconds": 97.9,
+   "tokens": 247871,
+   "tokens_per_s": 2532,
+   "stories_per_s": 3.07,
+   "tokens_per_s_per_worker": 158,
+   "rss_mb_max": 748,
+   "pss_mb_mean": 134,
+   "pss_mb_sum": 2150,
+   "hours_250k": 22.7,
+   "hours_full_2_12M": 192.1
+  },
+  {
+   "layout": "32x2",
+   "workers": 32,
+   "threads": 2,
+   "stories": 300,
+   "seconds": 67.5,
+   "tokens": 247871,
+   "tokens_per_s": 3674,
+   "stories_per_s": 4.45,
+   "tokens_per_s_per_worker": 115,
+   "rss_mb_max": 717,
+   "pss_mb_mean": 95,
+   "pss_mb_sum": 3043,
+   "hours_250k": 15.6,
+   "hours_full_2_12M": 132.4
+  },
+  {
+   "layout": "8x8",
+   "workers": 8,
+   "threads": 8,
+   "stories": 300,
+   "seconds": 290.0,
+   "tokens": 247871,
+   "tokens_per_s": 855,
+   "stories_per_s": 1.03,
+   "tokens_per_s_per_worker": 107,
+   "rss_mb_max": 763,
+   "pss_mb_mean": 188,
+   "pss_mb_sum": 1505,
+   "hours_250k": 67.1,
+   "hours_full_2_12M": 569.3
+  }
+ ],
+ "parent_mem_mb": {
+  "VmHWM": 995.83203125,
+  "VmRSS": 953.6328125,
+  "Pss": 947.3837890625
+ },
+ "tokens_per_story": 826.2366666666667,
+ "per_task": 4,
+ "cpu_count": 72
+}
