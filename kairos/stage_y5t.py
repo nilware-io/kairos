@@ -560,7 +560,8 @@ def qa_accuracy(model, stories, tok, pre, device, kind="yesno", shuffle=False):
     model.eval()
     hits, n = 0, 0
     for s in stories:
-        model.tau_hook = clause_shuffle_hook(s, tok, pre, device) if shuffle else None
+        if shuffle:
+            model.tau_hook = clause_shuffle_hook(s, tok, pre, device)
         for q in s["qa"]:
             if q["kind"] not in ({"first", "last"} if kind == "firstlast" else {kind}):
                 continue
@@ -576,7 +577,8 @@ def qa_accuracy(model, stories, tok, pre, device, kind="yesno", shuffle=False):
                 scores.append(float(lp[0, L - 1:L - 1 + len(c_ids)].gather(-1, tgt[:, None]).sum()) / len(c_ids))
             hits += int(max(range(len(scores)), key=scores.__getitem__) == q["answer"])
             n += 1
-    model.tau_hook = None
+    if shuffle:
+        model.tau_hook = None
     return hits / n if n else float("nan")
 
 

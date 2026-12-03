@@ -1,0 +1,8 @@
+{
+ "arm": "A0",
+ "seed": 1,
+ "layers": {},
+ "qa_yesno": 0.4920833333333333,
+ "qa_first_last": 0.33875,
+ "qa_duration": 0.2025
+}
