@@ -1,0 +1,33 @@
+{
+ "id": "2026-12-03/upsilon6phi/eval_p2_rotonly_real_b0_s2__control_a_real",
+ "checkpoint": {
+  "path": "/home/skmp/.cache/kairos/upsilon6phi/ckpt/p2_rotonly_real_b0_s2.pt",
+  "sha256": "6fc5bbae86772fbc2a496a249abb8cad119df8e4ee0a5fe13858ce2cd9027758"
+ },
+ "family": "rotonly",
+ "corpus": {
+  "name": "control_a",
+  "variant": "real",
+  "dir": "/home/skmp/.cache/kairos/upsilon6phi/corpus/control_a",
+  "docs": 1202,
+  "units": 683383,
+  "meta_sha256": "e9dedd79ffcb82b1460c0f5bc46d66f7b76874c09a8dfb7c30cc4a9d1be50f4f"
+ },
+ "override": "",
+ "reveal": "none",
+ "summary": {
+  "phone": 1.492926001548767,
+  "gamma": 0.258079469203949,
+  "delta": 2.4685044288635254,
+  "n_phone": 683383,
+  "n_gamma": 682181,
+  "n_delta": 683383
+ },
+ "word_phone_mean": 5.259557106093145,
+ "nats": {
+  "path": "/home/skmp/.cache/kairos/upsilon6phi/eval/p2_rotonly_real_b0_s2__control_a_real.pt",
+  "sha256": "ccf398085981ce5e24f03e99548fa9c5de53e08f1990e89bee798580f92faa87"
+ },
+ "prereg_commit": "c61ba97",
+ "wall_seconds": 5.7
+}

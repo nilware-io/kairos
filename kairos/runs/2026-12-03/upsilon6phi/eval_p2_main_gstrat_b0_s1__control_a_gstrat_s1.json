@@ -1,0 +1,33 @@
+{
+ "id": "2026-12-03/upsilon6phi/eval_p2_main_gstrat_b0_s1__control_a_gstrat_s1",
+ "checkpoint": {
+  "path": "/home/skmp/.cache/kairos/upsilon6phi/ckpt/p2_main_gstrat_b0_s1.pt",
+  "sha256": "9ba7ea74267b43c8d71d852881d7195889a90d3f1c563559fa1b2d088c41fdb9"
+ },
+ "family": "main",
+ "corpus": {
+  "name": "control_a",
+  "variant": "gstrat_s1",
+  "dir": "/home/skmp/.cache/kairos/upsilon6phi/corpus/control_a",
+  "docs": 1202,
+  "units": 683383,
+  "meta_sha256": "e9dedd79ffcb82b1460c0f5bc46d66f7b76874c09a8dfb7c30cc4a9d1be50f4f"
+ },
+ "override": "",
+ "reveal": "none",
+ "summary": {
+  "phone": 1.4706395864486694,
+  "gamma": 0.2952680289745331,
+  "delta": 2.3140640258789062,
+  "n_phone": 683383,
+  "n_gamma": 682181,
+  "n_delta": 683383
+ },
+ "word_phone_mean": 5.180994457574637,
+ "nats": {
+  "path": "/home/skmp/.cache/kairos/upsilon6phi/eval/p2_main_gstrat_b0_s1__control_a_gstrat_s1.pt",
+  "sha256": "92628b7379d448ad0a41a22cdf7f1f9d799c8227d80e25e269ca949931220820"
+ },
+ "prereg_commit": "c61ba97",
+ "wall_seconds": 6.0
+}

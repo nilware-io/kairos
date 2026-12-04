@@ -1,0 +1,33 @@
+{
+ "id": "2026-12-03/upsilon6phi/eval_p2_main_dshuf_b0_s2__control_a_dshuf_s2",
+ "checkpoint": {
+  "path": "/home/skmp/.cache/kairos/upsilon6phi/ckpt/p2_main_dshuf_b0_s2.pt",
+  "sha256": "d93dcce81255b60e344c05a027d61798a7ec6d1bfedae60310abfa4a34186d00"
+ },
+ "family": "main",
+ "corpus": {
+  "name": "control_a",
+  "variant": "dshuf_s2",
+  "dir": "/home/skmp/.cache/kairos/upsilon6phi/corpus/control_a",
+  "docs": 1202,
+  "units": 683383,
+  "meta_sha256": "e9dedd79ffcb82b1460c0f5bc46d66f7b76874c09a8dfb7c30cc4a9d1be50f4f"
+ },
+ "override": "",
+ "reveal": "none",
+ "summary": {
+  "phone": 1.5541391372680664,
+  "gamma": 0.3027949035167694,
+  "delta": 2.5358641147613525,
+  "n_phone": 683383,
+  "n_gamma": 682181,
+  "n_delta": 683383
+ },
+ "word_phone_mean": 5.4762178463750955,
+ "nats": {
+  "path": "/home/skmp/.cache/kairos/upsilon6phi/eval/p2_main_dshuf_b0_s2__control_a_dshuf_s2.pt",
+  "sha256": "71a75aa681aa0fc6792a3a592e27d0fee9bae7815c497d0dfee65b69ea752238"
+ },
+ "prereg_commit": "c61ba97",
+ "wall_seconds": 5.6
+}
