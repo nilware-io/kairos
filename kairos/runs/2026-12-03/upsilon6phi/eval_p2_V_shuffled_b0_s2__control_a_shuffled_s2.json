@@ -1,0 +1,33 @@
+{
+ "id": "2026-12-03/upsilon6phi/eval_p2_V_shuffled_b0_s2__control_a_shuffled_s2",
+ "checkpoint": {
+  "path": "/home/skmp/.cache/kairos/upsilon6phi/ckpt/p2_V_shuffled_b0_s2.pt",
+  "sha256": "0fac4e8b968924f7fccc6a5eb6fc5888357b1c01f0725bcd9608dd45b7d7ea9b"
+ },
+ "family": "V",
+ "corpus": {
+  "name": "control_a",
+  "variant": "shuffled_s2",
+  "dir": "/home/skmp/.cache/kairos/upsilon6phi/corpus/control_a",
+  "docs": 1202,
+  "units": 683383,
+  "meta_sha256": "e9dedd79ffcb82b1460c0f5bc46d66f7b76874c09a8dfb7c30cc4a9d1be50f4f"
+ },
+ "override": "",
+ "reveal": "none",
+ "summary": {
+  "phone": 1.573306679725647,
+  "gamma": 0.2943951189517975,
+  "delta": 2.57130765914917,
+  "n_phone": 683383,
+  "n_gamma": 682181,
+  "n_delta": 683383
+ },
+ "word_phone_mean": 5.544989346761894,
+ "nats": {
+  "path": "/home/skmp/.cache/kairos/upsilon6phi/eval/p2_V_shuffled_b0_s2__control_a_shuffled_s2.pt",
+  "sha256": "02d8f1bf07ece5d736671aa15bf68063ec6755363e4a11a0b93db4d46f159eb6"
+ },
+ "prereg_commit": "c61ba97",
+ "wall_seconds": 5.6
+}

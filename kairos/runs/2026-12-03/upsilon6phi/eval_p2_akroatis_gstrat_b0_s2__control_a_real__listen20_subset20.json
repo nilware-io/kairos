@@ -1,0 +1,42 @@
+{
+ "id": "2026-12-03/upsilon6phi/eval_p2_akroatis_gstrat_b0_s2__control_a_real__listen20_subset20",
+ "checkpoint": {
+  "path": "/home/skmp/.cache/kairos/upsilon6phi/ckpt/p2_akroatis_gstrat_b0_s2.pt",
+  "sha256": "687de2935f0bc2996882d825a4761daf261d188462d4f73d7532e75910e8a392"
+ },
+ "family": "akroatis",
+ "corpus": {
+  "name": "control_a",
+  "variant": "real",
+  "dir": "/home/skmp/.cache/kairos/upsilon6phi/corpus/control_a",
+  "docs": 1202,
+  "units": 683383,
+  "meta_sha256": "e9dedd79ffcb82b1460c0f5bc46d66f7b76874c09a8dfb7c30cc4a9d1be50f4f"
+ },
+ "override": "",
+ "reveal": "none",
+ "summary": {
+  "phone": 1.4778069257736206,
+  "gamma": 0.22533313930034637,
+  "delta": 2.460275888442993,
+  "n_phone": 683383,
+  "n_gamma": 682181,
+  "n_delta": 683383
+ },
+ "word_phone_mean": 5.2060930878726115,
+ "nats": {
+  "path": "/home/skmp/.cache/kairos/upsilon6phi/eval/p2_akroatis_gstrat_b0_s2__control_a_real__listen20_subset20.pt",
+  "sha256": "f15bf4346e4b8b8741a2a5ab774c6ed684928ae1acba9479fd1782a8d3e94857"
+ },
+ "prereg_commit": "0428bfc",
+ "wall_seconds": 5.4,
+ "listen_t_ms": 20,
+ "subset_t_ms": 20,
+ "subset_summary": {
+  "n_units": 32862,
+  "phone": 3.0467357635498047,
+  "gamma": 4.1616291999816895,
+  "n_words": 32862,
+  "word_phone_mean": 5.3800638300946915
+ }
+}

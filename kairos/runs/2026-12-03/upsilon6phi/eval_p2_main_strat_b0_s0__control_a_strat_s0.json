@@ -1,0 +1,33 @@
+{
+ "id": "2026-12-03/upsilon6phi/eval_p2_main_strat_b0_s0__control_a_strat_s0",
+ "checkpoint": {
+  "path": "/home/skmp/.cache/kairos/upsilon6phi/ckpt/p2_main_strat_b0_s0.pt",
+  "sha256": "79bbbb67d7766a918a878563d540d174c84ee2b8aef5b936d6c4e133d60c7bb5"
+ },
+ "family": "main",
+ "corpus": {
+  "name": "control_a",
+  "variant": "strat_s0",
+  "dir": "/home/skmp/.cache/kairos/upsilon6phi/corpus/control_a",
+  "docs": 1202,
+  "units": 683383,
+  "meta_sha256": "e9dedd79ffcb82b1460c0f5bc46d66f7b76874c09a8dfb7c30cc4a9d1be50f4f"
+ },
+ "override": "",
+ "reveal": "none",
+ "summary": {
+  "phone": 1.535441279411316,
+  "gamma": 0.27766379714012146,
+  "delta": 2.423565626144409,
+  "n_phone": 683383,
+  "n_gamma": 682181,
+  "n_delta": 683383
+ },
+ "word_phone_mean": 5.410883740169833,
+ "nats": {
+  "path": "/home/skmp/.cache/kairos/upsilon6phi/eval/p2_main_strat_b0_s0__control_a_strat_s0.pt",
+  "sha256": "9fe5269a3ae1558ea1ba92e59822faaeb9f3a8910e7381458f674117047abf12"
+ },
+ "prereg_commit": "c61ba97",
+ "wall_seconds": 6.2
+}

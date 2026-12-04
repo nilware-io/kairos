@@ -1,0 +1,33 @@
+{
+ "id": "2026-12-03/upsilon6phi/eval_p2_main_planted_b0_s2__control_b_planted",
+ "checkpoint": {
+  "path": "/home/skmp/.cache/kairos/upsilon6phi/ckpt/p2_main_planted_b0_s2.pt",
+  "sha256": "ec4aa6024a4020bc69a20a236cf168eda8f1cf36f148e1ec72c36b80d477821d"
+ },
+ "family": "main",
+ "corpus": {
+  "name": "control_b",
+  "variant": "planted",
+  "dir": "/home/skmp/.cache/kairos/upsilon6phi/corpus/control_b",
+  "docs": 5167,
+  "units": 2992941,
+  "meta_sha256": "1f1639aadfbbe6fa96896622d6a45a012fa8e71fb9544997d03c0d4a23bee137"
+ },
+ "override": "",
+ "reveal": "none",
+ "summary": {
+  "phone": 1.4476566314697266,
+  "gamma": 0.2772303521633148,
+  "delta": 2.337171792984009,
+  "n_phone": 2992941,
+  "n_gamma": 2987774,
+  "n_delta": 2992941
+ },
+ "word_phone_mean": 5.114716600674269,
+ "nats": {
+  "path": "/home/skmp/.cache/kairos/upsilon6phi/eval/p2_main_planted_b0_s2__control_b_planted.pt",
+  "sha256": "c21c21c63bade74e5a01289220c030ca6081ede63cc5045d60f9f6b722d11c37"
+ },
+ "prereg_commit": "c61ba97",
+ "wall_seconds": 12.1
+}

@@ -1,0 +1,137 @@
+{
+ "id": "2026-12-03/upsilon6phi/p2_main_real_b0_s2",
+ "phase": 2,
+ "family": "main",
+ "seed": 2,
+ "arm": "real",
+ "base_seed": 0,
+ "prereg_commit": "c61ba97",
+ "config": {
+  "d": 384,
+  "L": 10,
+  "H": 6,
+  "late": 5
+ },
+ "parameters": 18402009,
+ "flops_per_token": 134005014,
+ "steps": 958,
+ "batch_rows": 64,
+ "micro": 32,
+ "compile": false,
+ "warmup_steps": 95,
+ "attention": "varlen",
+ "data": {
+  "train": {
+   "name": "train",
+   "variant": "real",
+   "dir": "/home/skmp/.cache/kairos/upsilon6phi/corpus/train",
+   "docs": 26203,
+   "units": 15282606,
+   "meta_sha256": "631b9bc85587a98afd0eb7ee617cbbd3701286f4cfec4feaff46eae5d70331ac"
+  },
+  "replay": {
+   "name": "tinystories_train_dn30",
+   "variant": "real",
+   "dir": "/home/skmp/.cache/kairos/upsilon6phi/corpus/tinystories_train_dn30",
+   "docs": 265792,
+   "units": 140904883,
+   "meta_sha256": "2aef23e3ad969af6e85e926d5732f48988c476c9b75c3de4ba50a38cc15bef5f"
+  },
+  "passes": 3,
+  "replay_fraction": 0.2,
+  "base_checkpoint": {
+   "path": "/home/skmp/.cache/kairos/upsilon6phi/ckpt/p1_main_s0.pt",
+   "sha256": "1f833570116feadb1ab7bb9c26fcf03eedb5b08c4226d0020284f397d12b049b"
+  },
+  "mu_rows": {
+   "0": "kept from the base checkpoint",
+   "1": "fit on train (base times)"
+  },
+  "mu": {
+   "mu_z_all": [
+    1.8302819728851318,
+    2.1429009437561035
+   ],
+   "mu_zg": [
+    0.5082125663757324,
+    0.5275080800056458
+   ],
+   "mu_z_sha256": [
+    "79a6557fd8679917",
+    "577fdc10bd6e1a64"
+   ]
+  }
+ },
+ "vocab_source": "upsilon6phi_data",
+ "results": {
+  "final_curve": {
+   "step": 958,
+   "lr": 0.0001,
+   "grad_norm": 0.34104034304618835,
+   "phone_nats": 1.197455639417642,
+   "gamma_nats": 0.23838703084716834,
+   "delta_nats": 2.0400606036646067,
+   "loss": 3.4716199091825706,
+   "seconds": 428.9
+  },
+  "valid": null
+ },
+ "checkpoint": {
+  "path": "/home/skmp/.cache/kairos/upsilon6phi/ckpt/p2_main_real_b0_s2.pt",
+  "sha256": "5eb2b0a9adcafa74b095987a116dca877fc9ac6dbd3f8564d6ff3d81dec29fc1"
+ },
+ "train_seconds": 428.9,
+ "positions": 62783488,
+ "unit_positions": 57948401,
+ "peak_allocated_gib": 7.57,
+ "environment": {
+  "python": "3.14.4",
+  "torch": "2.15.0+cu132",
+  "transformers": "5.25.0",
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 5070 Ti",
+  "nvidia_driver": "621.24",
+  "git_commit": "2b2e699a0f716e7cb9df09e9e575fe2213980271",
+  "git_uncommitted": "",
+  "source_sha256": {
+   "check_licenses.py": "1308a49b9c059aa23b17935e1ef8d55f6b6a0821d2c62b9f49a0b5606b1d39a2",
+   "chrono_stories.py": "a9acfcb500fc4467b6e61dc81e8b9e4117eaed5dccf7396f752cff8b5d3b515e",
+   "explore_y5t.py": "97d4b6c295aa13196a753366060afa8338c01b30685319867960e2893cbf6db6",
+   "metrics.py": "6e008e429effd5f366f5002f3ac6920bb517e76b69c4aeda082e17bdd4b43b3e",
+   "run_upsilon6phi.py": "8ad4d2ef1d486dbd77af1a1790a0330815ffdc0733ac9a748907a15261c34b75",
+   "stage0.py": "4349f53986d06737dd6c141506ee0c117923bd03f3a87ccbbb795c951519af5d",
+   "stage1.py": "91b177d4ccfb0ff3f3a9ec7a1653cc92102d89b57b64a93765cd211dff3901b1",
+   "stage1b.py": "ff101534fac2095e6f43ba59e6a6d0966b780ce3ad233f638265730a0625f0a4",
+   "stage2.py": "dcb7dea8b6763e177ad07c90d3f96540fc603db1e440cec65906ecd080116d98",
+   "stage3.py": "d78e4a145bf8284724bc5465db1295887e9001dd07e5ff224382936505d3668a",
+   "stage3_probe.py": "24d1f2e87b0859cc495cf9188adac1aab573cc48819885ffb8b846e125f52a33",
+   "stage4.py": "53d6fd8ce82d263e947b61b9adccd518be4ef48edd415cd8150948d88e208a74",
+   "stage4p.py": "4c4fdb383cf81e60897fb5b4ea9e2cdbb0a8741c7391487ab52c09c8deb8a508",
+   "stage_upsilon6phi.py": "2690b285201308ee48ba4f37d2a36f23d553ee3bf1e20f71b838c174fc41c497",
+   "stage_y5t.py": "0680a929ed09912e83d1cbc2399c2a182a99965302a52d989e8f1c1f187431c7",
+   "stage_y6k.py": "653f65c2d67e8e18c70a1714567c4aa258ebfaa90bdefb926c0f1c976cf42aa8",
+   "stories.py": "78a6468fa3bd1f591e75f8464a15f862f1c7593b145df8e9c7dbc088973ea0d9",
+   "test_chrono_stories.py": "ee958007f5295e306b85e1ec772b694474c83f4b51695b1f111d767a3383326d",
+   "test_metrics.py": "f79ad1f780b8a85a0e25ad979b4ec6512359dbe2966dca7c49e7149ec57f5584",
+   "test_stage1.py": "b670e2a0c4f7e398ebbd937c686ce0858920baf695c4e3ffb49e250b5d17285a",
+   "test_stage2.py": "014f3f52245ef62b75ce41a734acb386b8f7ca53ee1ca46ed893f8a380d102b4",
+   "test_stage3.py": "42769832a1eb7965e96d5c7ce83b16f1c6f523ce85cbc1a655f86b03b2f5549e",
+   "test_stage4.py": "3e56da2d02b890e5054dfbc0ed16fcc26c574cf90528d4fcc9b7530718b183e3",
+   "test_stage4p.py": "8f4e144024eba73f9ae5a5b4bcdc544ebab3d8331abf75839ad9c3915340bcf3",
+   "test_upsilon6phi.py": "7257d73da6a4d33d9d709092982cdf3b55bb8c10ccef60140698b6361f08cf63",
+   "test_upsilon6phi_data.py": "c8d929eb8fedc445e0feab9a0bd7e9ff584e86d181a960accfe2a153aceb8e7b",
+   "test_upsilon6phi_tts.py": "aa6a9a33af81802c6168abd3e88fdaaac41c5dfb382ce735530cf9ae17e2b9bf",
+   "test_upsilon7alpha_audio.py": "89b283a005d96ff590f8ecc26a3666c476c007c65ab2cd225c2ac5a45078a74b",
+   "test_y5t.py": "11903baac6cddb7533ce06025a5a8d5d1d94324dfb153d1ea76e872bb2f92a05",
+   "test_y6k.py": "a09a215445ff1147deb6331d29d8201fc957d0cc1c10d4c567ae90e67d193a4c",
+   "timing.py": "f235efe7cb9807b98994a95c631727eae519d2e271c8858af1e85bd823a94f85",
+   "upsilon6phi_data.py": "7ae3ae7534636f544337228ad7fd3447cc224a26b3d39ad08159f852953170cb",
+   "upsilon6phi_tts.py": "86b7d3ea8db2f11f27b9516166df2b2e2ce6c58e93e4dec58e2f0a1e25565b71",
+   "upsilon7alpha_audio.py": "e2d8e86a4dab8c9afdc5dbfa550ae419d3dd3b36de68b94fe402e1ac3d11df87"
+  },
+  "deviation": "Το Τ ορίζει αφιερωμένο μηχάνημα με Ubuntu Server 26.04 (Linux 7.0)· η εκτέλεση έγινε σε WSL2 πάνω σε Windows, με πυρήνα και GPU όπως στα πεδία platform και gpu.",
+  "allocator": "expandable_segments:True"
+ },
+ "wall_seconds": 433.3
+}

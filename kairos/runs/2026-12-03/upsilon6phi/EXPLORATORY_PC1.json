@@ -1,0 +1,7 @@
+{
+ "exploratory": true,
+ "reason": "PC1_liveness failed (V bases 0, 1: d < 0.02 nat/word)",
+ "decision": "Στεφ, 2026-12-04 16:01 EET: «ας κάνουμε τη φάση 2 διερευνητικά»",
+ "consequence": "no hypothesis is decided by decision.json / decision_akroatis.json; descriptive only",
+ "see": "runs/2026-12-03/upsilon6phi/deviations.md §2"
+}
