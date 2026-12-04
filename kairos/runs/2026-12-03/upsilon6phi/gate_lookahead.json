@@ -1,0 +1,31 @@
+{
+ "synthetic_gain": 0.231424454947883,
+ "real_gain": 0.07233656605942862,
+ "max_ratio": 2.0,
+ "min_real_gain": 0.01,
+ "noise_sigma": 0.3,
+ "ratio": 3.199273445711462,
+ "passes": false,
+ "noise_candidates": [
+  {
+   "sigma": 0.1,
+   "synthetic_gain": 0.20729450376831937,
+   "real_gain": 0.07233656605942862,
+   "ratio": 2.8656945589318563
+  },
+  {
+   "sigma": 0.2,
+   "synthetic_gain": 0.1476538177879787,
+   "real_gain": 0.07233656605942862,
+   "ratio": 2.0412057944065616
+  },
+  {
+   "sigma": 0.3,
+   "synthetic_gain": 0.10078094381874725,
+   "real_gain": 0.07233656605942862,
+   "ratio": 1.3932226715870082
+  }
+ ],
+ "passes_after_noise": true,
+ "note": "failed: pre-registered duration noise"
+}
