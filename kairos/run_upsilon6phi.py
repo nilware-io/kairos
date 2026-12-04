@@ -104,21 +104,65 @@ def ev(tag, corpus, var, ov, reveal, pc):
     stage(*cmd)
 
 
+NOISE_SIGMAS = (0.1, 0.2, 0.3, 0.5)  # prereg fallback (= upsilon6phi_tts.NOISE_SIGMAS, checked in the tests)
+
+
+def noise_name(name, sigma):
+    return f"{name}_dn{round(sigma * 100):02d}"
+
+
+def la_gains(fname, synthetic):
+    """(synthetic gain, real gain) of `fname`; it must hold exactly this synthetic corpus and the real
+    training pool (the 3/12 dev file held tinystories_train_dev and control_b_lim4 and passed a substring test)."""
+    r = json.loads((OUT / fname).read_text())
+    cell = lambda k: r[k]["bin25ms"]["word-internal next phone"]["gain"]
+    return cell("synthetic:" + synthetic), cell("real:corpus train")
+
+
+def la_has(fname, synthetic):
+    f = OUT / fname
+    return f.exists() and {"synthetic:" + synthetic, "real:corpus train"} <= set(json.loads(f.read_text()))
+
+
+def synthetic(split):
+    """Synthetic corpus name for Phase 1 / replay: with duration noise if the look-ahead gate chose it."""
+    g = json.loads((OUT / "gate_lookahead.json").read_text())
+    s = g.get("noise_sigma")
+    return noise_name(f"tinystories_{split}", s) if s else f"tinystories_{split}"
+
+
 def lookahead_gate():
     """R_la = synthetic / real gain (word-internal next phone, 25 ms bins). Real corpus: the training pool
-    (26k documents), so both estimates use large samples."""
-    r = json.loads((OUT / "lookahead_tts.json").read_text())
-    cell = lambda k: next(v for n, v in r.items() if n.startswith(k))["bin25ms"]["word-internal next phone"]["gain"]
-    gs, gr = cell("synthetic:"), cell("real:")
-    g = {"synthetic_gain": gs, "real_gain": gr, "max_ratio": LA_MAX_RATIO, "min_real_gain": LA_MIN_REAL_GAIN}
+    (26k documents), so both estimates use large samples. On failure the pre-registered fallback runs here:
+    the smallest sigma in NOISE_SIGMAS with R_la <= 2 (else 0.5), on tinystories_train and _valid."""
+    gs, gr = la_gains("lookahead_tts.json", "tinystories_train")
+    g = {"synthetic_gain": gs, "real_gain": gr, "max_ratio": LA_MAX_RATIO, "min_real_gain": LA_MIN_REAL_GAIN,
+         "noise_sigma": None}
     if gr < LA_MIN_REAL_GAIN:
         g.update(ratio=None, passes=None, note="real gain not measurable: void, recorded; no noise added")
     else:
         g.update(ratio=gs / gr, passes=gs / gr <= LA_MAX_RATIO)
+    if g["passes"] is False:
+        cands, chosen = [], None
+        for s in NOISE_SIGMAS:
+            nm = noise_name("tinystories_train", s)
+            tts("durnoise", "--synthetic", "tinystories_train", "--sigma", str(s))
+            f = f"lookahead_tts_dn{round(s * 100):02d}.json"
+            if not la_has(f, nm):
+                tts("lookahead", "--synthetic", nm, "--real-corpus", "train", "--date", DATE, "--out", f)
+            gs2, gr2 = la_gains(f, nm)
+            cands.append({"sigma": s, "synthetic_gain": gs2, "real_gain": gr2, "ratio": gs2 / gr2})
+            if gs2 / gr2 <= LA_MAX_RATIO:
+                chosen = s
+                break
+        g.update(noise_candidates=cands, noise_sigma=chosen or NOISE_SIGMAS[-1],
+                 passes_after_noise=chosen is not None,
+                 note="failed: pre-registered duration noise" + ("" if chosen else "; no sigma reached 2: 0.5, recorded"))
+        tts("durnoise", "--synthetic", "tinystories_valid", "--sigma", str(g["noise_sigma"]))
+        run([PY, "upsilon6phi_data.py", "check", "--corpora",
+             *(noise_name(f"tinystories_{x}", g["noise_sigma"]) for x in ("train", "valid"))])
     (OUT / "gate_lookahead.json").write_text(json.dumps(g, indent=1))
     print("look-ahead", json.dumps(g))
-    if g["passes"] is False:
-        raise SystemExit("look-ahead gate failed: add duration noise (prereg) as a recorded deviation, then rerun")
 
 
 def step_synth(a):
@@ -129,7 +173,7 @@ def step_synth(a):
         if not (corp / f"tinystories_{split}" / "meta.json").exists():
             tts("pack", "--split", split, "--name", f"tinystories_{split}")
     run([PY, "upsilon6phi_data.py", "check", "--corpora", "tinystories_train", "tinystories_valid"])
-    if not (OUT / "lookahead_tts.json").exists() or "tinystories_train" not in (OUT / "lookahead_tts.json").read_text():
+    if not la_has("lookahead_tts.json", "tinystories_train"):
         tts("lookahead", "--synthetic", "tinystories_train", "--real-corpus", "train", "--date", DATE)
     if not (OUT / "pc4.json").exists():
         tts("pc4", "--real-corpus", "control_b", "--docs", "200", "--workers", "36", "--threads", "1", "--date", DATE)
@@ -139,8 +183,8 @@ def step_synth(a):
 def step_phase1(a):
     for fam, s in PHASE1_BASES:
         if not done(S.p1_tag(fam, s)):
-            stage("phase1", "--family", fam, "--seed", str(s), "--corpus", "tinystories_train",
-                  "--epochs", str(PHASE1_EPOCHS), "--valid", "tinystories_valid", "--valid-docs", "2000",
+            stage("phase1", "--family", fam, "--seed", str(s), "--corpus", synthetic("train"),
+                  "--epochs", str(PHASE1_EPOCHS), "--valid", synthetic("valid"), "--valid-docs", "2000",
                   "--date", DATE, "--prereg-commit", a.prereg_commit)
     for fam in S.GATE_TESTS["PC1_liveness"]["families"]:
         for s in (0, 1):
@@ -165,7 +209,7 @@ def step_phase2(a, seeds=SEEDS):
     for fam, arm, b, s in phase2_runs(seeds):
         if not done(S.p2_tag(fam, arm, b, s)):
             stage("phase2", "--family", fam, "--arm", arm, "--seed", str(s), "--base-seed", str(b),
-                  "--corpus", "train", "--replay-corpus", "tinystories_train", "--passes", "3",
+                  "--corpus", "train", "--replay-corpus", synthetic("train"), "--passes", "3",
                   "--date", DATE, "--prereg-commit", a.prereg_commit)
 
 

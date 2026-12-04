@@ -1,0 +1,9 @@
+{
+ "synthetic_gain": 0.12955215034800371,
+ "real_gain": -0.26952155379054865,
+ "max_ratio": 2.0,
+ "min_real_gain": 0.01,
+ "ratio": null,
+ "passes": null,
+ "note": "real gain not measurable: void, recorded; no noise added"
+}

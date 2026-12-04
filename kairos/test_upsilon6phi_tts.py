@@ -247,4 +247,21 @@ if model is not None:
     else:
         print("P4 Kokoro run skipped: no control_b corpus or dev calibration")
 
+# N1: look-ahead fallback noise (prereg): on the 25 ms grid, >= 25 ms, median kept, seeded, sigma set shared
+import run_upsilon6phi as RD  # noqa: E402
+assert RD.NOISE_SIGMAS == T.NOISE_SIGMAS
+d0 = np.array([25, 50, 75, 100, 150, 300, 1000] * 20000, np.uint16)
+for sg in T.NOISE_SIGMAS:
+    a1 = T.noisy_durations(d0, sg, T.noise_rng("train", sg))
+    a2 = T.noisy_durations(d0, sg, T.noise_rng("train", sg))
+    assert np.array_equal(a1, a2) and a1.dtype == np.uint16
+    assert not (a1 % 25).any() and a1.min() >= 25
+    assert not np.array_equal(a1, T.noisy_durations(d0, sg, T.noise_rng("valid", sg)))
+    for v in (100, 300, 1000):
+        assert abs(np.median(a1[d0 == v]) - v) <= 25, (sg, v)
+    lr = np.log(a1[d0 == 1000] / 1000.0)
+    assert abs(lr.std() - sg) < 0.02 * max(1, sg / 0.1), (sg, lr.std())
+assert T.noise_name("tinystories_train", 0.1) == RD.noise_name("tinystories_train", 0.1) == "tinystories_train_dn10"
+print("N1 ok: duration noise on grid, >= 25 ms, median kept, seeded per split, sigma set shared with the driver")
+
 print("all upsilon6phi_tts tests passed")

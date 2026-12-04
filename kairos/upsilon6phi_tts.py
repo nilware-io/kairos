@@ -17,6 +17,9 @@ Pipeline
   pack       corpus in the §2 format (unit, dur_ms, gap_ms, doc_off, ...)
   lookahead  H(p+1 | p) - H(p+1 | p, d binned) on synthetic vs real speech
              (first --max-docs documents of each)
+  durnoise   look-ahead gate fallback (prereg): a copy of a synthetic corpus
+             with multiplicative log-normal noise on dur_ms (seeded, median kept,
+             back on the 25 ms grid), named <corpus>_dn<100 sigma>
   pc4        PC4 gate (design §8): Kokoro on Control B text (phones from the
              real corpus), calibrated; P(gamma > 0) vs the training-pool rate
              and Spearman(TTS gap, real gap) at within-utterance boundaries
@@ -1033,7 +1036,7 @@ def cmd_lookahead(a):
     print(json.dumps(out, indent=1))
     d = RUNS / a.date / "upsilon6phi"
     d.mkdir(parents=True, exist_ok=True)
-    (d / "lookahead_tts.json").write_text(json.dumps(out, indent=1))
+    (d / a.out).write_text(json.dumps(out, indent=1))
 
 # ---------------------------------------------------------------- PC4 (design §8): TTS realism on Control B text
 PC4_TRAIL = {"none": "", "comma": ",", "semicolon": ";", "dash": "—", "period": ".", "exclamation": "!",
@@ -1168,9 +1171,73 @@ def cmd_install_check(a):
         sys.exit(1)
 
 
+# ---------------------------------------------------------------- duration noise (prereg: look-ahead gate fallback)
+NOISE_SIGMAS = (0.1, 0.2, 0.3, 0.5)     # prereg: the smallest that brings R_la <= 2, else 0.5
+
+
+def noise_name(name, sigma):
+    return f"{name}_dn{round(sigma * 100):02d}"
+
+
+def noise_rng(split, sigma):
+    """Seeded like the variants (spec §3.7 string form), via numpy for 141 M draws."""
+    import hashlib
+    h = hashlib.sha256(f"{DATA_SEED}:durnoise6phi:{split}:{sigma:g}".encode()).digest()
+    return np.random.default_rng(int.from_bytes(h[:8], "little"))
+
+
+def noisy_durations(d, sigma, rng, grid=25, lo=25):
+    """d * exp(sigma * N(0, 1)) (median kept), rounded to the grid (halves up), at least lo,
+    at most the largest grid multiple that fits uint16."""
+    m = np.exp(sigma * rng.standard_normal(len(d)))
+    q = grid * np.floor(np.asarray(d, np.float64) * m / grid + 0.5)
+    return np.clip(q, lo, 65535 // grid * grid).astype(np.uint16)
+
+
+def cmd_durnoise(a):
+    import shutil
+    src = data.corpus_dir(a.synthetic)
+    out = data.corpus_dir(noise_name(a.synthetic, a.sigma))
+    if (out / "meta.json").exists():
+        print("exists", out.name)
+        return
+    meta = json.loads((src / "meta.json").read_text())
+    assert not meta.get("variants"), "synthetic corpora have no variants"
+    assert not np.load(src / "doc_src.npy").any(), "duration noise is for synthetic (source 0) corpora only"
+    grid, lo = data.GRID_OF_SRC[0]
+    tmp = out.with_name(out.name + ".tmp")
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    for p in sorted(src.glob("*.npy")):
+        if p.name != "dur_ms.npy":
+            shutil.copyfile(p, tmp / p.name)          # copies, not hard links: nothing may share an inode
+    dur = np.load(src / "dur_ms.npy", mmap_mode="r")
+    rng = noise_rng(meta["split"], a.sigma)
+    nd = np.lib.format.open_memmap(tmp / "dur_ms.npy", mode="w+", dtype=np.uint16, shape=dur.shape)
+    changed, tot, CH = 0, 0, 1 << 24
+    for s in range(0, len(dur), CH):
+        d = np.asarray(dur[s:s + CH])
+        q = noisy_durations(d, a.sigma, rng, grid, lo)
+        nd[s:s + CH] = q
+        changed += int((q != d).sum())
+        tot += int(q.sum(dtype=np.int64))
+    nd.flush()
+    del nd
+    gap = np.load(src / "gap_ms.npy", mmap_mode="r")
+    meta.update(name=out.name, hours=(tot + int(gap.sum(dtype=np.int64))) / 3.6e6,
+                duration_noise={"from": a.synthetic, "sigma": a.sigma, "rule": "dur * exp(sigma * N(0,1)), "
+                                "rounded to the 25 ms grid (halves up), min 25 ms; gaps unchanged",
+                                "rng": f"numpy default_rng(sha256('{DATA_SEED}:durnoise6phi:{meta['split']}:{a.sigma:g}')[:8])",
+                                "changed_durations": changed, "units": len(dur),
+                                "why": "look-ahead gate failed (prereg, runs/2026-12-03/upsilon6phi)"})
+    (tmp / "meta.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False))
+    tmp.rename(out)
+    print(out.name, json.dumps(meta["duration_noise"]))
+
+
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("command", choices=["install-check", "lexicon", "probe", "run", "calibrate", "pack", "lookahead", "pc4"])
+    p.add_argument("command", choices=["install-check", "lexicon", "probe", "run", "calibrate", "pack", "lookahead", "pc4", "durnoise"])
     p.add_argument("--split", default="train", choices=["train", "valid"])
     p.add_argument("--stories", type=int, default=None)
     p.add_argument("--workers", type=int, default=16)
@@ -1190,7 +1257,11 @@ def main():
     p.add_argument("--synthetic", default="tinystories_train")
     p.add_argument("--real-corpus", dest="real_corpus", default="control_b", help="lookahead, pc4")
     p.add_argument("--date", default=date.today().isoformat())
+    p.add_argument("--out", default="lookahead_tts.json", help="lookahead: output file in the run dir")
+    p.add_argument("--sigma", type=float, default=None, help="durnoise: one of NOISE_SIGMAS")
     a = p.parse_args()
+    if a.command == "durnoise" and a.sigma not in NOISE_SIGMAS:
+        p.error(f"--sigma must be one of {NOISE_SIGMAS}")
     if a.command == "lexicon" and a.stories is None:
         a.stories = 20_000
     if a.command == "probe" and a.stories is None:
@@ -1198,7 +1269,7 @@ def main():
     if a.command == "calibrate" and a.max_shards is None:
         a.max_shards = 300
     {"install-check": cmd_install_check, "lexicon": cmd_lexicon, "probe": cmd_probe, "run": cmd_run,
-     "calibrate": cmd_calibrate, "pack": cmd_pack, "lookahead": cmd_lookahead, "pc4": cmd_pc4}[a.command](a)
+     "calibrate": cmd_calibrate, "pack": cmd_pack, "lookahead": cmd_lookahead, "pc4": cmd_pc4, "durnoise": cmd_durnoise}[a.command](a)
 
 
 if __name__ == "__main__":
