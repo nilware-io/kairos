@@ -204,10 +204,36 @@ def done(tag):
     return S.ckpt_path(tag).exists() and (OUT / f"record_{tag}.json").exists()
 
 
-def step_phase2(a, seeds=SEEDS):
+def pc1_allows(a, what):
+    """True if PC1 passed. If it failed and --exploratory-pc1 was given (Στεφ, 4/12 16:01, deviations.md §2), the
+    run goes on and EXPLORATORY_PC1 is written next to the records; every result after it is exploratory only."""
     g = OUT / "gate_pc1.json"
-    if not (g.exists() and json.loads(g.read_text())["passes"] is True):
-        raise SystemExit("PC1 has not passed: no Phase 2 (prereg)")
+    if g.exists() and json.loads(g.read_text())["passes"] is True:
+        return True
+    if getattr(a, "exploratory_pc1", False) and g.exists():
+        (OUT / "EXPLORATORY_PC1.json").write_text(json.dumps(EXPLORATORY_PC1, ensure_ascii=False, indent=1))
+        print(f"PC1 failed: {what} runs as EXPLORATORY (deviations.md §2)", flush=True)
+        return False
+    raise SystemExit(f"PC1 has not passed: no {what} (prereg; --exploratory-pc1 to run it as exploratory)")
+
+
+EXPLORATORY_PC1 = {"exploratory": True, "reason": "PC1_liveness failed (V bases 0, 1: d < 0.02 nat/word)",
+                   "decision": "Στεφ, 2026-12-04 16:01 EET: «ας κάνουμε τη φάση 2 διερευνητικά»",
+                   "consequence": "no hypothesis is decided by decision.json / decision_akroatis.json; descriptive only",
+                   "see": "runs/2026-12-03/upsilon6phi/deviations.md §2"}
+
+
+def mark_exploratory(name):
+    """Stamp a decision file written after a failed PC1 as exploratory (no-op if PC1 passed)."""
+    f = OUT / name
+    if (OUT / "EXPLORATORY_PC1.json").exists() and f.exists():
+        d = json.loads(f.read_text(encoding="utf-8"))
+        d["EXPLORATORY_PC1"] = EXPLORATORY_PC1
+        f.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def step_phase2(a, seeds=SEEDS):
+    pc1_allows(a, "Phase 2")
     for fam, arm, b, s in phase2_runs(seeds):
         if not done(S.p2_tag(fam, arm, b, s)):
             stage("phase2", "--family", fam, "--arm", arm, "--seed", str(s), "--base-seed", str(b),
@@ -223,6 +249,7 @@ def step_eval(a, seeds=SEEDS):
 def step_compare(a, seeds=SEEDS):
     stage("compare", "--date", DATE, "--bases", "0", "1", "--seeds", *map(str, seeds),
           "--prereg-commit", a.prereg_commit)
+    mark_exploratory("decision.json")
 
 
 def pc3_failed():
@@ -292,9 +319,7 @@ def ev_akro(tag, listen, subset, hazard, pc, corpus="control_a"):
 
 
 def step_akroatis(a, seeds=SEEDS):
-    g = OUT / "gate_pc1.json"
-    if not (g.exists() and json.loads(g.read_text())["passes"] is True):
-        raise SystemExit("PC1 has not passed: no akroatis add-on (same condition as Phase 2)")
+    pc1_allows(a, "akroatis add-on")
     if not done(S.p1_tag("akroatis", 0)):
         stage("phase1", "--family", "akroatis", "--seed", "0", "--corpus", synthetic("train"),
               "--epochs", str(PHASE1_EPOCHS), "--valid", synthetic("valid"), "--valid-docs", "2000",
@@ -312,6 +337,7 @@ def step_akroatis(a, seeds=SEEDS):
 
 def step_compare_akroatis(a, seeds=SEEDS):
     stage("compare-akroatis", "--date", DATE, "--seeds", *map(str, seeds), "--prereg-commit", a.prereg_commit)
+    mark_exploratory("decision_akroatis.json")
 
 
 def main():
@@ -319,6 +345,8 @@ def main():
     p.add_argument("step", choices=["synth", "phase1", "phase2", "eval", "compare", "extra", "all",
                                     "akroatis", "compare_akroatis"])
     p.add_argument("--prereg-commit", required=True)
+    p.add_argument("--exploratory-pc1", action="store_true",
+                   help="go on after a failed PC1; everything after it is exploratory (deviations.md §2)")
     a = p.parse_args()
     steps = {"synth": step_synth, "phase1": step_phase1, "phase2": step_phase2, "eval": step_eval,
              "compare": step_compare, "extra": step_extra}
