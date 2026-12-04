@@ -6,6 +6,8 @@ Run the whole thing under `heavy` (one job; it never calls `heavy` itself):
 STEP = synth (calibrate, pack, check, look-ahead, PC4), phase1 (8 bases + PC1 evals + PC1 gate),
 phase2 (all arms), eval (all evals), compare (decision.json + PC3), extra (seeds 3-4 if PC3 failed),
 or all. Finished checkpoints and evals are skipped, so a step can be restarted after a crash.
+Add-on (approved 4/12 07:14), never part of `all`: akroatis (Phase 1 base 0, Phase 2 real + gstrat,
+listen / subset / hazard evals, then compare_akroatis -> decision_akroatis.json) and compare_akroatis.
 """
 
 import argparse
@@ -245,13 +247,85 @@ def step_extra(a):
     step_compare(a, seeds)
 
 
+# ---------------------------------------------------------------- akroatis add-on (separate steps)
+
+AKRO_ARMS = S.AKRO_ARMS          # ("real", "gstrat"), base seed 0, seeds SEEDS
+
+
+def akroatis_evals(seeds):
+    """(ckpt tag, listen ms or None, subset ms or None, hazard) on control_a: akroatis at t = T on S_T and at
+    t = 0 on S_T, plus (25, 200) for HA1; main and V real (base 0) on every S_T; hazard of V and akroatis real."""
+    e = []
+    for s in seeds:
+        for arm in AKRO_ARMS:
+            t = S.p2_tag("akroatis", arm, 0, s)
+            for T in S.LISTEN_TS:
+                e.append((t, T, None, False))
+                if T > 0:
+                    e.append((t, 0, T, False))
+            e.append((t, S.AKRO_HA1["listen_a"], S.AKRO_HA1["subset"], False))
+        for fam in ("main", "V"):
+            for T in S.LISTEN_TS:
+                e.append((S.p2_tag(fam, "real", 0, s), None, T, False))
+        for fam in ("V", "akroatis"):
+            e.append((S.p2_tag(fam, "real", 0, s), None, None, True))
+    return e
+
+
+def ev_akro(tag, listen, subset, hazard, pc, corpus="control_a"):
+    name = S.eval_tag(tag, corpus, None, "", listen, subset) + ("__hazard" if hazard else "")
+    if (OUT / f"eval_{name}.json").exists() and (S.CACHE / "eval" / f"{name}.pt").exists():
+        return
+    if not S.ckpt_path(tag).exists():
+        if not tag.startswith("p2_akroatis_"):      # main / V come from the pre-registered pipeline
+            print(f"akroatis: no checkpoint {tag}: eval {name} skipped (compare marks it missing)", flush=True)
+            return
+        raise SystemExit(f"missing checkpoint {tag}")
+    cmd = ["eval", "--ckpt", str(S.ckpt_path(tag)), "--corpus", corpus, "--date", DATE, "--prereg-commit", pc]
+    if listen is not None:
+        cmd += ["--listen-t", str(listen)]
+    if subset is not None:
+        cmd += ["--subset-t", str(subset)]
+    if hazard:
+        cmd += ["--hazard"]
+    stage(*cmd)
+
+
+def step_akroatis(a, seeds=SEEDS):
+    g = OUT / "gate_pc1.json"
+    if not (g.exists() and json.loads(g.read_text())["passes"] is True):
+        raise SystemExit("PC1 has not passed: no akroatis add-on (same condition as Phase 2)")
+    if not done(S.p1_tag("akroatis", 0)):
+        stage("phase1", "--family", "akroatis", "--seed", "0", "--corpus", synthetic("train"),
+              "--epochs", str(PHASE1_EPOCHS), "--valid", synthetic("valid"), "--valid-docs", "2000",
+              "--date", DATE, "--prereg-commit", a.prereg_commit)
+    for s in seeds:
+        for arm in AKRO_ARMS:
+            if not done(S.p2_tag("akroatis", arm, 0, s)):
+                stage("phase2", "--family", "akroatis", "--arm", arm, "--seed", str(s), "--base-seed", "0",
+                      "--corpus", "train", "--replay-corpus", synthetic("train"), "--passes", "3",
+                      "--date", DATE, "--prereg-commit", a.prereg_commit)
+    for e in akroatis_evals(seeds):
+        ev_akro(*e, a.prereg_commit)
+    step_compare_akroatis(a, seeds)
+
+
+def step_compare_akroatis(a, seeds=SEEDS):
+    stage("compare-akroatis", "--date", DATE, "--seeds", *map(str, seeds), "--prereg-commit", a.prereg_commit)
+
+
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("step", choices=["synth", "phase1", "phase2", "eval", "compare", "extra", "all"])
+    p.add_argument("step", choices=["synth", "phase1", "phase2", "eval", "compare", "extra", "all",
+                                    "akroatis", "compare_akroatis"])
     p.add_argument("--prereg-commit", required=True)
     a = p.parse_args()
     steps = {"synth": step_synth, "phase1": step_phase1, "phase2": step_phase2, "eval": step_eval,
              "compare": step_compare, "extra": step_extra}
+    addon = {"akroatis": step_akroatis, "compare_akroatis": step_compare_akroatis}     # never in `all`
+    if a.step in addon:
+        addon[a.step](a)
+        return
     for k in (list(steps) if a.step == "all" else [a.step]):
         steps[k](a)
 
