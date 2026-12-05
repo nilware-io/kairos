@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-05/upsilon7alpha_stage0/gate_p2_V_real_b0_s2__control_b_gate__mfa",
+ "checkpoint": "p2_V_real_b0_s2",
+ "checkpoint_sha256": "8fbc798279d0680e76431ff5d8a868ff982c0e68af38da1d12230857d85de5e5",
+ "corpus": "control_b_gate",
+ "condition": "mfa",
+ "values": {
+  "phone": 5.173255266670903,
+  "delta": 8.758463077486534,
+  "gamma": 0.9419024345804462,
+  "words": 194628
+ },
+ "family": "V",
+ "base": 0,
+ "seed": 2,
+ "kind": "mfa",
+ "wall_seconds": 3.68
+}

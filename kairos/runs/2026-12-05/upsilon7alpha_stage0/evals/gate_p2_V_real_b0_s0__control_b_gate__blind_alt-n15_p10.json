@@ -1,0 +1,34 @@
+{
+ "id": "2026-12-05/upsilon7alpha_stage0/gate_p2_V_real_b0_s0__control_b_gate__blind_alt:n15_p10",
+ "checkpoint": "p2_V_real_b0_s0",
+ "checkpoint_sha256": "55d90a37f4ef7d73c731ebd6816a28076f71b430ac09e11c9e605482365212b2",
+ "corpus": "control_b_gate",
+ "condition": "blind_alt:n15_p10",
+ "values": {
+  "phone": 6.413911660917607,
+  "delta": 10.098593441136426,
+  "gamma": 1.2718795179332054,
+  "words": 194628
+ },
+ "times": {
+  "rng": "20261205:upsilon7alpha:jitter:n15_p10:0",
+  "raised_fraction": 0.0676570424041959,
+  "f1_events_at_20ms": 0.7569290030156793,
+  "f1_reconstructed_at_20ms": 0.7596928410178587,
+  "silence_moved": 2124,
+  "silence_anchored": 30,
+  "silence_dropped": 0,
+  "silence_rule": "nearest",
+  "identity_accuracy": 0.2025161203439972,
+  "dp_no_path": 0,
+  "dp_retried": 0,
+  "blind_variant": "anchored"
+ },
+ "blind_penalties_sha256": "7aedff4542d4dc69e1d4252ca1210cb34336967f72150f9c9b992558493f8f60",
+ "blind_variant": "anchored",
+ "family": "V",
+ "base": 0,
+ "seed": 0,
+ "kind": "blind_alt",
+ "wall_seconds": 219.52
+}

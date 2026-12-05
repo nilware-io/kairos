@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-05/upsilon7alpha_stage0/gate_p2_without_real_b1_s0__control_b_gate__base",
+ "checkpoint": "p2_without_real_b1_s0",
+ "checkpoint_sha256": "630d65ceedb02c800561ced0284ec0946de69f5a0bee644b11c1e558375e068c",
+ "corpus": "control_b_gate",
+ "condition": "base",
+ "values": {
+  "phone": 5.633957808816264,
+  "delta": 9.128226888333485,
+  "gamma": 1.1287244727034134,
+  "words": 194628
+ },
+ "family": "without",
+ "base": 1,
+ "seed": 0,
+ "kind": "without",
+ "wall_seconds": 2.92
+}
