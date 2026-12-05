@@ -1,0 +1,13 @@
+KAIROS streaming cochlea (kairos/koxleias)
+
+carfac_v3.h is a derivative work of google/carfac
+(https://github.com/google/carfac, commit 80765d9732ba2752bdc1774bd4fe996523a47ad0),
+Copyright 2012 The CARFAC Authors (author Richard F. Lyon), licensed under
+the Apache License, Version 2.0 (copy in LICENSE-Apache-2.0 in this folder).
+It translates the NumPy reference python/src/carfac/np/carfac.py (the
+'two_cap_with_syn' v3 model) to C++, following the structure of cpp/ear.cc.
+The changes are listed at the top of carfac_v3.h. No file of google/carfac is
+copied verbatim; the C++ reference (cpp/*.cc) is neither copied nor compiled.
+
+The other files in this folder (kairos_koxleias.h, kairos_koxleias.cc,
+build.sh) are MIT, like the rest of kairos.
