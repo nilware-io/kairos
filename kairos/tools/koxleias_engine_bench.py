@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Throughput of the Python PrefetchEngine around the C++ cochlea (ctypes, threads).
+"""Throughput of the Python MixaniProfortosis around the C++ cochlea (ctypes, threads).
 
 Synthetic white noise, 1 s chunks per lane and step, womb on (schedule over the
 run), float32 queue, a consumer that only takes batches. Run under `heavy`:
@@ -21,9 +21,9 @@ SECONDS_PER_LANE = 10
 def run(lanes: int) -> None:
     noise = [(U.rng_for(f"bench:{l}").standard_normal(48000) * 0.05).astype(np.float32) for l in range(lanes)]
     src = lambda lane, step: (noise[lane], step == 0)
-    sched = U.WombSchedule(W=SECONDS_PER_LANE)
+    sched = U.ProgrammaMitras(W=SECONDS_PER_LANE)
     t0 = time.perf_counter()
-    with U.PrefetchEngine(src, lanes, schedule=sched, n_steps=SECONDS_PER_LANE, workers=lanes,
+    with U.MixaniProfortosis(src, lanes, schedule=sched, n_steps=SECONDS_PER_LANE, workers=lanes,
                           initial_step_seconds=1e-3) as eng:
         n = sum(1 for _ in eng)
         st = eng.stats()

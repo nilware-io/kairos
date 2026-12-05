@@ -15,15 +15,15 @@ Pieces (design note: docs/design/upsilon7alpha-koxleias-roi-2026-12-05.md):
 - Womb lowpass: causal 4th-order Butterworth (two biquads, designed here in
   numpy by the bilinear transform; the per-sample recursion runs inside the C++
   library, before the cochlea, with state carried across chunks).
-  `WombSchedule.cutoff(step)` is deterministic: log-linear 500 Hz -> 22 kHz
+  `ProgrammaMitras.cutoff(step)` is deterministic: log-linear 500 Hz -> 22 kHz
   over W steps, then off. `sosfilt_ref` is a slow numpy reference for tests.
-- `PrefetchEngine`: producer threads (the C++ call releases the GIL) run one
+- `MixaniProfortosis`: producer threads (the C++ call releases the GIL) run one
   cochlea per lane ahead of the consumer. Every chunk is tagged with the
   training step that will consume it, and the womb cutoff is that step's
   value. Capacity is in wall-clock seconds of consumption (default 10 s),
   converted to steps from the measured consumer period. Delivery is in step
   order; `stats()` counts how often the consumer found the next step not ready.
-- Live mode (`PrefetchEngine(..., live=True)` with a `PushSource`): the same
+- Live mode (`MixaniProfortosis(..., live=True)` with a `PigiOthisis`): the same
   engine with one lane and a queue of one step of one bin.
 
 Only synthetic signals are used in this step (tests and benchmarks).
@@ -353,7 +353,7 @@ def aug_rng(clip: str) -> np.random.Generator:
 
 
 @dataclass(frozen=True)
-class WombSchedule:
+class ProgrammaMitras:
     """Womb cutoff as a pure function of the training step that consumes the audio.
 
     ordered (M-συν / M-καθ): f(s) = f0 * (f1/f0) ** (s / (W - 1)) for
@@ -384,7 +384,7 @@ class WombSchedule:
 # ---------------------------------------------------------------- prefetch engine
 
 @dataclass
-class Batch:
+class Desmi:
     step: int                          # training step that consumes this batch
     cutoff_hz: Optional[float]         # womb cutoff used for every lane
     bins: list                         # per lane: (n_bins, n_ch, n_cls) array
@@ -403,7 +403,7 @@ class Batch:
 Source = Callable[[int, int], Optional[tuple]]
 
 
-class PushSource:
+class PigiOthisis:
     """Live input: audio blocks of any size are pushed; each step takes `chunk` samples."""
 
     def __init__(self, chunk: int):
@@ -463,10 +463,10 @@ def _worker(wref, cv: threading.Condition, lanes: list, step: int) -> None:
         step += 1
 
 
-class PrefetchEngine:
+class MixaniProfortosis:
     """Producer threads run koxlies ahead of the consumer; step-tagged, ordered delivery.
 
-    source(lane, step) -> (audio, reset) | None.  get() returns the Batch of
+    source(lane, step) -> (audio, reset) | None.  get() returns the Desmi of
     the next step (start_step, start_step+1, ...) and raises StopIteration
     at the end. Capacity: producers stay at most `ahead_steps` steps ahead of
     the consumer, where ahead_steps = ceil(ahead_seconds / consumer period),
@@ -482,7 +482,7 @@ class PrefetchEngine:
     Resume: with start_step > 0 every lane's cochlea starts from rest. Bins
     then equal an uninterrupted run only if the source restarts each lane at a
     clip boundary (reset=True); otherwise a warning is issued and the first
-    step is reported as a reset (Batch.resets), because it is one.
+    step is reported as a reset (Desmi.resets), because it is one.
 
     GPU-wait metric: stats() n_empty / n_get (all gets) and n_empty_steady /
     n_get_steady (after the first warmup_gets gets, which are dominated by
@@ -491,7 +491,7 @@ class PrefetchEngine:
     """
 
     def __init__(self, source: Source, n_lanes: int, *, fs: float = FS, grid_ms: float = 4.0,
-                 schedule: Optional[WombSchedule] = None, start_step: int = 0, n_steps: Optional[int] = None,
+                 schedule: Optional[ProgrammaMitras] = None, start_step: int = 0, n_steps: Optional[int] = None,
                  workers: Optional[int] = None, ahead_seconds: float = 10.0, initial_step_seconds: float = 0.1,
                  max_ahead_steps: int = 100000, max_queue_bytes: Optional[int] = None,
                  out_dtype=np.float32, centroid: bool = False, precision: str = "f32",
@@ -576,7 +576,7 @@ class PrefetchEngine:
                 if lane in self._fresh:
                     self._fresh.discard(lane)
                     if not reset and step > 0:
-                        warnings.warn(f"PrefetchEngine resumed at step {step} with reset=False on lane {lane}: "
+                        warnings.warn(f"MixaniProfortosis resumed at step {step} with reset=False on lane {lane}: "
                                       "the cochlea starts from rest, so bins differ from an uninterrupted run; "
                                       "restart lanes at a clip boundary", RuntimeWarning, stacklevel=2)
                     reset = True                # a fresh cochlea is at rest: this step is a reset
@@ -609,7 +609,7 @@ class PrefetchEngine:
             return False
 
     # -- consumer
-    def get(self) -> Batch:
+    def get(self) -> Desmi:
         t0 = time.perf_counter()
         if self._last_get_end is not None:   # consumer compute time of the last step
             dt = t0 - self._last_get_end
@@ -647,7 +647,7 @@ class PrefetchEngine:
                         f"ahead {st['ahead_steps']} steps, queued {st['queued_steps']} steps "
                         f"{st['queued_bytes'] / 1e6:.1f} MB")
         lanes = [slot[i] for i in range(self.n_lanes)]
-        return Batch(step=step, cutoff_hz=self.schedule.cutoff(step) if self.schedule else None,
+        return Desmi(step=step, cutoff_hz=self.schedule.cutoff(step) if self.schedule else None,
                      bins=[l[0] for l in lanes], centroids=[l[1] for l in lanes] if self.centroid else None,
                      resets=[l[2] for l in lanes], produced_step_cutoffs=[l[3] for l in lanes])
 
@@ -674,7 +674,7 @@ class PrefetchEngine:
 
     def close(self, timeout: float = 10.0) -> None:
         """Stops producers and joins them. A producer blocked inside source() is
-        released only by the source itself (PushSource.close() is called here)."""
+        released only by the source itself (PigiOthisis.close() is called here)."""
         with self._cv:
             self._stop = True
             self._cv.notify_all()
@@ -698,9 +698,9 @@ class PrefetchEngine:
         self.close()
 
 
-def live_engine(fs: float = FS, grid_ms: float = 4.0, **kw) -> tuple:
+def zontani_mixani(fs: float = FS, grid_ms: float = 4.0, **kw) -> tuple:
     """Live demo: one lane, one bin per step, queue of one step. Returns (engine, push_source)."""
     c = Koxleias(fs, grid_ms)
-    src = PushSource(c.bin_samples)
+    src = PigiOthisis(c.bin_samples)
     c.close()
-    return PrefetchEngine(src, 1, fs=fs, grid_ms=grid_ms, live=True, out_dtype=np.float32, **kw), src
+    return MixaniProfortosis(src, 1, fs=fs, grid_ms=grid_ms, live=True, out_dtype=np.float32, **kw), src
