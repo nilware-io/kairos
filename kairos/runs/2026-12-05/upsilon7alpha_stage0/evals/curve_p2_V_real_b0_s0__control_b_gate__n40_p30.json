@@ -1,0 +1,52 @@
+{
+ "id": "2026-12-05/upsilon7alpha_stage0/curve_p2_V_real_b0_s0__control_b_gate__n40_p30",
+ "checkpoint": "p2_V_real_b0_s0",
+ "checkpoint_sha256": "55d90a37f4ef7d73c731ebd6816a28076f71b430ac09e11c9e605482365212b2",
+ "corpus": "control_b_gate",
+ "condition": "n40_p30",
+ "values": {
+  "phone": 5.837484287365382,
+  "delta": 10.075020480246012,
+  "gamma": 1.0614799638653092,
+  "words": 194628
+ },
+ "base": 0,
+ "seed": 0,
+ "times": {
+  "raised": 95558,
+  "silence_moved": 8463,
+  "silence_dropped": 0,
+  "silences": 32148,
+  "units": 691724,
+  "tp_events": 305146,
+  "n_events": 690214,
+  "n_true": 690587,
+  "tp_recon": 334504,
+  "n_recon": 690587,
+  "n_kept": 482978,
+  "n_ins": 207236,
+  "dp_no_path": 0,
+  "dp_retried": 0,
+  "assigned": 482978,
+  "silence_anchored": 9208,
+  "silence_rule": "nearest",
+  "blind_variant": null,
+  "rng": "20261205:upsilon7alpha:jitter:n40_p30:0",
+  "corruption": {
+   "sigma_ms": 40,
+   "p_percent": 30,
+   "class_shift_ms": 0
+  },
+  "alignment": "oracle",
+  "raised_fraction": 0.13814469354829384,
+  "identity_accuracy": null,
+  "identity_rule": "blind only: share of the units 1..n-1 whose assigned event is their own onset (anchored: or the silence point of their own word gap)",
+  "f1_events_at_20ms": 0.44198403680182735,
+  "f1_reconstructed_at_20ms": 0.4843763349150795,
+  "documents": 1137,
+  "seconds": 2.5
+ },
+ "blind_penalties_sha256": "7aedff4542d4dc69e1d4252ca1210cb34336967f72150f9c9b992558493f8f60",
+ "blind_variant": "anchored",
+ "wall_seconds": 5.42
+}

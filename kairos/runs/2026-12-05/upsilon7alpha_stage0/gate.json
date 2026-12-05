@@ -1,0 +1,201 @@
+{
+ "id": "2026-12-05/upsilon7alpha_stage0/gate",
+ "prereg_commit": "89b346b",
+ "corpus": "control_b_gate",
+ "silence_rule": "nearest",
+ "kinds": [
+  "without",
+  "mfa",
+  "real",
+  "blind"
+ ],
+ "blind_variant": "anchored",
+ "documents": 1137,
+ "blind_penalties_sha256": "7aedff4542d4dc69e1d4252ca1210cb34336967f72150f9c9b992558493f8f60",
+ "subset_sha256": "70c0a2128f6f8d1d06dcd7d7a23d393a1b48fc5286a2fdd0a4c1f5d379f03188",
+ "rule": "G = d_real - 0.25 d_MFA (full V, oracle), house rule over the 6 (base, seed) pairs, σ = sd (ddof 1) of the 6 values; d_MFA < 2σ fails the gate; G_blind the same with the blind alignment; one pre-registered fallback if it fails",
+ "values_phone_per_word": {
+  "blind_b0_s0": 6.428096601597352,
+  "blind_b0_s1": 6.431426547283337,
+  "blind_b0_s2": 6.445596497632382,
+  "blind_b1_s0": 6.4680684007902425,
+  "blind_b1_s1": 6.4618353455554125,
+  "blind_b1_s2": 6.476875400754941,
+  "blind_alt_b0_s0": 6.413911660917607,
+  "blind_alt_b0_s1": 6.41227347311316,
+  "blind_alt_b0_s2": 6.429964065268014,
+  "blind_alt_b1_s0": 6.452418294677401,
+  "blind_alt_b1_s1": 6.444323693943409,
+  "blind_alt_b1_s2": 6.4566278241070485,
+  "mfa_b0_s0": 5.175921944040134,
+  "mfa_b0_s1": 5.178021491485895,
+  "mfa_b0_s2": 5.173255266670903,
+  "mfa_b1_s0": 5.18194265436366,
+  "mfa_b1_s1": 5.184650623835741,
+  "mfa_b1_s2": 5.183497539360548,
+  "real_b0_s0": 5.461516654190843,
+  "real_b0_s1": 5.465264818820244,
+  "real_b0_s2": 5.461734479273905,
+  "real_b1_s0": 5.471840828339124,
+  "real_b1_s1": 5.474625668116432,
+  "real_b1_s2": 5.476313916445067,
+  "without_b0_s0": 5.625359947733782,
+  "without_b0_s1": 5.626815971916489,
+  "without_b0_s2": 5.625905840309336,
+  "without_b1_s0": 5.633957808816264,
+  "without_b1_s1": 5.6342996054867145,
+  "without_b1_s2": 5.632174277853342
+ },
+ "decision": {
+  "pairs": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    0,
+    2
+   ],
+   [
+    1,
+    0
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    1,
+    2
+   ]
+  ],
+  "d_MFA": {
+   "values": [
+    0.44943800369364784,
+    0.44879448043059433,
+    0.452650573638433,
+    0.4520151544526039,
+    0.44964898165097367,
+    0.4486767384927939
+   ],
+   "mean": 0.45020398872650774,
+   "sigma": 0.001701768013316243,
+   "passes": true,
+   "valid": true,
+   "rule": "fails if mean < 2σ"
+  },
+  "d_real": [
+   0.16384329354293836,
+   0.16155115309624524,
+   0.1641713610354314,
+   0.16211698047714052,
+   0.15967393737028246,
+   0.15586036140827542
+  ],
+  "G": {
+   "values": [
+    0.0514837926195264,
+    0.049352532988596653,
+    0.05100871762582315,
+    0.04911319186398955,
+    0.04726169195753904,
+    0.043691176785076946
+   ],
+   "mean": 0.048651850640091955,
+   "sigma": 0.0028572481551378368,
+   "passes": true
+  },
+  "gate_passes": true,
+  "on_gate_fail": "Υ7Α does not proceed: no download, no pretraining; written as a finding (§2.4; §2.15 ans. 6)",
+  "d_real_blind": [
+   -0.8027366538635707,
+   -0.8046105753668478,
+   -0.8196906573230454,
+   -0.8341105919739782,
+   -0.827535740068698,
+   -0.8447011229015988
+  ],
+  "G_blind": {
+   "values": [
+    -0.9150961547869827,
+    -0.9168091954744964,
+    -0.9328533007326536,
+    -0.9471143805871292,
+    -0.9399479854814414,
+    -0.9568703075247973
+   ],
+   "mean": -0.93478188743125,
+   "sigma": 0.01661891952745998,
+   "passes": false
+  },
+  "d_real_blind_alt": [
+   -0.7885517131838249,
+   -0.7854575011966709,
+   -0.8040582249586778,
+   -0.8184604858611371,
+   -0.8100240884566947,
+   -0.8244535462537064
+  ],
+  "G_blind_alt": {
+   "values": [
+    -0.9009112141072368,
+    -0.8976561213043195,
+    -0.9172208683682861,
+    -0.931464274474288,
+    -0.9224363338694381,
+    -0.9366227308769048
+   ],
+   "mean": -0.9177185905000789,
+   "sigma": 0.015835439700662812,
+   "passes": false
+  },
+  "blind_status": "untestable",
+  "blind_reading": "H7.6 and H7.8 declared untestable in advance; no claim about leakage; Υ7Α continues (Στεφ, §2.15 ans. 6): central question 'unanswered', H7.1/H7.6/H7.8 exploratory",
+  "sanity_clean": {
+   "units": 691724,
+   "oracle": {
+    "durations_differ": 0,
+    "gaps_differ": 0,
+    "dp_no_path": 0,
+    "identity_accuracy": null,
+    "passes": true
+   },
+   "blind": {
+    "durations_differ": 0,
+    "gaps_differ": 0,
+    "dp_no_path": 0,
+    "identity_accuracy": 1.0,
+    "passes": true
+   },
+   "blind_alt": {
+    "durations_differ": 0,
+    "gaps_differ": 0,
+    "dp_no_path": 0,
+    "identity_accuracy": 1.0,
+    "passes": true
+   },
+   "blind_variant": "anchored",
+   "seconds": 435.7
+  },
+  "primary_decision": {
+   "threshold": 0.5,
+   "identity_accuracy_tuning": {
+    "primary": 0.1727520491594108,
+    "fallback": 0.1882368552675901
+   },
+   "alignment_in_use": null,
+   "blind_variant": "anchored",
+   "blind_status": "untestable",
+   "meets": null,
+   "decision": "H7.6 / H7.8 untestable (blind gate): central question 'unanswered', H7.1 / H7.6 / H7.8 exploratory (§2.15 ans. 6)"
+  },
+  "readable": true,
+  "blind_readable": true,
+  "blind_alt_readable": true
+ },
+ "wall_seconds": 1859.5
+}
