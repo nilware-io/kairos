@@ -288,6 +288,116 @@ def test_png_and_panel():
         assert b[:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack(">II", b[16:24]) == (400, 120)
 
 
+def test_perikopi_a2_clean_onset_kept():
+    x = np.concatenate([np.zeros(int(0.2 * SR)), tone(SR)])
+    t, info = M.perikopi_a2(x, SR)
+    assert t == M.perikopi(x, SR) and info["apofasi"] == "v1" and info["anodos_ms"] <= 5
+    t0, info0 = M.perikopi_a2(tone(SR), SR)
+    assert t0 == 0 and info0["apofasi"] == "v1" and info0["k_ms"] == 0
+    assert M.perikopi_a2(np.zeros(SR), SR) == (None, {"trim_v1": None, "k_ms": None, "anodos_ms": None,
+                                                      "apofasi": "siopi"})
+
+
+def test_perikopi_a2_start_inside_sound():
+    # continuous sound 35 dB below the peak from the clip start (below the -30 dB threshold but above
+    # threshold - 10 dB), then a louder part: the v1 rule trims to the louder part, A2 (1) gives 0
+    rng = np.random.default_rng(1)
+    quiet = tone(int(0.4 * SR), f=300.0, a=0.5 * 10 ** (-35 / 20))
+    x = np.concatenate([quiet, tone(SR)])
+    x = x + 1e-6 * rng.standard_normal(len(x))
+    t, info = M.perikopi_a2(x, SR)
+    assert info["trim_v1"] > int(0.39 * SR) and t == 0 and info["apofasi"] == "arxi_mesa"
+    # a quiet part 45 dB down (threshold - 15 dB) after 100 ms of silence: not "inside sound"; the
+    # rise from threshold - 20 dB starts at the silence -> 400 ms -> dropped (weak sound before the line)
+    quiet2 = tone(int(0.4 * SR), f=300.0, a=0.5 * 10 ** (-45 / 20))
+    x2 = np.concatenate([np.zeros(int(0.1 * SR)), quiet2, tone(SR)])
+    t2, info2 = M.perikopi_a2(x2, SR)
+    assert t2 is None and info2["apofasi"] == "ektos" and 395 <= info2["anodos_ms"] <= 405
+    # 55 dB down (below threshold - 20 dB): the rise is the sharp step of the loud part -> kept
+    quiet3 = tone(int(0.4 * SR), f=300.0, a=0.5 * 10 ** (-55 / 20))
+    x3 = np.concatenate([np.zeros(int(0.1 * SR)), quiet3, tone(SR)])
+    t3, info3 = M.perikopi_a2(x3, SR)
+    assert info3["apofasi"] == "v1" and t3 == info3["trim_v1"] > int(0.49 * SR)
+
+
+def test_perikopi_a2_slow_rise_dropped():
+    # linear-in-dB fade-in from -80 dB to 0 dB over 400 ms after 100 ms of silence: the rise from
+    # threshold - 20 dB to the threshold (-50 -> -30 dB re peak) takes 100 ms > 20 ms -> dropped
+    n_f = int(0.4 * SR)
+    env = 10 ** (np.linspace(-80, 0, n_f) / 20)
+    x = np.concatenate([np.zeros(int(0.1 * SR)), tone(n_f) * env, tone(SR)])
+    t, info = M.perikopi_a2(x, SR)
+    assert t is None and info["apofasi"] == "ektos" and 90 <= info["anodos_ms"] <= 110
+    assert info["trim_v1"] is not None
+    # the same over 20 ms (-80 -> 0 dB): the -50 -> -30 dB part takes 5 ms -> kept
+    n_f = int(0.02 * SR)
+    env = 10 ** (np.linspace(-80, 0, n_f) / 20)
+    x = np.concatenate([np.zeros(int(0.1 * SR)), tone(n_f) * env, tone(SR)])
+    t, info = M.perikopi_a2(x, SR)
+    assert info["apofasi"] == "v1" and t == info["trim_v1"] and info["anodos_ms"] <= M.ANODOS_MAX_MS
+
+
+def test_perikopi_a2_rise_from_clip_start():
+    # no window at or below threshold - 20 dB before k, not all above threshold - 10 dB: the rise is
+    # counted from the clip start (k ms)
+    a = 0.5
+    seg = [tone(int(0.05 * SR), a=a * 10 ** (-45 / 20)), tone(int(0.05 * SR), a=a * 10 ** (-35 / 20)), tone(SR)]
+    t, info = M.perikopi_a2(np.concatenate(seg), SR)
+    assert info["anodos_ms"] == info["k_ms"] and info["k_ms"] > M.ANODOS_MAX_MS and t is None
+
+
+def test_epilogi_perikopi50_a2():
+    lst = [{"id": f"dev_{i:04d}", "n": 1, "trim": 0} for i in range(300)]
+    first = [f"dev_{i:04d}" for i in range(0, 300, 6)]
+    a = M.epilogi_perikopi50_a2(lst[::-1], first)
+    b = M.epilogi_perikopi50_a2(lst, first)
+    assert a == b and len({c["id"] for c in a}) == 50 and not ({c["id"] for c in a} & set(first))
+
+
+def _isxys_pano(y, f_hi, fs=48000):
+    Y = np.abs(np.fft.rfft(y * np.hanning(len(y)))) ** 2
+    f = np.fft.rfftfreq(len(y), 1 / fs)
+    return 10 * np.log10(Y[f > f_hi].sum() / Y.sum())
+
+
+def test_pros_48k_band_limited_at_own_nyquist():
+    """DCASE rates (6, 8, 22.05, 24 kHz) and 44.1 kHz: white noise at the source rate leaves nothing
+    above the source Nyquist at 48 kHz (no images), length is n*48k/sr, and a tone at 0.9 Nyquist
+    passes with unit gain."""
+    rng = np.random.default_rng(0)
+    for sr in (6000, 8000, 22050, 24000, 44100):
+        n = sr * 2
+        y = M.pros_48k(rng.standard_normal(n), sr)
+        assert len(y) == n * 48000 // sr
+        assert _isxys_pano(y, sr / 2) < -75, sr
+        f0 = 0.9 * sr / 2
+        yt = M.pros_48k(np.sin(2 * np.pi * f0 * np.arange(n) / sr), sr)
+        mid = yt[len(yt) // 4: 3 * len(yt) // 4]
+        assert abs(np.sqrt(2) * mid.std() - 1) < 1e-3, sr
+        assert M.zoni_orio(sr) == sr / 2
+    x = rng.standard_normal(4800)
+    assert np.array_equal(M.pros_48k(x, 48000), x) and M.zoni_orio(96000) == 24000
+
+
+def test_fortosi_48k_wav_6k_stereo():
+    import soundfile as sf
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "a.wav"
+        rng = np.random.default_rng(2)
+        sf.write(p, 0.1 * rng.standard_normal((6000, 2)), 6000, subtype="PCM_16")
+        y, info = M.fortosi_48k(p)
+        assert info == {"sr": 6000, "channels": 2, "zoni_hz": 3000.0} and len(y) == 48000
+        assert _isxys_pano(y, 3000) < -75
+
+
+def test_rate_table_handling():
+    rows = M.pinakas_rythmon([("D", 6000, 1, 10), ("D", 24000, 1, 10), ("F", 44100, 1, 10),
+                              ("M", 48000, 2, 10)])
+    h = {r["sr"]: (r["zoni_hz"], r["xeirismos"]) for r in rows}
+    assert h[6000][0] == 3000 and h[6000][1].startswith("kept, upsampled") and "3000 Hz" in h[6000][1]
+    assert h[24000][0] == 12000 and h[44100][1].startswith("upsampled") and h[48000] == (24000, "48 kHz as is")
+
+
 if __name__ == "__main__":
     for name, f in list(globals().items()):
         if name.startswith("test_"):

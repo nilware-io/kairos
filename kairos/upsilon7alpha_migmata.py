@@ -9,7 +9,10 @@ Pieces (all deterministic from string seeds, numpy default_rng from the first 8 
 
 - `perikopi`: trim of the initial silence (v2): first 1 ms step k whose 5 ms RMS window [k, k+5) ms
   exceeds (max 10 ms RMS of the clip - 30 dB). The clip enters the mix from there, so the placement
-  time is the onset.
+  time is the onset. `perikopi_a2`: the same with amendment A2 (5/12 18:41): trim 0 when the clip
+  starts inside sound, clips with a rise > 20 ms from (threshold - 20 dB) dropped.
+- `pros_48k` / `fortosi_48k`: loader to 48 kHz mono, band-limited at the source's own Nyquist
+  (DCASE bioacoustic < 44.1 kHz kept, decision 3 of 5/12 18:38).
 - Ontology / labels: AudioSet ontology, de-smeared labels, exclusion of Human voice and Music.
 - `atheata_seira` + `atheata_epilogi`: unseen-category draw for H7.4 (sibling groups under the depth-2
   nodes, one group per category (deviation A1), Animal also not a candidate, groups taken in a seeded
@@ -25,7 +28,8 @@ Pieces (all deterministic from string seeds, numpy default_rng from the first 8 
 Downloads live in ~/.cache/kairos/datasets/<name>/ (outside git); no audio and no per-clip lists go
 into the repo, only aggregates and hashes.
 
-CLI: python upsilon7alpha_migmata.py {exagogi,maestro,rythmoi,perikopes,fsd50k,perikopi50,bench} ...
+CLI: python upsilon7alpha_migmata.py {exagogi,maestro,rythmoi,perikopes,fsd50k,fsd50k_a2,perikopi50,
+     perikopi50_a2,bench} ...
 """
 
 import argparse
@@ -110,6 +114,84 @@ def perikopi(x, sr, katofli_db=KATOFLI_DB):
     if k is None:
         return None
     return int(round(k * sr / 1000))
+
+
+ARXI_MESA_DB = 10.0     # A2 (1): pre-trim windows all above threshold - 10 dB -> trim 0
+ANODOS_DB = 20.0        # A2 (2): rise measured from threshold - 20 dB ...
+ANODOS_MAX_MS = 20      # ... to the threshold; longer than this -> clip dropped
+
+
+def perikopi_a2(x, sr, katofli_db=KATOFLI_DB):
+    """Trim rule with amendment A2 (prereg, 18:41). Returns (trim samples or None, info dict).
+    info: trim_v1 (the §4 rule), k_ms, anodos_ms (None if not measured), apofasi in
+    {'siopi', 'v1', 'arxi_mesa', 'ektos'}. trim is None for silent and for dropped clips."""
+    r5 = rms_parathyra(x, sr, PARATHYRO_MS)
+    t1 = perikopi(x, sr, katofli_db)
+    info = {"trim_v1": t1, "k_ms": None, "anodos_ms": None}
+    if t1 is None:
+        return None, dict(info, apofasi="siopi")
+    ref = rms_parathyra(x, sr, ANAFORA_MS).max()
+    thr = ref * 10 ** (-katofli_db / 20)
+    k = int(np.argmax(r5 > thr))
+    info["k_ms"] = k
+    if k == 0:
+        return t1, dict(info, apofasi="v1")
+    pre = r5[:k]
+    if np.all(pre > thr * 10 ** (-ARXI_MESA_DB / 20)):
+        return 0, dict(info, apofasi="arxi_mesa")
+    low = np.nonzero(pre <= thr * 10 ** (-ANODOS_DB / 20))[0]
+    anodos = k - int(low[-1]) if len(low) else k
+    info["anodos_ms"] = anodos
+    if anodos > ANODOS_MAX_MS:
+        return None, dict(info, apofasi="ektos")
+    return t1, dict(info, apofasi="v1")
+
+
+# ---------------------------------------------------------------- loader to 48 kHz (decision 3)
+
+FS_STOXOS = 48000
+ZONI_METABASIS = 0.05   # transition band = 5% of the band limit, stopband from the band limit
+ZONI_APOSVESI_DB = 80.0
+
+
+def zoni_orio(sr, fs=FS_STOXOS):
+    """Band limit (Hz) of a source at `sr` once at `fs`: its own Nyquist, or fs/2 if higher."""
+    return min(sr, fs) / 2
+
+
+def fir_48k(sr, fs=FS_STOXOS):
+    """(up, down, h): polyphase FIR at sr*up whose stopband starts at the band limit (no image or
+    alias content above the source's own Nyquist), Kaiser design, ZONI_APOSVESI_DB attenuation."""
+    from scipy.signal import firwin, kaiserord
+    g = math.gcd(int(sr), int(fs))
+    up, down = fs // g, int(sr) // g
+    f_hi = zoni_orio(sr, fs)
+    width = ZONI_METABASIS * f_hi
+    rate = sr * up
+    ntaps, beta = kaiserord(ZONI_APOSVESI_DB, width / (rate / 2))
+    ntaps |= 1
+    h = firwin(ntaps, f_hi - width / 2, window=("kaiser", beta), fs=rate)
+    return up, down, h
+
+
+def pros_48k(x, sr, fs=FS_STOXOS):
+    """Resample mono float x from sr to fs (polyphase), band-limited at the source's own Nyquist
+    (v3 §2.6 / (λ), decision 3 of 5/12 18:38: DCASE < 44.1 kHz kept, lowpassed at its own limit)."""
+    from scipy.signal import resample_poly
+    x = np.asarray(x, np.float64)
+    if int(sr) == fs:
+        return x.copy()
+    up, down, h = fir_48k(sr, fs)
+    return resample_poly(x, up, down, window=h)
+
+
+def fortosi_48k(path, fs=FS_STOXOS):
+    """Load a WAV (any rate <= or > 48 kHz, any channels) as mono float64 at 48 kHz.
+    Returns (x, info) with info = native sr, channels and the band limit in Hz."""
+    import soundfile as sf
+    x, sr = sf.read(str(path), dtype="float64", always_2d=True)
+    return pros_48k(x.mean(axis=1), sr, fs), {"sr": sr, "channels": x.shape[1],
+                                              "zoni_hz": zoni_orio(sr, fs)}
 
 
 # ---------------------------------------------------------------- ontology and labels
@@ -579,8 +661,19 @@ def pinakas_rythmon(files):
         tot[src] += sec / 3600
     return [{"source": s, "sr": sr, "channels": ch, "files": n, "hours": round(h, 3),
              "share_hours": round(h / tot[s], 4) if tot[s] else 0.0,
-             "below_44k1": sr < 44100, "above_48k": sr > 48000}
+             "below_44k1": sr < 44100, "above_48k": sr > 48000,
+             "zoni_hz": zoni_orio(sr), "xeirismos": xeirismos_rythmou(sr)}
             for (s, sr, ch), (n, h) in sorted(agg.items())]
+
+
+def xeirismos_rythmou(sr):
+    """How the loader treats a native rate (decision 3, 5/12 18:38)."""
+    if sr == FS_STOXOS:
+        return "48 kHz as is"
+    if sr > FS_STOXOS:
+        return "downsampled to 48 kHz, lowpass at 24 kHz"
+    tag = "kept, " if sr < 44100 else ""
+    return f"{tag}upsampled to 48 kHz, band-limited at its own Nyquist {sr / 2:g} Hz"
 
 
 def skanarisma_wav(root, source):
@@ -637,27 +730,35 @@ def _perikopi_job(path):
     import soundfile as sf
     x, sr = sf.read(path, dtype="float64", always_2d=True)
     i = sf.info(path)
-    return path, sr, i.channels, len(x), perikopi(x.mean(axis=1), sr)
+    return path, {"sr": sr, "channels": i.channels, "n": len(x), "trim": perikopi(x.mean(axis=1), sr)}
 
 
-def perikopes(paths, workers):
+def _perikopi_a2_job(path):
+    import soundfile as sf
+    x, sr = sf.read(path, dtype="float64", always_2d=True)
+    trim, info = perikopi_a2(x.mean(axis=1), sr)
+    return path, dict(info, sr=sr, channels=x.shape[1], n=len(x), trim=trim)
+
+
+def perikopes(paths, workers, a2=False):
     from multiprocessing import Pool
     res = {}
     with Pool(workers) as p:
-        for path, sr, ch, n, trim in p.imap_unordered(_perikopi_job, paths, chunksize=32):
-            res[path] = {"sr": sr, "channels": ch, "n": n, "trim": trim}
+        for path, rec in p.imap_unordered(_perikopi_a2_job if a2 else _perikopi_job, paths, chunksize=32):
+            res[path] = rec
     return res
 
 
-def enimerosi_perikopon(paths, workers):
-    """Incremental trim cache (outside git): computes only the clips on disk and not cached yet."""
+def enimerosi_perikopon(paths, workers, a2=False):
+    """Incremental trim cache (outside git): computes only the clips on disk and not cached yet.
+    a2: the amended rule (A2), in its own cache file; the §4 cache is kept as it was."""
     CACHE.mkdir(parents=True, exist_ok=True)
-    tp = CACHE / "perikopes_fsd50k.json"
+    tp = CACHE / ("perikopes_fsd50k_a2.json" if a2 else "perikopes_fsd50k.json")
     trims = json.loads(tp.read_text()) if tp.exists() else {}
     todo = [p for p in paths if p not in trims and Path(p).exists()]
     if todo:
         t0 = time.time()
-        trims.update(perikopes(todo, workers))
+        trims.update(perikopes(todo, workers, a2))
         tmp = tp.with_suffix(".part")
         tmp.write_text(json.dumps(trims))
         tmp.rename(tp)
@@ -669,7 +770,9 @@ def cmd_perikopes(a):
     ont = Ontologia.from_file(DATA / "audioset_ontology/ontology.json")
     clips, _ = fsd50k_katalogos()
     keep = [c["path"] for c in clips if adeia_ok(c["license"]) and not ektos_klado(c["mids"], ont)]
-    enimerosi_perikopon(keep, a.workers)
+    if a.limit:
+        keep = keep[:a.limit]
+    enimerosi_perikopon(keep, a.workers, a.a2)
 
 
 def cmd_fsd50k(a):
@@ -744,6 +847,98 @@ def cmd_fsd50k(a):
                      ensure_ascii=False, indent=1, default=str))
 
 
+def _v1_antigrafo(name):
+    """Keep the §4-rule version of a cache file as <name>_v1.json before it is rewritten (once)."""
+    src, dst = CACHE / f"{name}.json", CACHE / f"{name}_v1.json"
+    if src.exists() and not dst.exists():
+        dst.write_bytes(src.read_bytes())
+
+
+def cmd_fsd50k_a2(a):
+    """Pools and sealed specs again under the amended trim rule (A2). The unseen list is final (A3)
+    and is not redrawn: the sufficiency rule is only evaluated and reported."""
+    ont = Ontologia.from_file(DATA / "audioset_ontology/ontology.json")
+    clips, vocab = fsd50k_katalogos()
+    vocab_mids = sorted(vocab.values())
+    name = {v: k for k, v in vocab.items()}
+    seira, n_cand = atheata_seira(vocab_mids, ont)
+    old = json.loads((OUT / "fsd50k_dexamenes.json").read_text())
+    extra = old["extra_groups_for_sufficiency"]
+    ath, ngroups = atheata_epilogi(seira, n_cand, extra)
+    if ath != [u["mid"] for u in old["unseen"]]:
+        raise SystemExit("unseen list differs from the final list (A3)")
+    keep = [c for c in clips if adeia_ok(c["license"]) and not ektos_klado(c["mids"], ont)]
+    trims = enimerosi_perikopon([c["path"] for c in keep], a.workers, a2=True)
+    missing = [c["path"] for c in keep if c["path"] not in trims]
+    if missing:
+        raise SystemExit(f"{len(missing)} clips not on disk yet (first: {missing[0]})")
+    v1, byid, info = set(), {}, {}
+    for c in keep:
+        t = trims[c["path"]]
+        info[c["id"]] = t
+        if t["trim_v1"] is not None and t["n"] - t["trim_v1"] > 2:
+            v1.add(c["id"])
+        if t["trim"] is not None and t["n"] - t["trim"] > 2:
+            byid[c["id"]] = dict(c, n=t["n"], trim=t["trim"], sr=t["sr"], channels=t["channels"])
+    pools_v1 = dexamenes([c for c in clips if c["id"] in v1], ath, ont)
+    pools = dexamenes([c for c in clips if c["id"] in byid], ath, ont)
+    sigma = synolo_gegonoton("dokimi_atheato", MIGMATA["dokimi_atheato"])
+    need = math.ceil(sigma / 3)
+    suff = {"events_unseen_test": sigma, "clips_needed": need,
+            "clips_available": len(pools["dokimi_atheato"]),
+            "sufficient": len(pools["dokimi_atheato"]) >= need}
+    if not suff["sufficient"]:
+        # what the §2 rule would add; reported only, the list is final (A3)
+        e = extra
+        while e < len(seira):
+            e += 1
+            ath_e, _ = atheata_epilogi(seira, n_cand, e)
+            if len(dexamenes([c for c in clips if c["id"] in byid], ath_e, ont)["dokimi_atheato"]) >= need:
+                break
+        suff["rule_would_add_groups"] = [[name.get(m, m) for m in g] for g in seira[ngroups:ngroups + e - extra]]
+    rec = {"rule": "A2 (prereg 18:41)", "unseen_list": "final (A3), unchanged",
+           "n_unseen": len(ath), "fraction_unseen": round(len(ath) / n_cand, 4),
+           "sufficiency": suff,
+           "decisions_all_kept_clips": collections.Counter(t["apofasi"] for t in info.values()),
+           "clips_after_licence_and_voice_music": len(keep),
+           "silent_or_too_short_v1": len(keep) - len(v1), "excluded_a2": len(keep) - len(byid)}
+    stats, specs_out = {}, {}
+    for p, ids in pools.items():
+        cl = [byid[i] for i in ids]
+        ids_v1 = set(pools_v1[p])
+        dec = collections.Counter(info[i]["apofasi"] for i in ids_v1)
+        tr = np.array([c["trim"] / SR * 1000 for c in cl]) if cl else np.zeros(1)
+        stats[p] = {"clips_v1": len(ids_v1), "clips": len(cl),
+                    "dropped_slow_rise": sum(1 for i in ids_v1 if info[i]["apofasi"] == "ektos"),
+                    "trim_set_to_zero_start_in_sound": dec["arxi_mesa"],
+                    "hours_source": round(sum((c["n"] - c["trim"]) for c in cl) / SR / 3600, 3),
+                    "trim_ms_p50": float(np.percentile(tr, 50)), "trim_ms_p90": float(np.percentile(tr, 90)),
+                    "trim_zero_share": round(float(np.mean(tr == 0)), 4),
+                    "sr": sorted(collections.Counter(c["sr"] for c in cl).items()),
+                    "channels": sorted(collections.Counter(c["channels"] for c in cl).items()),
+                    "mixes": MIGMATA[p]}
+        lst = [{"id": c["id"], "n": c["n"], "trim": c["trim"]} for c in cl]
+        _v1_antigrafo(f"dexameni_{p}")
+        (CACHE / f"dexameni_{p}.json").write_text(json.dumps(lst))
+        if p in DOKIMES:
+            specs = prodiagrafes_dokimis(p, lst)
+            rep = epanalipseis(specs)
+            stats[p]["events"] = sum(len(s["events"]) for s in specs)
+            stats[p]["max_reuse"] = max(rep.values())
+            stats[p]["clips_used"] = len(rep)
+            stats[p]["noise_on_share"] = round(np.mean([s["thoryvos"]["on"] for s in specs]), 4)
+            _v1_antigrafo(f"prodiagrafes_{p}")
+            sp = CACHE / f"prodiagrafes_{p}.json"
+            sp.write_text(json.dumps(specs))
+            specs_out[p] = {"file": str(sp).replace(str(Path.home()), "~"), "sha256": sha256_file(sp),
+                            "sha256_v1": old["sealed_specs"][p]["sha256"]}
+        stats[p]["list_sha256"] = sha256_file(CACHE / f"dexameni_{p}.json")
+    rec["pools"] = stats
+    rec["sealed_specs"] = specs_out
+    (OUT / "fsd50k_dexamenes_a2.json").write_text(json.dumps(rec, ensure_ascii=False, indent=1))
+    print(json.dumps(rec, ensure_ascii=False, indent=1, default=str))
+
+
 def png_grafi(path, img):
     """Minimal RGB PNG writer (no plotting dependency). img: uint8 [h, w, 3]."""
     h, w, _ = img.shape
@@ -801,6 +996,58 @@ def cmd_perikopi50(a):
     png_grafi(d / "perikopi50.png", grid)
     (d / "perikopi50.json").write_text(json.dumps(rows))
     print(d / "perikopi50.png")
+
+
+def _plegma_pinakon(clips, d, prin_ms=200, meta_ms=300):
+    """Panels as in the first check: 1 ms per pixel, 5 per row, one PNG per row (seira<r>.png)."""
+    import soundfile as sf
+    d.mkdir(parents=True, exist_ok=True)
+    panels = []
+    for c in clips:
+        x, sr = sf.read(str(CACHE / "fg" / ETIKETA / f"{c['id']}.wav"), dtype="float64", always_2d=True)
+        p = pinakas_perikopis(x.mean(axis=1), sr, c["trim"], w=prin_ms + meta_ms, h=150,
+                              prin_ms=prin_ms, meta_ms=meta_ms)
+        p[:, -2:, :] = 0
+        p[-2:, :, :] = 0
+        panels.append(p)
+    for r in range(math.ceil(len(panels) / 5)):
+        png_grafi(d / f"seira{r}.png", np.concatenate(panels[r * 5:(r + 1) * 5], axis=1))
+
+
+def epilogi_perikopi50_a2(lst, first_ids, seed=SEED_PERIKOPI50 + ":a2", n=50):
+    """A2 recheck draw: the A2 training pool sorted by id, without the clips of the first check."""
+    pop = sorted((c for c in lst if c["id"] not in set(first_ids)), key=lambda c: c["id"])
+    return [pop[int(i)] for i in rng_of(seed).choice(len(pop), size=n, replace=False)]
+
+
+def cmd_perikopi50_a2(a):
+    lst = json.loads((CACHE / "dexameni_ekpaideusi.json").read_text())
+    lst_v1 = json.loads((CACHE / "dexameni_ekpaideusi_v1.json").read_text())
+    first = [lst_v1[r["i"]]["id"] for r in json.loads((CACHE / "perikopi50/perikopi50.json").read_text())]
+    sel = epilogi_perikopi50_a2(lst, first)
+    trims = json.loads((CACHE / "perikopes_fsd50k_a2.json").read_text())
+
+    def path_of(cid):
+        st, f = cid.split("_", 1)
+        return trims[str(DATA / "fsd50k" / f"FSD50K.{st}_audio" / f"{f}.wav")]
+    d = CACHE / "perikopi50_a2"
+    _plegma_pinakon(sel, d)
+    rows = []
+    for j, c in enumerate(sel):
+        t = path_of(c["id"])
+        rows.append({"panel": j, "id": c["id"], "trim_ms": c["trim"] / SR * 1000, "apofasi": t["apofasi"],
+                     "trim_v1_ms": t["trim_v1"] / SR * 1000, "anodos_ms": t["anodos_ms"]})
+    (d / "perikopi50_a2.json").write_text(json.dumps(rows, indent=1))
+    # descriptive only: the first 50 under A2 (the fix was designed on them)
+    t_first = [path_of(i) for i in first]
+    desc = {"first50_decisions": collections.Counter(t["apofasi"] for t in t_first),
+            "first50_trim_changed": sum(1 for t in t_first if t["apofasi"] == "arxi_mesa"
+                                        and t["trim_v1"] != 0),
+            "recheck_decisions": collections.Counter(r["apofasi"] for r in rows),
+            "recheck_trim_ms": [round(r["trim_ms"], 1) for r in rows],
+            "overlap_with_first": len(set(first) & {c["id"] for c in sel})}
+    print(json.dumps(desc, indent=1))
+    (d / "perigrafika.json").write_text(json.dumps(desc, indent=1))
 
 
 def cmd_bench(a):
@@ -884,13 +1131,19 @@ def main(argv=None):
     p = sub.add_parser("fsd50k")
     p.add_argument("--workers", type=int, default=8)
     sub.add_parser("perikopi50")
+    sub.add_parser("perikopi50_a2")
+    p = sub.add_parser("fsd50k_a2")
+    p.add_argument("--workers", type=int, default=8)
     p = sub.add_parser("perikopes")
+    p.add_argument("--a2", action="store_true")
+    p.add_argument("--limit", type=int, default=0)
     p.add_argument("--workers", type=int, default=8)
     p = sub.add_parser("bench")
     p.add_argument("--n", type=int, default=50)
     a = ap.parse_args(argv)
     {"exagogi": cmd_exagogi, "maestro": cmd_maestro, "rythmoi": cmd_rythmoi, "fsd50k": cmd_fsd50k,
-     "perikopi50": cmd_perikopi50, "bench": cmd_bench, "perikopes": cmd_perikopes}[a.cmd](a)
+     "perikopi50": cmd_perikopi50, "bench": cmd_bench, "perikopes": cmd_perikopes,
+     "fsd50k_a2": cmd_fsd50k_a2, "perikopi50_a2": cmd_perikopi50_a2}[a.cmd](a)
 
 
 if __name__ == "__main__":
