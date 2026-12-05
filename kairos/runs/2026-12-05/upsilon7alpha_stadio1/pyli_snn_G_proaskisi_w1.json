@@ -1,0 +1,104 @@
+{
+ "arm": {
+  "kind": "snn",
+  "koxleias": "G",
+  "phase": "proaskisi",
+  "B": 32,
+  "L_s": 4.0,
+  "mitra": false,
+  "xoris_gamma": false,
+  "overlap": false,
+  "block": 2400,
+  "gamma_graph": true,
+  "workers": 1,
+  "omilia": null
+ },
+ "warm": 5,
+ "steps": 20,
+ "hours_in_plan": {
+  "proaskisi": 124.148
+ },
+ "guard_sources": [
+  "syllogi_A",
+  "syllogi_B"
+ ],
+ "n_params": {
+  "total": 1687647,
+  "cortex": 921600
+ },
+ "init_resampled": [
+  3,
+  11
+ ],
+ "t_step_mean_s": 1.356471206250717,
+ "t_step_median_s": 0.7189557054953184,
+ "t_step_p99_s": 3.026789541567559,
+ "t_step_max_s": 3.047620586003177,
+ "warm_steps_s": [
+  32.55635580100352,
+  0.5017920990358107,
+  0.46992359997238964,
+  0.463277198956348,
+  0.47389899898553267
+ ],
+ "loss_first20": 17.218076133728026,
+ "loss_186_205": null,
+ "loss_curve_every10": [
+  17.590208053588867,
+  17.294418334960938,
+  16.816551208496094
+ ],
+ "loader": {
+  "n_get": 25,
+  "n_empty": 11,
+  "n_get_steady": 20,
+  "n_empty_steady": 10,
+  "empty_fraction_steady": 0.5,
+  "wait_seconds": 19.64726123510627,
+  "workers": 1,
+  "sum_workers": 0.44638208,
+  "max_worker": 0.44638208
+ },
+ "main_peak_rss_gb": 3.41880832,
+ "plan_and_setup_s": null,
+ "audio_x_realtime": 94.36248953178422,
+ "health_loss_decreases": null,
+ "total_peak_rss_gb": 3.8651904000000004,
+ "per_horizon_last20": [
+  17.15418701171875,
+  17.14208917617798,
+  17.120290184020995
+ ],
+ "epimoni": [
+  {
+   "step": 0,
+   "epimoni": [
+    0.2606360912322998,
+    0.27056095004081726,
+    0.30207812786102295
+   ]
+  },
+  {
+   "step": 5,
+   "epimoni": [
+    0.2525540590286255,
+    0.23465469479560852,
+    0.24863623082637787
+   ]
+  },
+  {
+   "step": 24,
+   "epimoni": [
+    0.27401846647262573,
+    0.27393287420272827,
+    0.29608047008514404
+   ]
+  }
+ ],
+ "gamma_serial_s_median": 0.2872985510039143,
+ "gamma_serial_share_of_step": 0.21179848837190346,
+ "gpu_peak_gb": 1.710873088,
+ "gpu_reserved_peak_gb": 2.990538752,
+ "wall_s_total": 66.8578417301178,
+ "finished": "2026-12-05 20:29:01"
+}

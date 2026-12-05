@@ -240,8 +240,10 @@ class StromaAdLIF(nn.Module):
         n_ref = int(round(self.refractory_ms / dt_ms))
         r = x.new_zeros(B, self.n) if n_ref > 1 else None
         out = []
-        for t in range(T):
-            it = I[:, t]
+        # unbind, not I[:, t]: the backward of T slices of I would allocate and add T zero tensors
+        # of I's full size (O(T^2) memory traffic, ~5x slower at T = 1000); unbind's backward
+        # stacks the T slice gradients once. Same values (only exact zeros were added before).
+        for it in I.unbind(1):
             if self.V is not None:
                 it = it + (self.V(s) * k if k != 1 else self.V(s))
             if r is None:

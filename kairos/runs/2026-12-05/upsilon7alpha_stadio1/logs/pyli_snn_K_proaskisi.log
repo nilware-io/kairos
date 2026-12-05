@@ -1,0 +1,94 @@
+{
+ "arm": {
+  "kind": "snn",
+  "koxleias": "K",
+  "phase": "proaskisi",
+  "B": 32,
+  "L_s": 4.0,
+  "mitra": false,
+  "xoris_gamma": false,
+  "overlap": false,
+  "block": 2400,
+  "gamma_graph": false,
+  "workers": 16,
+  "omilia": null
+ },
+ "warm": 5,
+ "steps": 200,
+ "hours_in_plan": {
+  "proaskisi": 124.148
+ },
+ "n_params": {
+  "total": 1687647,
+  "cortex": 921600
+ },
+ "init_resampled": [
+  3,
+  11
+ ],
+ "t_step_mean_s": 0.26656855449982686,
+ "t_step_median_s": 0.23483550248784013,
+ "t_step_p99_s": 0.4437569450988664,
+ "t_step_max_s": 0.5444200650090352,
+ "loss_first20": 17.769621658325196,
+ "loss_186_205": null,
+ "loader": {
+  "n_get": 205,
+  "n_empty": 44,
+  "empty_fraction": 0.2146341463414634,
+  "n_get_steady": 200,
+  "n_empty_steady": 43,
+  "empty_fraction_steady": 0.215,
+  "wait_seconds": 8.647939422226045,
+  "consumer_period_s": 0.20646457247925862,
+  "ahead_steps": 49,
+  "queued_steps": 0,
+  "max_queued_steps": 100,
+  "queued_bytes": 0,
+  "max_queued_bytes": 3628800000,
+  "workers": 16,
+  "sum_workers": 6.723436544,
+  "max_worker": 0.424112128
+ },
+ "main_peak_rss_gb": 7.022026752,
+ "plan_and_setup_s": null,
+ "audio_x_realtime": 480.1766668997079,
+ "health_loss_decreases": null,
+ "total_peak_rss_gb": 13.745463296,
+ "per_horizon_last20": [
+  2.2226552605628966,
+  2.226250696182251,
+  2.2441449880599977
+ ],
+ "epimoni": [
+  {
+   "step": 0,
+   "epimoni": [
+    1.3009089231491089,
+    1.4106204509735107,
+    1.4089438915252686
+   ]
+  },
+  {
+   "step": 5,
+   "epimoni": [
+    1.2391633987426758,
+    1.133131742477417,
+    1.1489096879959106
+   ]
+  },
+  {
+   "step": 204,
+   "epimoni": [
+    1.2792518138885498,
+    1.3447402715682983,
+    1.47721529006958
+   ]
+  }
+ ],
+ "gpu_peak_gb": 1.566991872,
+ "gpu_reserved_peak_gb": 2.323644416,
+ "wall_s_total": 122.38522243499756,
+ "finished": "2026-12-05 20:57:19"
+}
+pyli_snn_K_proaskisi rss_kb=6857448 wall=126.60

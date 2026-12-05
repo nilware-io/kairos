@@ -1,0 +1,85 @@
+{
+ "arm": {
+  "kind": "snn",
+  "koxleias": "G",
+  "phase": "epivlepomeno",
+  "B": 32,
+  "L_s": 4.0,
+  "mitra": false,
+  "xoris_gamma": true,
+  "overlap": false,
+  "block": 2400,
+  "gamma_graph": false,
+  "workers": 16,
+  "omilia": "synth"
+ },
+ "warm": 5,
+ "steps": 200,
+ "hours_in_plan": {
+  "omilia": 2.0,
+  "mousiki": 10.558,
+  "alloi": 61.893
+ },
+ "guard_sources": [
+  "dcase_ekpaideusi",
+  "fsd50k_ekpaideusi",
+  "idmt_ekpaideusi",
+  "maestro_train",
+  "omilia_synth_pyli"
+ ],
+ "n_params": {
+  "total": 1687647,
+  "cortex": 921600
+ },
+ "init_resampled": [
+  3,
+  11
+ ],
+ "t_step_mean_s": 0.22526425846503118,
+ "t_step_median_s": 0.22489354500430636,
+ "t_step_p99_s": 0.2344946319918381,
+ "t_step_max_s": 0.23639605997595936,
+ "warm_steps_s": [
+  34.52128188399365,
+  0.22275230498053133,
+  0.22520060499664396,
+  0.22514850500738248,
+  0.22533820604439825
+ ],
+ "loss_first20": 7.155295491218567,
+ "loss_186_205": null,
+ "loss_curve_every10": [
+  8.645933151245117,
+  6.9036335945129395,
+  6.615800380706787,
+  6.408272743225098,
+  6.150031089782715,
+  5.897632598876953,
+  5.597644805908203,
+  5.27221155166626,
+  4.880023002624512,
+  4.392364978790283,
+  3.8948822021484375,
+  3.3406083583831787,
+  2.921149969100952,
+  2.656965494155884,
+  2.5383846759796143,
+  2.4613497257232666,
+  2.413032293319702,
+  2.347766160964966,
+  2.3097922801971436,
+  2.264258623123169,
+  2.232546091079712
+ ],
+ "loader": {},
+ "main_peak_rss_gb": 3.642503168,
+ "plan_and_setup_s": null,
+ "audio_x_realtime": 568.2215229002697,
+ "health_loss_decreases": null,
+ "total_peak_rss_gb": 3.642503168,
+ "gpu_peak_gb": 1.7074432,
+ "gpu_reserved_peak_gb": 6.788481024,
+ "sup_loss_is_provisional": true,
+ "wall_s_total": 87.58868384361267,
+ "finished": "2026-12-05 20:37:10"
+}

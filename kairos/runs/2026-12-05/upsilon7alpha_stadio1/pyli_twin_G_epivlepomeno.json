@@ -1,0 +1,97 @@
+{
+ "arm": {
+  "kind": "twin",
+  "koxleias": "G",
+  "phase": "epivlepomeno",
+  "B": 32,
+  "L_s": 4.0,
+  "mitra": false,
+  "xoris_gamma": false,
+  "overlap": false,
+  "block": 2400,
+  "gamma_graph": true,
+  "workers": 16,
+  "omilia": "synth"
+ },
+ "warm": 5,
+ "steps": 200,
+ "hours_in_plan": {
+  "omilia": 2.0,
+  "mousiki": 10.558,
+  "alloi": 61.893
+ },
+ "guard_sources": [
+  "dcase_ekpaideusi",
+  "fsd50k_ekpaideusi",
+  "idmt_ekpaideusi",
+  "maestro_train",
+  "omilia_synth_pyli"
+ ],
+ "n_params": {
+  "total": 1687647,
+  "cortex": 921600
+ },
+ "init_resampled": [
+  3,
+  11
+ ],
+ "t_step_mean_s": 0.49303054091491505,
+ "t_step_median_s": 0.4921069959818851,
+ "t_step_p99_s": 0.5097866419842466,
+ "t_step_max_s": 0.5125041070277803,
+ "warm_steps_s": [
+  34.16040089901071,
+  0.5456516020349227,
+  0.49353700201027095,
+  0.49317000195151195,
+  0.49815120099810883
+ ],
+ "loss_first20": 16.895133352279665,
+ "loss_186_205": null,
+ "loss_curve_every10": [
+  22.67084503173828,
+  11.798255920410156,
+  12.962072372436523,
+  6.694265365600586,
+  5.49696159362793,
+  5.6810503005981445,
+  3.758345127105713,
+  3.0209736824035645,
+  2.6039230823516846,
+  2.9563217163085938,
+  2.5975887775421143,
+  1.8695484399795532,
+  2.0835134983062744,
+  1.7786363363265991,
+  2.694448471069336,
+  1.6510107517242432,
+  1.7204899787902832,
+  1.8698322772979736,
+  2.6897048950195312,
+  1.4634265899658203,
+  2.281658887863159
+ ],
+ "loader": {
+  "n_get": 205,
+  "n_empty": 1,
+  "n_get_steady": 200,
+  "n_empty_steady": 0,
+  "empty_fraction_steady": 0.0,
+  "wait_seconds": 1.6968828032840975,
+  "workers": 16,
+  "sum_workers": 8.147488768,
+  "max_worker": 0.512151552
+ },
+ "main_peak_rss_gb": 3.781464064,
+ "plan_and_setup_s": null,
+ "audio_x_realtime": 259.6188052822668,
+ "health_loss_decreases": null,
+ "total_peak_rss_gb": 11.928952832,
+ "gamma_serial_s_median": 0.28292660403531045,
+ "gamma_serial_share_of_step": 0.5738520853298146,
+ "gpu_peak_gb": 1.346843648,
+ "gpu_reserved_peak_gb": 2.132803584,
+ "sup_loss_is_provisional": true,
+ "wall_s_total": 140.5204586982727,
+ "finished": "2026-12-05 20:41:40"
+}

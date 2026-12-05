@@ -1,0 +1,97 @@
+{
+ "arm": {
+  "kind": "snn",
+  "koxleias": "G",
+  "phase": "epivlepomeno",
+  "B": 32,
+  "L_s": 4.0,
+  "mitra": false,
+  "xoris_gamma": false,
+  "overlap": false,
+  "block": 2400,
+  "gamma_graph": true,
+  "workers": 16,
+  "omilia": "synth"
+ },
+ "warm": 5,
+ "steps": 200,
+ "hours_in_plan": {
+  "omilia": 2.0,
+  "mousiki": 10.558,
+  "alloi": 61.893
+ },
+ "guard_sources": [
+  "dcase_ekpaideusi",
+  "fsd50k_ekpaideusi",
+  "idmt_ekpaideusi",
+  "maestro_train",
+  "omilia_synth_pyli"
+ ],
+ "n_params": {
+  "total": 1687647,
+  "cortex": 921600
+ },
+ "init_resampled": [
+  3,
+  11
+ ],
+ "t_step_mean_s": 0.531373060560145,
+ "t_step_median_s": 0.5287472530035302,
+ "t_step_p99_s": 0.5729088000336195,
+ "t_step_max_s": 0.5843885050271638,
+ "warm_steps_s": [
+  62.161629543988965,
+  0.7015986979822628,
+  0.534033399017062,
+  0.5264587989659049,
+  0.5315421980340034
+ ],
+ "loss_first20": 7.261932396888733,
+ "loss_186_205": null,
+ "loss_curve_every10": [
+  8.377714157104492,
+  7.146633148193359,
+  6.74363374710083,
+  6.521634101867676,
+  5.96046257019043,
+  5.980989933013916,
+  5.426175117492676,
+  5.450318336486816,
+  5.369740009307861,
+  5.125735282897949,
+  4.226050853729248,
+  3.8915939331054688,
+  3.249871253967285,
+  3.0957374572753906,
+  2.809333324432373,
+  2.782135248184204,
+  2.4473211765289307,
+  2.3012149333953857,
+  2.303550958633423,
+  2.3622934818267822,
+  2.358562469482422
+ ],
+ "loader": {
+  "n_get": 205,
+  "n_empty": 1,
+  "n_get_steady": 200,
+  "n_empty_steady": 0,
+  "empty_fraction_steady": 0.0,
+  "wait_seconds": 1.65642731229309,
+  "workers": 16,
+  "sum_workers": 8.145281024,
+  "max_worker": 0.512729088
+ },
+ "main_peak_rss_gb": 3.999256576,
+ "plan_and_setup_s": null,
+ "audio_x_realtime": 240.88537696109256,
+ "health_loss_decreases": null,
+ "total_peak_rss_gb": 12.144537600000001,
+ "gamma_serial_s_median": 0.2847256505046971,
+ "gamma_serial_share_of_step": 0.5358300441587208,
+ "gpu_peak_gb": 1.477784576,
+ "gpu_reserved_peak_gb": 2.267021312,
+ "sup_loss_is_provisional": true,
+ "wall_s_total": 176.5742621421814,
+ "finished": "2026-12-05 20:34:24"
+}

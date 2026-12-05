@@ -1,0 +1,89 @@
+{
+ "arm": {
+  "kind": "twin",
+  "koxleias": "G",
+  "phase": "proaskisi",
+  "B": 32,
+  "L_s": 4.0,
+  "mitra": false,
+  "xoris_gamma": false,
+  "overlap": false,
+  "block": 2400,
+  "gamma_graph": true,
+  "workers": 16,
+  "omilia": null
+ },
+ "warm": 5,
+ "steps": 200,
+ "hours_in_plan": {
+  "proaskisi": 124.148
+ },
+ "n_params": {
+  "total": 1687647,
+  "cortex": 921600
+ },
+ "init_resampled": [
+  3,
+  11
+ ],
+ "t_step_mean_s": 0.44565924732509304,
+ "t_step_median_s": 0.44425421449705027,
+ "t_step_p99_s": 0.463606772965868,
+ "t_step_max_s": 0.4714359039789997,
+ "loss_first20": 16.776687622070312,
+ "loss_186_205": null,
+ "loader": {
+  "n_get": 205,
+  "n_empty": 0,
+  "n_get_steady": 200,
+  "n_empty_steady": 0,
+  "empty_fraction_steady": 0.0,
+  "wait_seconds": 0.6600074158632196,
+  "workers": 16,
+  "sum_workers": 6.903242752,
+  "max_worker": 0.434147328
+ },
+ "main_peak_rss_gb": 3.192713216,
+ "plan_and_setup_s": null,
+ "audio_x_realtime": 287.21495350601,
+ "health_loss_decreases": null,
+ "total_peak_rss_gb": 10.095955968,
+ "per_horizon_last20": [
+  0.4508133605122566,
+  0.45298163443803785,
+  0.4585476040840149
+ ],
+ "epimoni": [
+  {
+   "step": 0,
+   "epimoni": [
+    0.2606360912322998,
+    0.27056095004081726,
+    0.30207812786102295
+   ]
+  },
+  {
+   "step": 5,
+   "epimoni": [
+    0.2525540590286255,
+    0.23465469479560852,
+    0.24863623082637787
+   ]
+  },
+  {
+   "step": 204,
+   "epimoni": [
+    0.26232850551605225,
+    0.2740316689014435,
+    0.3208487927913666
+   ]
+  }
+ ],
+ "gamma_serial_s_median": 0.2816136999754235,
+ "gamma_serial_share_of_step": 0.631903638633568,
+ "gpu_peak_gb": 1.57993216,
+ "gpu_reserved_peak_gb": 2.860515328,
+ "wall_s_total": 119.7037787437439,
+ "finished": "2026-12-05 20:39:15"
+}
+pyli_twin_G_proaskisi rss_kb=3117884 wall=123.90

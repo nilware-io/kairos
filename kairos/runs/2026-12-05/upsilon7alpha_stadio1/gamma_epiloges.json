@@ -1,0 +1,64 @@
+{
+ "B": 32,
+ "samples_per_stream": 216000,
+ "rows": [
+  {
+   "option": "block 1200",
+   "s_per_step": 0.29042198200477287,
+   "max_rel_err_vs_f64": 9.16377349584732e-06,
+   "admissible": "yes (same model)"
+  },
+  {
+   "option": "block 2400",
+   "s_per_step": 0.3247312407940626,
+   "max_rel_err_vs_f64": 6.288094387858894e-06,
+   "admissible": "yes (same model)"
+  },
+  {
+   "option": "block 4800",
+   "s_per_step": 0.29232592079788444,
+   "max_rel_err_vs_f64": 6.620627301610957e-06,
+   "admissible": "yes (same model)"
+  },
+  {
+   "option": "block 10800",
+   "s_per_step": 0.3544404007960111,
+   "max_rel_err_vs_f64": 9.305078731749984e-06,
+   "admissible": "yes (same model)"
+  },
+  {
+   "option": "block 2400 + CUDA graph (per block)",
+   "s_per_step": 0.2746563976591763,
+   "max_rel_err_vs_f64": 6.288094387858894e-06,
+   "admissible": "yes (same model)"
+  },
+  {
+   "option": "taps 57.5 ms (half of 115)",
+   "s_per_step": 0.29417389780282976,
+   "admissible": "no: changes the 115 ms response of v3 §2.6 (needs Στεφ); measured only"
+  },
+  {
+   "option": "fp16",
+   "s_per_step": null,
+   "admissible": "not measurable here: cuFFT half precision needs power-of-two sizes; the FFT is 2 x block and every block divides 216 000 = 2^6 3^3 5^3"
+  },
+  {
+   "option": "SNN step alone (block 1200)",
+   "s_per_step": 0.1740956413006643
+  },
+  {
+   "option": "SNN step + Γ serial (block 1200)",
+   "s_per_step": 0.463551054650452,
+   "gamma_marginal_share": 0.6244304924903172,
+   "admissible": "yes (same model)"
+  },
+  {
+   "option": "SNN step + Γ of the next step on a 2nd CUDA stream (block 1200)",
+   "s_per_step": 1.4139634733990534,
+   "gamma_marginal_share": 0.8768740179106943,
+   "admissible": "yes (same model, same bins)"
+  }
+ ],
+ "finished": "2026-12-05 20:27:30",
+ "gpu_peak_gb": 5.318264832
+}
