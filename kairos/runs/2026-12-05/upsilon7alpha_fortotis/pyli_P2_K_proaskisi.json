@@ -1,0 +1,60 @@
+{
+ "arm": "K",
+ "programma": "proaskisi",
+ "B": 32,
+ "workers": 16,
+ "steps": 200,
+ "period_s": 0.8533333333333334,
+ "warmup_gets": 5,
+ "L_s": 4.0,
+ "warmup_s": 0.5,
+ "hours_in_plan": {
+  "proaskisi": 124.148
+ },
+ "guard": {
+  "syllogi_A": {
+   "files": 1037,
+   "holdout_excluded": 0,
+   "forbidden_hits": 0
+  },
+  "syllogi_B": {
+   "files": 236,
+   "holdout_excluded": 25,
+   "forbidden_hits": 0
+  }
+ },
+ "plan_seconds": 0.1327500343322754,
+ "stats": {
+  "n_get": 205,
+  "n_empty": 3,
+  "empty_fraction": 0.014634146341463415,
+  "n_get_steady": 200,
+  "n_empty_steady": 0,
+  "empty_fraction_steady": 0.0,
+  "wait_seconds": 3.069457857927773,
+  "consumer_period_s": 0.8533248861327165,
+  "ahead_steps": 12,
+  "queued_steps": 0,
+  "max_queued_steps": 13,
+  "queued_bytes": 0,
+  "max_queued_bytes": 489888000,
+  "workers": 16,
+  "sum_workers": 2.14908928,
+  "max_worker": 0.139894784
+ },
+ "wall_s_steady": 170.7151919869939,
+ "clip_audio_x_realtime_steady": 149.95736291560016,
+ "cochlea_audio_x_realtime_steady": 168.7020332800502,
+ "pass_empty_1pct": true,
+ "main_peak_rss_gb": 0.918843392,
+ "total_peak_rss_gb": 3.067932672,
+ "per_domain_s_per_clip": {
+  "proaskisi": {
+   "fortosi": 0.07439200878574544,
+   "epafxisi": 0.06657760055248041,
+   "stoxoi": 5.1760671420020004e-05,
+   "n": 6560
+  }
+ },
+ "finished": "2026-12-05 19:21:14"
+}
