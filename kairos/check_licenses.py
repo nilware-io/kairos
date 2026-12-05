@@ -24,7 +24,7 @@ SKIP_DIRS = {".venv", "runs", "__pycache__"}
 # Whitelist: every component of the declared licence must be one of these.
 PERMISSIVE = re.compile(
     r"^(apache(-2\.0| 2\.0| software license| license 2\.0| 2\.0 license)?"
-    r"|mit( license)?|bsd(-[23]-clause)?( license)?|[23]-clause bsd license"
+    r"|mit(-0| license)?|bsd(-[23]-clause)?( license)?|[23]-clause bsd license"
     r"|bsd 3-clause( license)?|new bsd license)$", re.I)
 # Copyleft is accepted for the prototype phase and listed (Στεφ, 2026-12-01):
 # GPL, LGPL and MPL only, matched as whole licence names (not substrings, so

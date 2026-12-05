@@ -1,0 +1,136 @@
+{
+ "rates": [
+  {
+   "source": "Α",
+   "sr": 44100,
+   "channels": 2,
+   "mpeg": "MPEG-1 Layer III",
+   "files": 10,
+   "hours": 1.589,
+   "share_hours": 0.0146,
+   "below_44k1": false,
+   "above_48k": false
+  },
+  {
+   "source": "Α",
+   "sr": 48000,
+   "channels": 2,
+   "mpeg": "MPEG-1 Layer III",
+   "files": 1027,
+   "hours": 107.416,
+   "share_hours": 0.9854,
+   "below_44k1": false,
+   "above_48k": false
+  },
+  {
+   "source": "Β",
+   "sr": 44100,
+   "channels": 2,
+   "mpeg": "MPEG-1 Layer III",
+   "files": 261,
+   "hours": 16.939,
+   "share_hours": 1.0,
+   "below_44k1": false,
+   "above_48k": false
+  }
+ ],
+ "other_sources_present": [],
+ "planned_sources_nominal": [
+  {
+   "source": "LibriSpeech",
+   "sr": 16000,
+   "measured": false,
+   "below_44k1": true,
+   "note": "speech from 16 kHz; flagged: the countermeasure lowpass applies with its own limits"
+  },
+  {
+   "source": "DCASE bioacoustic",
+   "sr": "mixed",
+   "measured": false,
+   "below_44k1": "possibly",
+   "note": "mixed rates, possibly < 44.1 kHz (unconfirmed in v3)"
+  },
+  {
+   "source": "GuitarSet, FSD50K, IDMT",
+   "sr": 44100,
+   "measured": false,
+   "below_44k1": false
+  },
+  {
+   "source": "MAESTRO",
+   "sr": "44100 or 48000",
+   "measured": false,
+   "below_44k1": false
+  }
+ ],
+ "complete": false,
+ "fasma": [
+  {
+   "source": "Α",
+   "sr": 44100,
+   "files": 10,
+   "silent_or_short": 0,
+   "decode_error_segments": 0,
+   "files_with_decode_error": 0,
+   "f_eff_hz": {
+    "p05": 14496,
+    "p25": 15692,
+    "p50": 15757,
+    "p75": 16279,
+    "p95": 19076
+   },
+   "f_eff_min_hz": 13663,
+   "f_eff_max_hz": 21329,
+   "share_below_16k": 0.6,
+   "share_below_19k": 0.9
+  },
+  {
+   "source": "Α",
+   "sr": 48000,
+   "files": 1027,
+   "silent_or_short": 0,
+   "decode_error_segments": 1,
+   "files_with_decode_error": 1,
+   "f_eff_hz": {
+    "p05": 13929,
+    "p25": 19459,
+    "p50": 19980,
+    "p75": 20039,
+    "p95": 23528
+   },
+   "f_eff_min_hz": 4488,
+   "f_eff_max_hz": 24012,
+   "share_below_16k": 0.1237,
+   "share_below_19k": 0.2045
+  },
+  {
+   "source": "Β",
+   "sr": 44100,
+   "files": 261,
+   "silent_or_short": 0,
+   "decode_error_segments": 0,
+   "files_with_decode_error": 0,
+   "f_eff_hz": {
+    "p05": 9044,
+    "p25": 14998,
+    "p50": 16010,
+    "p75": 16548,
+    "p95": 19132
+   },
+   "f_eff_min_hz": 2885,
+   "f_eff_max_hz": 22061,
+   "share_below_16k": 0.4981,
+   "share_below_19k": 0.9464
+  }
+ ],
+ "fasma_setup": {
+  "segments_per_file": 10,
+  "segment_s": 4.0,
+  "nfft": 4096,
+  "rel_energy": 1e-06,
+  "mono": "mean of channels",
+  "per_file": "max over segments",
+  "wall_s": 22.4,
+  "offsets": "sha256('20261205:upsilon7alpha:fasma:<file sha256>:<s>') mod (n_samples - L)"
+ }
+}

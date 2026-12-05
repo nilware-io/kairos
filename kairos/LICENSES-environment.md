@@ -8,6 +8,7 @@
 | annotated-doc | 0.0.7 | MIT | permissive | https://pypi.org/project/annotated-doc/0.0.7/ |
 | annotated-types | 0.8.0 | MIT; MIT License | permissive | https://pypi.org/project/annotated-types/0.8.0/ |
 | anyio | 4.16.0 | MIT | permissive | https://pypi.org/project/anyio/4.16.0/ |
+| cffi | 2.1.1 | MIT-0 | permissive | https://pypi.org/project/cffi/2.1.1/ |
 | click | 8.5.1 | BSD-3-Clause | permissive | https://pypi.org/project/click/8.5.1/ |
 | cloudpickle | 3.1.3 | BSD-3-Clause | permissive | https://pypi.org/project/cloudpickle/3.1.3/ |
 | cuda-bindings | 13.5.0 | Apache-2.0 | substrate | https://pypi.org/project/cuda-bindings/13.5.0/ |
@@ -36,6 +37,7 @@
 | markdown-it-py | 4.3.0 | MIT License | permissive | https://pypi.org/project/markdown-it-py/4.3.0/ |
 | markupsafe | 3.0.4 | BSD-3-Clause | permissive | https://pypi.org/project/markupsafe/3.0.4/ |
 | mdurl | 0.1.2 | MIT License | permissive | https://pypi.org/project/mdurl/0.1.2/ |
+| miniaudio | 1.73 | MIT | permissive | https://pypi.org/project/miniaudio/1.73/ |
 | mir-eval | 0.8.2 | MIT; MIT License | permissive | https://pypi.org/project/mir-eval/0.8.2/ |
 | misaki | 0.7.4 | Apache 2.0; Apache Software License | permissive | https://pypi.org/project/misaki/0.7.4/ |
 | more-itertools | 11.2.1 | MIT | permissive | https://pypi.org/project/more-itertools/11.2.1/ |
@@ -60,6 +62,7 @@
 | nvidia-nvtx | 13.2.86 | LicenseRef-NVIDIA-Proprietary | substrate | https://pypi.org/project/nvidia-nvtx/13.2.86/ |
 | packaging | 26.4 | Apache-2.0 OR BSD-2-Clause | permissive | https://pypi.org/project/packaging/26.4/ |
 | pip | 26.3 | MIT | permissive | https://pypi.org/project/pip/26.3/ |
+| pycparser | 3.12 | BSD-3-Clause | permissive | https://pypi.org/project/pycparser/3.12/ |
 | pydantic | 2.14.4 | MIT | permissive | https://pypi.org/project/pydantic/2.14.4/ |
 | pydantic-core | 2.50.5 | MIT | permissive | https://pypi.org/project/pydantic-core/2.50.5/ |
 | pygments | 2.21.0 | BSD-2-Clause | permissive | https://pypi.org/project/pygments/2.21.0/ |
