@@ -5,8 +5,15 @@ SHD (Spiking Heidelberg Digits, Cramer et al. 2020, Zenke lab, CC BY 4.0):
 700 input units, 20 classes (spoken digits 0-9, English and German).
 Files in ~/.cache/kairos/upsilon7alpha/shd (outside git); sha256 in the track note.
 
-Clean validation: 10% of the *training* file, stratified by (speaker, label),
-chosen with the RNG string `20261205:upsilon7alpha:shd-val`. Model selection
+Validation (Στεφ 5/12 15:12, default `--val speakers`): speakers held out of
+training. The 10 speakers of the training file are ranked by
+sha256("20261205:upsilon7alpha:shd-val-speakers:<speaker id>") and the first
+N_VAL_SPEAKERS = 2 are the validation set (all their utterances); the other 8
+speakers train. Two, because the test file has two speakers absent from the
+training file; ranking by hash, not a numpy Generator, so the split does not
+depend on the numpy version. The earlier validation (`--val random`, seed 0 of
+the first run) was 10% of the training file stratified by (speaker, label),
+RNG string `20261205:upsilon7alpha:shd-val`: same speakers as training. Model selection
 (best epoch) uses validation only; `train` scores the test file once, for the
 selected checkpoint, after training ends (its per-epoch value is never read).
 Grid-transfer comparisons (`plegma`) run on the validation split by default;
@@ -20,7 +27,7 @@ Spikes are binned on the cortex grid (dt_ms, default 4 ms = the Υ7Α nerve
 grid); bin counts are the input. All time constants are in ms.
 
 Run (GPU, under heavy):
-  heavy python upsilon7alpha_shd.py train --out DIR [--epochs 60] [--dt-ms 4] [--seed 0]
+  heavy python upsilon7alpha_shd.py train --out DIR [--epochs 60] [--dt-ms 4] [--seed 0] [--val speakers]
   heavy python upsilon7alpha_shd.py plegma --run DIR [--split val|test]
         # same checkpoint on 4/2/1 ms grids, three cell variants (see VARIANTS)
   python upsilon7alpha_shd.py smoke                     # 2 tiny batches, CPU
@@ -60,6 +67,8 @@ VARIANTS = {"ms_only": dict(event_scale=False, refractory_ms=0.0),
             "event_scaled": dict(event_scale=True, refractory_ms=0.0),
             "event_scaled_refractory_4ms": dict(event_scale=True, refractory_ms=FL.REFRACTORY_MS)}
 VAL_SEED = "20261205:upsilon7alpha:shd-val"
+VAL_SPEAKERS_SEED = "20261205:upsilon7alpha:shd-val-speakers"
+N_VAL_SPEAKERS = 2
 MAX_T_S = 1.4
 
 
@@ -103,6 +112,27 @@ def val_split(labels: np.ndarray, speakers: np.ndarray, frac: float = 0.1):
     val = np.array(sorted(val))
     tr = np.setdiff1d(np.arange(len(labels)), val)
     return tr, val
+
+
+def val_speakers(speakers: np.ndarray, n: int = N_VAL_SPEAKERS, seed: str = VAL_SPEAKERS_SEED) -> list:
+    """The n speakers ranked first by sha256(seed:speaker id); independent of order and numpy."""
+    spk = sorted(set(int(x) for x in np.asarray(speakers).tolist()))
+    return sorted(sorted(spk, key=lambda k: hashlib.sha256(f"{seed}:{k}".encode()).hexdigest())[:n])
+
+
+def val_split_speakers(labels: np.ndarray, speakers: np.ndarray, n: int = N_VAL_SPEAKERS):
+    """(train idx, val idx, val speakers): every utterance of the held-out speakers is validation."""
+    vs = val_speakers(speakers, n)
+    m = np.isin(speakers, vs)
+    return np.flatnonzero(~m), np.flatnonzero(m), vs
+
+
+def split_for(kind: str, labels: np.ndarray, speakers: np.ndarray):
+    if kind == "speakers":
+        return val_split_speakers(labels, speakers)
+    if kind == "random":
+        return (*val_split(labels, speakers), None)
+    raise ValueError(kind)
 
 
 def densify(ev, idx, T, device):
@@ -165,7 +195,7 @@ def train(args):
     out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     ev, labels, speakers, T = load("train", args.dt_ms)
-    tr, va = val_split(labels, speakers)
+    tr, va, vspk = split_for(args.val, labels, speakers)
     model = FL.Floios(N_IN, N_CLASSES, tuple(args.widths), dropout=args.dropout, seed=args.seed).to(device)
     n_params = sum(p.numel() for p in model.parameters())
     opt = torch.optim.Adam(model.parameters(), lr=args.lr)
@@ -173,7 +203,8 @@ def train(args):
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr, total_steps=steps, pct_start=0.1)
     rng = rng_for(f"20261205:upsilon7alpha:shd-order:{args.seed}")
     record = {"args": vars(args), "device": str(device), "n_params": n_params, "T_steps": T,
-              "n_train": len(tr), "n_val": len(va), "init_resampled": [l.n_resampled for l in model.layers],
+              "n_train": len(tr), "n_val": len(va), "val_kind": args.val, "val_speakers": vspk,
+              "train_speakers": sorted(set(speakers[tr].tolist())), "init_resampled": [l.n_resampled for l in model.layers],
               "init_periods": periods_summary(model, args.dt_ms), "curve": []}
     fwd = lambda x: model(x, args.dt_ms)[0]
     if device.type == "cuda" and not args.no_graph:
@@ -227,7 +258,11 @@ def train(args):
         per_spk[int(sp)] = evaluate(model, ev_te, lab_te, idx, T, args.dt_ms, device)[0]
     record.update({"best_epoch": best[1], "best_val_acc": best[0], "test_acc": te_acc, "test_loss": te_loss,
                    "test_rates_hz": te_rates, "test_acc_per_speaker": per_spk,
-                   "test_speakers_unseen_in_train": sorted(set(spk_te.tolist()) - set(speakers.tolist())),
+                   "test_speakers_unseen_in_train": sorted(set(spk_te.tolist()) - set(speakers[tr].tolist())),
+                   "test_acc_unseen_speakers": evaluate(model, ev_te, lab_te, np.flatnonzero(
+                       ~np.isin(spk_te, speakers[tr])), T, args.dt_ms, device)[0],
+                   "test_acc_seen_speakers": evaluate(model, ev_te, lab_te, np.flatnonzero(
+                       np.isin(spk_te, speakers[tr])), T, args.dt_ms, device)[0],
                    "final_periods": periods_summary(model, args.dt_ms),
                    "final_periods_1ms": periods_summary(model, 1.0),
                    "wall_s": time.time() - t0,
@@ -252,7 +287,7 @@ def plegma(args):
     for dt in args.dts:
         if args.split == "val":
             ev, lab, spk, T = load("train", dt)
-            idx = val_split(lab, spk)[1]
+            idx = split_for(a.get("val", "random"), lab, spk)[1]
         else:
             ev, lab, _, T = load("test", dt)
             idx = np.arange(len(lab))
@@ -292,6 +327,8 @@ def main(argv=None):
     t.add_argument("--dropout", type=float, default=0.15)
     t.add_argument("--shift", type=int, default=0)
     t.add_argument("--seed", type=int, default=0)
+    t.add_argument("--val", choices=("speakers", "random"), default="speakers",
+                   help="validation = held-out speakers (default, Στεφ 15:12) or 10%% random (first run)")
     t.add_argument("--cpu", action="store_true")
     t.add_argument("--no-graph", action="store_true")
     g = sub.add_parser("plegma")

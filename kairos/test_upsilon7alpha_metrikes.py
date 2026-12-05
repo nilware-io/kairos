@@ -7,7 +7,12 @@ M2 the matching has maximum cardinality and minimum total |error| (brute force,
    scipy linear_sum_assignment); M3 artificially corrupted onsets (jitter,
    deletions, insertions) give the expected F and timing statistics;
 M4 R-value equals the vqwordseg formula; M5 empty-list conventions;
-M6 pooling (micro/macro).
+M6 pooling (micro/macro);
+M7 the 5 ms target (`stoxos_5ms`): latency estimated on a different set and
+   recovered (12 ms, and 30 ms beyond the 24 ms limit), judged median |error|
+   and robust sigma after the shift, F1@5 after vs raw; the same set or
+   overlapping ids are refused; a latency that differs between the sets shows
+   up as residual error (it is not re-estimated on the judged set).
 """
 
 import math
@@ -137,6 +142,46 @@ def test_m6_pool():
     assert (w["tp"], w["fp"], w["fn"]) == (2, 1, 1)
     assert abs(w["f_micro"] - 2 / 3) < 1e-12 and abs(w["f_macro"] - 0.75) < 1e-12
     print("M6 ok")
+
+
+def _detector(seed, n_files, latency_ms, jitter_ms, dele=0.1, ins=0.1):
+    rng = np.random.default_rng(seed)
+    out = []
+    for _ in range(n_files):
+        ref = np.sort(rng.uniform(0, 30, rng.poisson(8 * 30)))
+        ref = ref[np.r_[True, np.diff(ref) >= 0.030]]
+        keep = rng.random(len(ref)) >= dele
+        est = ref[keep] + latency_ms / 1000 + rng.normal(0, jitter_ms / 1000, keep.sum())
+        est = np.sort(np.concatenate([est, rng.uniform(0, 30, int(round(ins * len(ref))))]))
+        out.append((ref, est))
+    return out
+
+
+def test_m7_stoxos_5ms():
+    tune, judged = _detector(1, 40, 12.0, 2.0), _detector(2, 40, 12.0, 2.0)
+    r = M.stoxos_5ms(tune, judged)
+    assert abs(r["latency"]["latency_ms"] - 12.0) < 0.2 and r["latency"]["within_limit"], r["latency"]
+    t = r["judged"]["timing_after_latency"]
+    assert abs(t["median_ms"]) < 0.2 and 1.1 < t["median_abs_ms"] < 1.6 and 1.7 < t["robust_std_ms"] < 2.3, t
+    assert r["meets_target"]
+    assert r["judged"]["F1@5_after_latency"] > 0.85 and r["judged"]["F1@5_raw"] < 0.1, r["judged"]
+    # latency beyond the 24 ms limit: reported against the limit, the 5 ms reading is unaffected
+    r = M.stoxos_5ms(_detector(3, 40, 30.0, 2.0), _detector(4, 40, 30.0, 2.0))
+    assert abs(r["latency"]["latency_ms"] - 30.0) < 0.2 and not r["latency"]["within_limit"] and r["meets_target"]
+    # jitter 6 ms fails the target
+    r = M.stoxos_5ms(_detector(5, 40, 12.0, 6.0), _detector(6, 40, 12.0, 6.0))
+    assert not r["meets_target"] and r["judged"]["timing_after_latency"]["robust_std_ms"] > 5
+    # judged set with another latency: residual stays visible (no re-estimation on the judged set)
+    r = M.stoxos_5ms(_detector(7, 40, 12.0, 1.0), _detector(8, 40, 18.0, 1.0))
+    assert abs(r["judged"]["residual_median_ms"] - 6.0) < 0.3 and not r["meets_target"]
+    # the same set, or overlapping ids, is refused
+    for f in (lambda: M.stoxos_5ms(tune, tune), lambda: M.stoxos_5ms(tune, judged, ["a", "b"], ["b", "c"])):
+        try:
+            f()
+            raise AssertionError("accepted")
+        except ValueError:
+            pass
+    print("M7 ok")
 
 
 if __name__ == "__main__":

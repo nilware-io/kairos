@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Υ7Α cortex cell tests (CPU). Run: python test_upsilon7alpha_floios.py
 
-F1 Nyquist rule examples (§2.3); F2 resonance period formula against a
+F1 Nyquist rule examples (§2.3; (β) = ±2% of one step, also on the 1 ms grid); F2 resonance period formula against a
 simulated free response; F3 initial periods pass the rule on the 4 ms and
 1 ms grids; F4 ms time constants: sub-threshold response on a 4 ms and a
 1 ms grid agree; F5 LI readout matmul == loop; F6 boxcar surrogate;
@@ -24,7 +24,9 @@ import upsilon7alpha_floios as FL
 
 def test_f1_rule():
     cases = {7.0: "a", 20.0: "b", 50.0: "b", 18.0: "a", 45.0: "a", 30.0: "b", 100.0: "b", 100.07: "b", 8.0: "a", 2.0: "c", 1.0: "c", 5.0: "c",
-             67.0: None, 61.0: None, 13.0: None, 101.0: None, float("inf"): None}
+             67.5: None, 61.5: None, 13.5: None, 101.5: None, 67.03: None, float("inf"): None,
+             # (β) also on the 1 ms grid (Στεφ 15:12): whole ms +-0.02 ms are multiples of the 1 ms step
+             67.0: "b", 61.0: "b", 13.0: "b", 101.0: "b", 67.01: "b"}
     for p, want in cases.items():
         got = FL.nyquist_forbidden(p)
         assert (got is None and want is None) or (got is not None and got[0] == want), (p, got, want)

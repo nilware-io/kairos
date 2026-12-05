@@ -1,0 +1,801 @@
+{
+ "rule": {
+  "grid_db": [
+   2.6,
+   9.5,
+   0.1
+  ],
+  "max_music_sat_hsr": 0.05,
+  "speech_median_hsr_min": 100.0,
+  "saturated": "HSR rate > 0.9 x 200 sp/s",
+  "choice": "largest gain meeting both; else saturation bound wins (flagged)",
+  "fixed": "shd.md, 5/12 15:15, before the run"
+ },
+ "choice": {
+  "gain_db": 8.6,
+  "rule": "both",
+  "flag": null
+ },
+ "input_rms_dbfs_at_gain": -17.4,
+ "grid": [
+  {
+   "gain_db": 2.6,
+   "music_sat_hsr": 0.011904761904761904,
+   "music_sat_all": 0.003968253968253968,
+   "music_median_hsr": 127.98743438720703,
+   "speech_median_hsr": 108.37104797363281,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.03595238095238095,
+   "pooled_median_hsr": 113.49839782714844
+  },
+  {
+   "gain_db": 2.7,
+   "music_sat_hsr": 0.012023809523809523,
+   "music_sat_all": 0.004007936507936508,
+   "music_median_hsr": 128.28765869140625,
+   "speech_median_hsr": 108.6087532043457,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.03595238095238095,
+   "pooled_median_hsr": 113.75506591796875
+  },
+  {
+   "gain_db": 2.8,
+   "music_sat_hsr": 0.012261904761904762,
+   "music_sat_all": 0.004087301587301587,
+   "music_median_hsr": 128.58477783203125,
+   "speech_median_hsr": 108.83162307739258,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.03595238095238095,
+   "pooled_median_hsr": 113.97798919677734
+  },
+  {
+   "gain_db": 2.9,
+   "music_sat_hsr": 0.012380952380952381,
+   "music_sat_all": 0.004126984126984127,
+   "music_median_hsr": 128.91883850097656,
+   "speech_median_hsr": 109.06154251098633,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.03571428571428571,
+   "pooled_median_hsr": 114.2695541381836
+  },
+  {
+   "gain_db": 3.0,
+   "music_sat_hsr": 0.012380952380952381,
+   "music_sat_all": 0.004126984126984127,
+   "music_median_hsr": 129.22142791748047,
+   "speech_median_hsr": 109.29652786254883,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.035595238095238096,
+   "pooled_median_hsr": 114.51878356933594
+  },
+  {
+   "gain_db": 3.1,
+   "music_sat_hsr": 0.012976190476190476,
+   "music_sat_all": 0.004325396825396825,
+   "music_median_hsr": 129.54696655273438,
+   "speech_median_hsr": 109.53791809082031,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.035476190476190474,
+   "pooled_median_hsr": 114.77556991577148
+  },
+  {
+   "gain_db": 3.2,
+   "music_sat_hsr": 0.013214285714285715,
+   "music_sat_all": 0.004404761904761904,
+   "music_median_hsr": 129.92222595214844,
+   "speech_median_hsr": 109.77856826782227,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.03535714285714286,
+   "pooled_median_hsr": 114.99987030029297
+  },
+  {
+   "gain_db": 3.3,
+   "music_sat_hsr": 0.013333333333333334,
+   "music_sat_all": 0.0044444444444444444,
+   "music_median_hsr": 130.2282485961914,
+   "speech_median_hsr": 110.0008544921875,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.03535714285714286,
+   "pooled_median_hsr": 115.23170852661133
+  },
+  {
+   "gain_db": 3.4,
+   "music_sat_hsr": 0.013571428571428571,
+   "music_sat_all": 0.004523809523809524,
+   "music_median_hsr": 130.58072662353516,
+   "speech_median_hsr": 110.23236465454102,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.03511904761904762,
+   "pooled_median_hsr": 115.45834732055664
+  },
+  {
+   "gain_db": 3.5,
+   "music_sat_hsr": 0.01380952380952381,
+   "music_sat_all": 0.004603174603174603,
+   "music_median_hsr": 130.90352630615234,
+   "speech_median_hsr": 110.45199584960938,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.03511904761904762,
+   "pooled_median_hsr": 115.74162292480469
+  },
+  {
+   "gain_db": 3.6,
+   "music_sat_hsr": 0.014047619047619048,
+   "music_sat_all": 0.004682539682539682,
+   "music_median_hsr": 131.26214599609375,
+   "speech_median_hsr": 110.6796989440918,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.035,
+   "pooled_median_hsr": 115.99629974365234
+  },
+  {
+   "gain_db": 3.7,
+   "music_sat_hsr": 0.014404761904761905,
+   "music_sat_all": 0.0048015873015873015,
+   "music_median_hsr": 131.60552978515625,
+   "speech_median_hsr": 110.90549850463867,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.035,
+   "pooled_median_hsr": 116.22982025146484
+  },
+  {
+   "gain_db": 3.8,
+   "music_sat_hsr": 0.014642857142857143,
+   "music_sat_all": 0.004880952380952381,
+   "music_median_hsr": 131.9425506591797,
+   "speech_median_hsr": 111.1599235534668,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.034761904761904765,
+   "pooled_median_hsr": 116.47277069091797
+  },
+  {
+   "gain_db": 3.9,
+   "music_sat_hsr": 0.014642857142857143,
+   "music_sat_all": 0.004880952380952381,
+   "music_median_hsr": 132.27404022216797,
+   "speech_median_hsr": 111.38316345214844,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.034761904761904765,
+   "pooled_median_hsr": 116.71303176879883
+  },
+  {
+   "gain_db": 4.0,
+   "music_sat_hsr": 0.015119047619047619,
+   "music_sat_all": 0.005039682539682539,
+   "music_median_hsr": 132.56101989746094,
+   "speech_median_hsr": 111.61314010620117,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.034761904761904765,
+   "pooled_median_hsr": 116.99553680419922
+  },
+  {
+   "gain_db": 4.1,
+   "music_sat_hsr": 0.015119047619047619,
+   "music_sat_all": 0.005039682539682539,
+   "music_median_hsr": 132.8527069091797,
+   "speech_median_hsr": 111.84652328491211,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.034761904761904765,
+   "pooled_median_hsr": 117.23114013671875
+  },
+  {
+   "gain_db": 4.2,
+   "music_sat_hsr": 0.015595238095238096,
+   "music_sat_all": 0.005198412698412699,
+   "music_median_hsr": 133.17404174804688,
+   "speech_median_hsr": 112.08929824829102,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.034761904761904765,
+   "pooled_median_hsr": 117.48196411132812
+  },
+  {
+   "gain_db": 4.3,
+   "music_sat_hsr": 0.01619047619047619,
+   "music_sat_all": 0.005396825396825397,
+   "music_median_hsr": 133.50678253173828,
+   "speech_median_hsr": 112.35604095458984,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.03464285714285714,
+   "pooled_median_hsr": 117.74440002441406
+  },
+  {
+   "gain_db": 4.4,
+   "music_sat_hsr": 0.016547619047619047,
+   "music_sat_all": 0.005515873015873016,
+   "music_median_hsr": 133.8071060180664,
+   "speech_median_hsr": 112.60756301879883,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.034523809523809526,
+   "pooled_median_hsr": 118.00585556030273
+  },
+  {
+   "gain_db": 4.5,
+   "music_sat_hsr": 0.016904761904761905,
+   "music_sat_all": 0.005634920634920635,
+   "music_median_hsr": 134.1130142211914,
+   "speech_median_hsr": 112.84009170532227,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.033928571428571426,
+   "pooled_median_hsr": 118.26887512207031
+  },
+  {
+   "gain_db": 4.6,
+   "music_sat_hsr": 0.017380952380952382,
+   "music_sat_all": 0.0057936507936507935,
+   "music_median_hsr": 134.44056701660156,
+   "speech_median_hsr": 113.09146499633789,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.03380952380952381,
+   "pooled_median_hsr": 118.53901290893555
+  },
+  {
+   "gain_db": 4.7,
+   "music_sat_hsr": 0.018095238095238095,
+   "music_sat_all": 0.006031746031746032,
+   "music_median_hsr": 134.72348022460938,
+   "speech_median_hsr": 113.34272766113281,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.03369047619047619,
+   "pooled_median_hsr": 118.792724609375
+  },
+  {
+   "gain_db": 4.8,
+   "music_sat_hsr": 0.01869047619047619,
+   "music_sat_all": 0.00623015873015873,
+   "music_median_hsr": 135.02252960205078,
+   "speech_median_hsr": 113.5947265625,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.033452380952380956,
+   "pooled_median_hsr": 119.05144119262695
+  },
+  {
+   "gain_db": 4.9,
+   "music_sat_hsr": 0.01892857142857143,
+   "music_sat_all": 0.006309523809523809,
+   "music_median_hsr": 135.34210205078125,
+   "speech_median_hsr": 113.85578536987305,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.033452380952380956,
+   "pooled_median_hsr": 119.2824478149414
+  },
+  {
+   "gain_db": 5.0,
+   "music_sat_hsr": 0.019285714285714285,
+   "music_sat_all": 0.0064285714285714285,
+   "music_median_hsr": 135.63155364990234,
+   "speech_median_hsr": 114.07006072998047,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.03333333333333333,
+   "pooled_median_hsr": 119.52545928955078
+  },
+  {
+   "gain_db": 5.1,
+   "music_sat_hsr": 0.01988095238095238,
+   "music_sat_all": 0.006626984126984127,
+   "music_median_hsr": 135.93455505371094,
+   "speech_median_hsr": 114.31822967529297,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.03333333333333333,
+   "pooled_median_hsr": 119.77044677734375
+  },
+  {
+   "gain_db": 5.2,
+   "music_sat_hsr": 0.02,
+   "music_sat_all": 0.006666666666666667,
+   "music_median_hsr": 136.246337890625,
+   "speech_median_hsr": 114.5548210144043,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.033095238095238094,
+   "pooled_median_hsr": 120.01194381713867
+  },
+  {
+   "gain_db": 5.3,
+   "music_sat_hsr": 0.020476190476190478,
+   "music_sat_all": 0.006825396825396826,
+   "music_median_hsr": 136.54286193847656,
+   "speech_median_hsr": 114.80797576904297,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.03273809523809524,
+   "pooled_median_hsr": 120.27429580688477
+  },
+  {
+   "gain_db": 5.4,
+   "music_sat_hsr": 0.020714285714285713,
+   "music_sat_all": 0.006904761904761905,
+   "music_median_hsr": 136.8438491821289,
+   "speech_median_hsr": 115.0583724975586,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.03273809523809524,
+   "pooled_median_hsr": 120.52078628540039
+  },
+  {
+   "gain_db": 5.5,
+   "music_sat_hsr": 0.02214285714285714,
+   "music_sat_all": 0.007380952380952381,
+   "music_median_hsr": 137.15547943115234,
+   "speech_median_hsr": 115.3140983581543,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.0325,
+   "pooled_median_hsr": 120.74288558959961
+  },
+  {
+   "gain_db": 5.6,
+   "music_sat_hsr": 0.022857142857142857,
+   "music_sat_all": 0.007619047619047619,
+   "music_median_hsr": 137.4787139892578,
+   "speech_median_hsr": 115.54451751708984,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.03238095238095238,
+   "pooled_median_hsr": 120.98294830322266
+  },
+  {
+   "gain_db": 5.7,
+   "music_sat_hsr": 0.023214285714285715,
+   "music_sat_all": 0.007738095238095238,
+   "music_median_hsr": 137.75828552246094,
+   "speech_median_hsr": 115.77915573120117,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.03226190476190476,
+   "pooled_median_hsr": 121.24135971069336
+  },
+  {
+   "gain_db": 5.8,
+   "music_sat_hsr": 0.024285714285714285,
+   "music_sat_all": 0.008095238095238095,
+   "music_median_hsr": 138.09545135498047,
+   "speech_median_hsr": 116.02024459838867,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.03226190476190476,
+   "pooled_median_hsr": 121.53453826904297
+  },
+  {
+   "gain_db": 5.9,
+   "music_sat_hsr": 0.02511904761904762,
+   "music_sat_all": 0.008373015873015872,
+   "music_median_hsr": 138.4209213256836,
+   "speech_median_hsr": 116.27931213378906,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.032023809523809524,
+   "pooled_median_hsr": 121.78664016723633
+  },
+  {
+   "gain_db": 6.0,
+   "music_sat_hsr": 0.02642857142857143,
+   "music_sat_all": 0.008809523809523809,
+   "music_median_hsr": 138.7550811767578,
+   "speech_median_hsr": 116.52791595458984,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.032023809523809524,
+   "pooled_median_hsr": 122.0449333190918
+  },
+  {
+   "gain_db": 6.1,
+   "music_sat_hsr": 0.02738095238095238,
+   "music_sat_all": 0.009126984126984128,
+   "music_median_hsr": 139.06141662597656,
+   "speech_median_hsr": 116.7532844543457,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.032023809523809524,
+   "pooled_median_hsr": 122.25181198120117
+  },
+  {
+   "gain_db": 6.2,
+   "music_sat_hsr": 0.02857142857142857,
+   "music_sat_all": 0.009523809523809525,
+   "music_median_hsr": 139.37476348876953,
+   "speech_median_hsr": 116.99060821533203,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.032023809523809524,
+   "pooled_median_hsr": 122.5466079711914
+  },
+  {
+   "gain_db": 6.3,
+   "music_sat_hsr": 0.029285714285714286,
+   "music_sat_all": 0.009761904761904762,
+   "music_median_hsr": 139.68699645996094,
+   "speech_median_hsr": 117.23609161376953,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.032023809523809524,
+   "pooled_median_hsr": 122.82543182373047
+  },
+  {
+   "gain_db": 6.4,
+   "music_sat_hsr": 0.02988095238095238,
+   "music_sat_all": 0.009960317460317461,
+   "music_median_hsr": 140.00354766845703,
+   "speech_median_hsr": 117.48411178588867,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.03190476190476191,
+   "pooled_median_hsr": 123.11724090576172
+  },
+  {
+   "gain_db": 6.5,
+   "music_sat_hsr": 0.030833333333333334,
+   "music_sat_all": 0.010277777777777778,
+   "music_median_hsr": 140.3328857421875,
+   "speech_median_hsr": 117.70340347290039,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.031785714285714285,
+   "pooled_median_hsr": 123.38772964477539
+  },
+  {
+   "gain_db": 6.6,
+   "music_sat_hsr": 0.03142857142857143,
+   "music_sat_all": 0.010476190476190476,
+   "music_median_hsr": 140.67373657226562,
+   "speech_median_hsr": 117.9433364868164,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.031785714285714285,
+   "pooled_median_hsr": 123.65425109863281
+  },
+  {
+   "gain_db": 6.7,
+   "music_sat_hsr": 0.032023809523809524,
+   "music_sat_all": 0.010674603174603175,
+   "music_median_hsr": 140.98313903808594,
+   "speech_median_hsr": 118.16711044311523,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.03154761904761905,
+   "pooled_median_hsr": 123.90770721435547
+  },
+  {
+   "gain_db": 6.8,
+   "music_sat_hsr": 0.0325,
+   "music_sat_all": 0.010833333333333334,
+   "music_median_hsr": 141.29907989501953,
+   "speech_median_hsr": 118.41977310180664,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.03130952380952381,
+   "pooled_median_hsr": 124.15732955932617
+  },
+  {
+   "gain_db": 6.9,
+   "music_sat_hsr": 0.033095238095238094,
+   "music_sat_all": 0.011031746031746031,
+   "music_median_hsr": 141.64869689941406,
+   "speech_median_hsr": 118.64439010620117,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.03130952380952381,
+   "pooled_median_hsr": 124.40907287597656
+  },
+  {
+   "gain_db": 7.0,
+   "music_sat_hsr": 0.03357142857142857,
+   "music_sat_all": 0.01119047619047619,
+   "music_median_hsr": 141.98257446289062,
+   "speech_median_hsr": 118.8813247680664,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.031190476190476192,
+   "pooled_median_hsr": 124.66542434692383
+  },
+  {
+   "gain_db": 7.1,
+   "music_sat_hsr": 0.034166666666666665,
+   "music_sat_all": 0.01138888888888889,
+   "music_median_hsr": 142.2713165283203,
+   "speech_median_hsr": 119.11652374267578,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.031071428571428573,
+   "pooled_median_hsr": 124.92040252685547
+  },
+  {
+   "gain_db": 7.2,
+   "music_sat_hsr": 0.035,
+   "music_sat_all": 0.011666666666666667,
+   "music_median_hsr": 142.602294921875,
+   "speech_median_hsr": 119.32489013671875,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.031071428571428573,
+   "pooled_median_hsr": 125.15174865722656
+  },
+  {
+   "gain_db": 7.3,
+   "music_sat_hsr": 0.035833333333333335,
+   "music_sat_all": 0.011944444444444445,
+   "music_median_hsr": 142.93915557861328,
+   "speech_median_hsr": 119.54556274414062,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.031071428571428573,
+   "pooled_median_hsr": 125.40384674072266
+  },
+  {
+   "gain_db": 7.4,
+   "music_sat_hsr": 0.037142857142857144,
+   "music_sat_all": 0.012380952380952381,
+   "music_median_hsr": 143.2740936279297,
+   "speech_median_hsr": 119.8228988647461,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.030952380952380953,
+   "pooled_median_hsr": 125.6851577758789
+  },
+  {
+   "gain_db": 7.5,
+   "music_sat_hsr": 0.03833333333333333,
+   "music_sat_all": 0.012777777777777779,
+   "music_median_hsr": 143.577880859375,
+   "speech_median_hsr": 120.0562515258789,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.030952380952380953,
+   "pooled_median_hsr": 125.98759078979492
+  },
+  {
+   "gain_db": 7.6,
+   "music_sat_hsr": 0.039523809523809524,
+   "music_sat_all": 0.013174603174603174,
+   "music_median_hsr": 143.88927459716797,
+   "speech_median_hsr": 120.29727935791016,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.030833333333333334,
+   "pooled_median_hsr": 126.23900604248047
+  },
+  {
+   "gain_db": 7.7,
+   "music_sat_hsr": 0.04011904761904762,
+   "music_sat_all": 0.013373015873015873,
+   "music_median_hsr": 144.19529724121094,
+   "speech_median_hsr": 120.53734588623047,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.030833333333333334,
+   "pooled_median_hsr": 126.49844360351562
+  },
+  {
+   "gain_db": 7.8,
+   "music_sat_hsr": 0.04119047619047619,
+   "music_sat_all": 0.01373015873015873,
+   "music_median_hsr": 144.49063873291016,
+   "speech_median_hsr": 120.76247024536133,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.030833333333333334,
+   "pooled_median_hsr": 126.76324081420898
+  },
+  {
+   "gain_db": 7.9,
+   "music_sat_hsr": 0.0425,
+   "music_sat_all": 0.014166666666666666,
+   "music_median_hsr": 144.79461669921875,
+   "speech_median_hsr": 120.9850845336914,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.030833333333333334,
+   "pooled_median_hsr": 127.03209686279297
+  },
+  {
+   "gain_db": 8.0,
+   "music_sat_hsr": 0.043095238095238096,
+   "music_sat_all": 0.014365079365079365,
+   "music_median_hsr": 145.11576080322266,
+   "speech_median_hsr": 121.23466110229492,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.030595238095238095,
+   "pooled_median_hsr": 127.31493759155273
+  },
+  {
+   "gain_db": 8.1,
+   "music_sat_hsr": 0.044404761904761905,
+   "music_sat_all": 0.014801587301587302,
+   "music_median_hsr": 145.42733001708984,
+   "speech_median_hsr": 121.4732780456543,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.030476190476190476,
+   "pooled_median_hsr": 127.5549545288086
+  },
+  {
+   "gain_db": 8.2,
+   "music_sat_hsr": 0.045714285714285714,
+   "music_sat_all": 0.015238095238095238,
+   "music_median_hsr": 145.78883361816406,
+   "speech_median_hsr": 121.72281265258789,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.030357142857142857,
+   "pooled_median_hsr": 127.81295013427734
+  },
+  {
+   "gain_db": 8.3,
+   "music_sat_hsr": 0.046785714285714285,
+   "music_sat_all": 0.015595238095238096,
+   "music_median_hsr": 146.12994384765625,
+   "speech_median_hsr": 121.96940994262695,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.030357142857142857,
+   "pooled_median_hsr": 128.08360290527344
+  },
+  {
+   "gain_db": 8.4,
+   "music_sat_hsr": 0.047619047619047616,
+   "music_sat_all": 0.015873015873015872,
+   "music_median_hsr": 146.44442749023438,
+   "speech_median_hsr": 122.20857238769531,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.030238095238095238,
+   "pooled_median_hsr": 128.35829162597656
+  },
+  {
+   "gain_db": 8.5,
+   "music_sat_hsr": 0.04904761904761905,
+   "music_sat_all": 0.01634920634920635,
+   "music_median_hsr": 146.73079681396484,
+   "speech_median_hsr": 122.46567153930664,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.03,
+   "pooled_median_hsr": 128.6712646484375
+  },
+  {
+   "gain_db": 8.6,
+   "music_sat_hsr": 0.049523809523809526,
+   "music_sat_all": 0.01650793650793651,
+   "music_median_hsr": 146.998046875,
+   "speech_median_hsr": 122.69268035888672,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.02976190476190476,
+   "pooled_median_hsr": 128.9198455810547
+  },
+  {
+   "gain_db": 8.7,
+   "music_sat_hsr": 0.05071428571428571,
+   "music_sat_all": 0.016904761904761905,
+   "music_median_hsr": 147.2984161376953,
+   "speech_median_hsr": 122.95980834960938,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.02976190476190476,
+   "pooled_median_hsr": 129.17257690429688
+  },
+  {
+   "gain_db": 8.8,
+   "music_sat_hsr": 0.0530952380952381,
+   "music_sat_all": 0.0176984126984127,
+   "music_median_hsr": 147.59422302246094,
+   "speech_median_hsr": 123.21870803833008,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.029404761904761906,
+   "pooled_median_hsr": 129.43256378173828
+  },
+  {
+   "gain_db": 8.9,
+   "music_sat_hsr": 0.054285714285714284,
+   "music_sat_all": 0.018095238095238095,
+   "music_median_hsr": 147.89198303222656,
+   "speech_median_hsr": 123.46021270751953,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.029047619047619048,
+   "pooled_median_hsr": 129.7028045654297
+  },
+  {
+   "gain_db": 9.0,
+   "music_sat_hsr": 0.05630952380952381,
+   "music_sat_all": 0.01876984126984127,
+   "music_median_hsr": 148.19578552246094,
+   "speech_median_hsr": 123.70980834960938,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.029047619047619048,
+   "pooled_median_hsr": 129.95433044433594
+  },
+  {
+   "gain_db": 9.1,
+   "music_sat_hsr": 0.05785714285714286,
+   "music_sat_all": 0.019285714285714285,
+   "music_median_hsr": 148.4362564086914,
+   "speech_median_hsr": 123.94758224487305,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.029047619047619048,
+   "pooled_median_hsr": 130.2027130126953
+  },
+  {
+   "gain_db": 9.2,
+   "music_sat_hsr": 0.05964285714285714,
+   "music_sat_all": 0.01988095238095238,
+   "music_median_hsr": 148.74073028564453,
+   "speech_median_hsr": 124.19413375854492,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.029047619047619048,
+   "pooled_median_hsr": 130.4671401977539
+  },
+  {
+   "gain_db": 9.3,
+   "music_sat_hsr": 0.06035714285714286,
+   "music_sat_all": 0.02011904761904762,
+   "music_median_hsr": 149.03945922851562,
+   "speech_median_hsr": 124.43305969238281,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.02892857142857143,
+   "pooled_median_hsr": 130.71810150146484
+  },
+  {
+   "gain_db": 9.4,
+   "music_sat_hsr": 0.06166666666666667,
+   "music_sat_all": 0.020555555555555556,
+   "music_median_hsr": 149.35808563232422,
+   "speech_median_hsr": 124.68703842163086,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.02869047619047619,
+   "pooled_median_hsr": 130.9654083251953
+  },
+  {
+   "gain_db": 9.5,
+   "music_sat_hsr": 0.06357142857142857,
+   "music_sat_all": 0.02119047619047619,
+   "music_median_hsr": 149.6533203125,
+   "speech_median_hsr": 124.93344116210938,
+   "speech_sat_hsr": 0.0,
+   "speech_rest_hsr": 0.02857142857142857,
+   "pooled_median_hsr": 131.2033462524414
+  }
+ ],
+ "at_gain": {
+  "speech": {
+   "median_hsr": 122.69268035888672,
+   "mean_hsr": 114.77514782723927,
+   "frac_saturated": 0.0,
+   "frac_rest": 0.021666666666666667,
+   "frac_saturated_per_class": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "frac_rest_per_class": [
+    0.02976190476190476,
+    0.018214285714285714,
+    0.017023809523809524
+   ],
+   "median_rate_per_class": [
+    122.69268035888672,
+    53.32985196794783,
+    19.7457914352417
+   ]
+  },
+  "music": {
+   "median_hsr": 146.998046875,
+   "mean_hsr": 137.04301006680444,
+   "frac_saturated": 0.01650793650793651,
+   "frac_rest": 0.015158730158730158,
+   "frac_saturated_per_class": [
+    0.049523809523809526,
+    0.0,
+    0.0
+   ],
+   "frac_rest_per_class": [
+    0.016666666666666666,
+    0.014523809523809524,
+    0.014285714285714285
+   ],
+   "median_rate_per_class": [
+    146.998046875,
+    58.790691920689184,
+    17.3491792678833
+   ]
+  },
+  "synth_descriptive": {
+   "median_hsr": 78.92899322509766,
+   "mean_hsr": 79.22923101515997,
+   "frac_saturated": 0.0,
+   "frac_rest": 0.012857142857142857,
+   "frac_saturated_per_class": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "frac_rest_per_class": [
+    0.030357142857142857,
+    0.004642857142857143,
+    0.0035714285714285713
+   ],
+   "median_rate_per_class": [
+    78.92899322509766,
+    27.523439952305388,
+    11.166165828704834
+   ]
+  }
+ },
+ "counts": {
+  "speech": 100,
+  "music": 100,
+  "synth": 100
+ },
+ "B_holdout_excluded": 25,
+ "clip_rms_dbfs": -26.0,
+ "warmup_s": 0.5,
+ "load_s": 14.597206592559814,
+ "gain_db_if_domain_alone_target125": {
+  "speech": 9.51171875,
+  "music": 1.69921875
+ },
+ "wall_s": 470.41997933387756
+}

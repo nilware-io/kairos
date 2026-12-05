@@ -21,6 +21,18 @@ Empty conventions follow mir_eval: if either list is empty, P = R = F = 0.
 
 `synolo` pools files: TP/FP/FN summed (micro F) and the mean of per-file F
 (macro, the MIREX convention), plus pooled timing errors.
+
+The 5 ms target (Στεφ 10:29; reading decided 5/12/2026 15:12), `stoxos_5ms`:
+  * a constant detection latency L is estimated (`ektimisi_kathysterisis`) on a
+    DIFFERENT set of files (tuning) from the one judged: median signed error
+    of the pairs matched within +-LATENCY_WINDOW_MS, iterated (shift, re-match)
+    until it settles; the function refuses the same set, or overlapping ids;
+  * on the judged set every estimate is shifted by -L, matched again at
+    TIMING_WINDOW_MS, and the target is median |error| <= 5 ms AND robust
+    sigma (1.4826 x MAD) <= 5 ms;
+  * L itself is reported separately and checked against the 24 ms detection
+    latency limit (it counts against that limit, not against the 5 ms);
+  * F1@5 is reported alongside (after the shift, and raw), with F1@20.
 """
 
 from __future__ import annotations
@@ -32,6 +44,9 @@ import numpy as np
 
 WINDOWS_MS = (5.0, 20.0, 25.0, 50.0)
 TIMING_WINDOW_MS = 50.0
+STOXOS_MS = 5.0                  # timing target (median |error| and robust sigma)
+LATENCY_LIMIT_MS = 24.0          # detection latency limit (separate from the 5 ms target)
+LATENCY_WINDOW_MS = 50.0         # matching window for the latency estimate
 
 
 def _hit_ranges(ref: np.ndarray, est: np.ndarray, w: float):
@@ -165,6 +180,66 @@ def synolo(per_file: list) -> dict:
                              "rvalue_micro": rvalue(r, nr, ne)}
     out["timing"] = timing_stats(np.concatenate([d["_err_s"] for d in per_file]) if per_file else np.zeros(0))
     return out
+
+
+def _pairs_err(files, shift_s: float, window_ms: float) -> np.ndarray:
+    errs = []
+    for ref, est in files:
+        ref = np.asarray(ref, np.float64).reshape(-1)
+        est = np.asarray(est, np.float64).reshape(-1) - shift_s
+        ri, ei = antistoixisi(ref, est, window_ms / 1000.0)
+        errs.append(est[ei] - ref[ri])
+    return np.concatenate(errs) if errs else np.zeros(0)
+
+
+def ektimisi_kathysterisis(files, window_ms: float = LATENCY_WINDOW_MS, max_iter: int = 20) -> dict:
+    """Constant detection latency (ms) from a tuning set: files = [(ref, est), ...] in seconds.
+    Median signed error (est - ref) of matched pairs; iterated with the estimates shifted by the
+    current value and re-matched, so a latency near the window edge is centred."""
+    L, it = 0.0, 0
+    for it in range(1, max_iter + 1):
+        e = _pairs_err(files, L, window_ms)
+        if len(e) == 0:
+            return {"latency_ms": None, "n_pairs": 0, "n_files": len(files), "iterations": it, "window_ms": window_ms}
+        new = L + float(np.median(e))
+        done = abs(new - L) < 1e-7
+        L = new
+        if done:
+            break
+    return {"latency_ms": L * 1000.0, "n_pairs": int(len(e)), "n_files": len(files), "iterations": it,
+            "window_ms": window_ms}
+
+
+def stoxos_5ms(tune, judged, tune_ids=None, judged_ids=None, target_ms: float = STOXOS_MS,
+               latency_limit_ms: float = LATENCY_LIMIT_MS) -> dict:
+    """The 5 ms target. tune, judged: lists of (ref, est) in seconds, different file sets.
+    Latency from `tune`; judged metrics after subtracting it; latency reported separately."""
+    if tune is judged:
+        raise ValueError("the latency must be estimated on a different set from the one judged")
+    if tune_ids is not None and judged_ids is not None and set(tune_ids) & set(judged_ids):
+        raise ValueError("tuning and judged sets share files")
+    lat = ektimisi_kathysterisis(tune)
+    if lat["latency_ms"] is None:
+        raise ValueError("no matched pairs in the tuning set")
+    L = lat["latency_ms"] / 1000.0
+    shifted = [(r, np.asarray(e, np.float64) - L) for r, e in judged]
+    corr = synolo([metra(r, e) for r, e in shifted]) if judged else None
+    raw = synolo([metra(r, e) for r, e in judged]) if judged else None
+    t = corr["timing"] if corr else timing_stats(np.zeros(0))
+    meets = (t["n"] > 0 and t["median_abs_ms"] <= target_ms and t["robust_std_ms"] <= target_ms)
+    return {"latency": {**lat, "estimated_on": "tuning set (not the judged set)",
+                        "limit_ms": latency_limit_ms,
+                        "within_limit": bool(lat["latency_ms"] <= latency_limit_ms)},
+            "judged": {"n_files": len(judged), "timing_after_latency": t,
+                       "residual_median_ms": t["median_ms"],
+                       "F1@5_after_latency": corr["windows"]["5"]["f_micro"] if corr else None,
+                       "F1@20_after_latency": corr["windows"]["20"]["f_micro"] if corr else None,
+                       "F1@5_raw": raw["windows"]["5"]["f_micro"] if raw else None,
+                       "F1@20_raw": raw["windows"]["20"]["f_micro"] if raw else None},
+            "target_ms": target_ms,
+            "meets_target": bool(meets),
+            "rule": "median |error| <= target and robust sigma <= target, after subtracting the latency "
+                    "estimated on the tuning set; latency counts against the 24 ms limit, not here"}
 
 
 def gia_json(d: dict) -> dict:

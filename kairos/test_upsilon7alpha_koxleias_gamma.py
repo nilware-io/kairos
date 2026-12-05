@@ -6,9 +6,11 @@ G1 design: 84 channels = CARFAC poles, unit gain at cf, tails of the truncated I
 G2 Σ0 (κ): GPU float32 streaming (blocks 128, 480, 4096; random call sizes)
    vs CPU float64 whole-signal reference, 20 synthetic signals, < 1e-3 relative.
 G3 Σ0 (μ) equivalence: streaming in random call sizes vs one whole-signal call
-   on the same device and partition (float64: < 1e-10; float32: < 1e-4 up to 90 dB SPL).
-   The (μ) criterion is < 1e-4; the 1e-3 bound for the float32 100 dB mixture and
-   for block 128 vs 4096 is a session relaxation, pending Στεφ (gamma.md §5).
+   on the same device and partition. The (μ) criterion < 1e-4 applies to float64
+   only (Στεφ 5/12/2026 15:12); float64 is held to < 1e-10 here. float32 is
+   reported (1-2e-4 at 100 dB accepted); its bounds below (< 1e-4 up to 90 dB,
+   < 1e-3 for the 100 dB mixture and block 128 vs 4096) are regression guards,
+   not the criterion.
 G1b silence gives exactly the spontaneous rates; level of the IHC output for tones at cf.
 G8 womb cutoff change: rejected inside a partial block, exact on block boundaries
    reached by odd call sizes.
@@ -198,7 +200,8 @@ def g3_stream_vs_whole():
     float64 on the GPU checks the state handling (must be round-off only,
     < 1e-10); float32 differs by GPU round-off, because batched FFT/GEMM
     kernels change with the number of blocks per call (reported per signal;
-    < 1e-4 required for signals up to 90 dB SPL, < 1e-3 for the 100 dB mixture)."""
+    the < 1e-4 criterion is float64 only, Στεφ 15:12; the float32 bounds
+    < 1e-4 up to 90 dB SPL and < 1e-3 for the 100 dB mixture are regression guards)."""
     sig = signals()
     f64 = max(rel_err(stream(x, b, splits_seed=f"g3d:{n}:{b}", dtype=torch.float64), stream(x, b, dtype=torch.float64))
               for n, x in sig.items() for b in (128, 480))

@@ -1,9 +1,408 @@
 {
  "rules": {
   "alpha_tol": 0.2,
-  "beta_tol": 0.02
+  "beta_tol": 0.02,
+  "beta_of": "one grid step (Στεφ 5/12 15:12)",
+  "decided_variant": "step"
  },
  "variants": {
+  "step": {
+   "now": {
+    "grids_ms": {
+     "nerve": 4.0,
+     "lm": 10.0,
+     "synthetic": 25.0
+    },
+    "rows": [
+     {
+      "name": "y6phi_time_rope_0.05s",
+      "value_ms": 50.0,
+      "discretised_ms": 50.0,
+      "kind": "period",
+      "status": "decided",
+      "exempt": "frozen Υ6Φ models (§2.3 exception)",
+      "violations": [
+       "β: 50 ms ≈ 5 x 10 ms",
+       "α: 50 ms in [40, 60] (2 x 25 ms)",
+       "β: 50 ms ≈ 2 x 25 ms",
+       "γ: 50 ms <= 2 x 25 ms"
+      ],
+      "ok": false
+     },
+     {
+      "name": "y6phi_time_rope_0.13s",
+      "value_ms": 130.0,
+      "discretised_ms": 130.0,
+      "kind": "period",
+      "status": "decided",
+      "exempt": "frozen Υ6Φ models (§2.3 exception)",
+      "violations": [
+       "β: 130 ms ≈ 13 x 10 ms"
+      ],
+      "ok": false
+     },
+     {
+      "name": "y6phi_time_rope_0.36s",
+      "value_ms": 360.0,
+      "discretised_ms": 360.0,
+      "kind": "period",
+      "status": "decided",
+      "exempt": "frozen Υ6Φ models (§2.3 exception)",
+      "violations": [
+       "β: 360 ms ≈ 90 x 4 ms",
+       "β: 360 ms ≈ 36 x 10 ms"
+      ],
+      "ok": false
+     },
+     {
+      "name": "y6phi_time_rope_0.97s",
+      "value_ms": 970.0,
+      "discretised_ms": 970.0,
+      "kind": "period",
+      "status": "decided",
+      "exempt": "frozen Υ6Φ models (§2.3 exception)",
+      "violations": [
+       "β: 970 ms ≈ 97 x 10 ms"
+      ],
+      "ok": false
+     },
+     {
+      "name": "y6phi_time_rope_2.6s",
+      "value_ms": 2600.0,
+      "discretised_ms": 2600.0,
+      "kind": "period",
+      "status": "decided",
+      "exempt": "frozen Υ6Φ models (§2.3 exception)",
+      "violations": [
+       "β: 2600 ms ≈ 650 x 4 ms",
+       "β: 2600 ms ≈ 260 x 10 ms",
+       "β: 2600 ms ≈ 104 x 25 ms"
+      ],
+      "ok": false
+     },
+     {
+      "name": "y6phi_time_rope_7s",
+      "value_ms": 7000.0,
+      "discretised_ms": 7000.0,
+      "kind": "period",
+      "status": "decided",
+      "exempt": "frozen Υ6Φ models (§2.3 exception)",
+      "violations": [
+       "β: 7000 ms ≈ 1750 x 4 ms",
+       "β: 7000 ms ≈ 700 x 10 ms",
+       "β: 7000 ms ≈ 280 x 25 ms"
+      ],
+      "ok": false
+     },
+     {
+      "name": "y6phi_time_rope_19s",
+      "value_ms": 19000.0,
+      "discretised_ms": 19000.0,
+      "kind": "period",
+      "status": "decided",
+      "exempt": "frozen Υ6Φ models (§2.3 exception)",
+      "violations": [
+       "β: 19000 ms ≈ 4750 x 4 ms",
+       "β: 19000 ms ≈ 1900 x 10 ms",
+       "β: 19000 ms ≈ 760 x 25 ms"
+      ],
+      "ok": false
+     },
+     {
+      "name": "y6phi_time_rope_50s",
+      "value_ms": 50000.0,
+      "discretised_ms": 50000.0,
+      "kind": "period",
+      "status": "decided",
+      "exempt": "frozen Υ6Φ models (§2.3 exception)",
+      "violations": [
+       "β: 50000 ms ≈ 12500 x 4 ms",
+       "β: 50000 ms ≈ 5000 x 10 ms",
+       "β: 50000 ms ≈ 2000 x 25 ms"
+      ],
+      "ok": false
+     },
+     {
+      "name": "sigma2_fastest_time_period",
+      "value_ms": 67.0,
+      "discretised_ms": 67.0,
+      "kind": "period",
+      "status": "proposal",
+      "exempt": "",
+      "violations": [],
+      "ok": true
+     },
+     {
+      "name": "sigma3_slow_time_period",
+      "value_ms": 134000.0,
+      "discretised_ms": 134000.0,
+      "kind": "period",
+      "status": "proposal",
+      "exempt": "",
+      "violations": [
+       "β: 134000 ms ≈ 33500 x 4 ms",
+       "β: 134000 ms ≈ 13400 x 10 ms",
+       "β: 134000 ms ≈ 5360 x 25 ms"
+      ],
+      "ok": false
+     },
+     {
+      "name": "sigma4_rns_modulus_801_ticks",
+      "value_ms": 50.0625,
+      "discretised_ms": 50.0625,
+      "kind": "period",
+      "status": "proposal",
+      "exempt": "",
+      "violations": [
+       "β: 50.0625 ms ≈ 5 x 10 ms",
+       "α: 50.0625 ms in [40, 60] (2 x 25 ms)",
+       "β: 50.0625 ms ≈ 2 x 25 ms"
+      ],
+      "ok": false
+     },
+     {
+      "name": "refractory",
+      "value_ms": 28.0,
+      "discretised_ms": 28.0,
+      "kind": "steps",
+      "status": "decided",
+      "exempt": "",
+      "violations": [],
+      "ok": true
+     },
+     {
+      "name": "horizon_1",
+      "value_ms": 4.0,
+      "discretised_ms": 4.0,
+      "kind": "steps",
+      "status": "decided",
+      "exempt": "",
+      "violations": [],
+      "ok": true
+     },
+     {
+      "name": "horizon_2",
+      "value_ms": 12.0,
+      "discretised_ms": 12.0,
+      "kind": "steps",
+      "status": "decided",
+      "exempt": "",
+      "violations": [],
+      "ok": true
+     },
+     {
+      "name": "horizon_3",
+      "value_ms": 28.0,
+      "discretised_ms": 28.0,
+      "kind": "steps",
+      "status": "decided",
+      "exempt": "",
+      "violations": [],
+      "ok": true
+     }
+    ]
+   },
+   "1ms": {
+    "grids_ms": {
+     "nerve": 1.0,
+     "lm": 10.0,
+     "synthetic": 25.0
+    },
+    "rows": [
+     {
+      "name": "y6phi_time_rope_0.05s",
+      "value_ms": 50.0,
+      "discretised_ms": 50.0,
+      "kind": "period",
+      "status": "decided",
+      "exempt": "frozen Υ6Φ models (§2.3 exception)",
+      "violations": [
+       "β: 50 ms ≈ 50 x 1 ms",
+       "β: 50 ms ≈ 5 x 10 ms",
+       "α: 50 ms in [40, 60] (2 x 25 ms)",
+       "β: 50 ms ≈ 2 x 25 ms",
+       "γ: 50 ms <= 2 x 25 ms"
+      ],
+      "ok": false
+     },
+     {
+      "name": "y6phi_time_rope_0.13s",
+      "value_ms": 130.0,
+      "discretised_ms": 130.0,
+      "kind": "period",
+      "status": "decided",
+      "exempt": "frozen Υ6Φ models (§2.3 exception)",
+      "violations": [
+       "β: 130 ms ≈ 130 x 1 ms",
+       "β: 130 ms ≈ 13 x 10 ms"
+      ],
+      "ok": false
+     },
+     {
+      "name": "y6phi_time_rope_0.36s",
+      "value_ms": 360.0,
+      "discretised_ms": 360.0,
+      "kind": "period",
+      "status": "decided",
+      "exempt": "frozen Υ6Φ models (§2.3 exception)",
+      "violations": [
+       "β: 360 ms ≈ 360 x 1 ms",
+       "β: 360 ms ≈ 36 x 10 ms"
+      ],
+      "ok": false
+     },
+     {
+      "name": "y6phi_time_rope_0.97s",
+      "value_ms": 970.0,
+      "discretised_ms": 970.0,
+      "kind": "period",
+      "status": "decided",
+      "exempt": "frozen Υ6Φ models (§2.3 exception)",
+      "violations": [
+       "β: 970 ms ≈ 970 x 1 ms",
+       "β: 970 ms ≈ 97 x 10 ms"
+      ],
+      "ok": false
+     },
+     {
+      "name": "y6phi_time_rope_2.6s",
+      "value_ms": 2600.0,
+      "discretised_ms": 2600.0,
+      "kind": "period",
+      "status": "decided",
+      "exempt": "frozen Υ6Φ models (§2.3 exception)",
+      "violations": [
+       "β: 2600 ms ≈ 2600 x 1 ms",
+       "β: 2600 ms ≈ 260 x 10 ms",
+       "β: 2600 ms ≈ 104 x 25 ms"
+      ],
+      "ok": false
+     },
+     {
+      "name": "y6phi_time_rope_7s",
+      "value_ms": 7000.0,
+      "discretised_ms": 7000.0,
+      "kind": "period",
+      "status": "decided",
+      "exempt": "frozen Υ6Φ models (§2.3 exception)",
+      "violations": [
+       "β: 7000 ms ≈ 7000 x 1 ms",
+       "β: 7000 ms ≈ 700 x 10 ms",
+       "β: 7000 ms ≈ 280 x 25 ms"
+      ],
+      "ok": false
+     },
+     {
+      "name": "y6phi_time_rope_19s",
+      "value_ms": 19000.0,
+      "discretised_ms": 19000.0,
+      "kind": "period",
+      "status": "decided",
+      "exempt": "frozen Υ6Φ models (§2.3 exception)",
+      "violations": [
+       "β: 19000 ms ≈ 19000 x 1 ms",
+       "β: 19000 ms ≈ 1900 x 10 ms",
+       "β: 19000 ms ≈ 760 x 25 ms"
+      ],
+      "ok": false
+     },
+     {
+      "name": "y6phi_time_rope_50s",
+      "value_ms": 50000.0,
+      "discretised_ms": 50000.0,
+      "kind": "period",
+      "status": "decided",
+      "exempt": "frozen Υ6Φ models (§2.3 exception)",
+      "violations": [
+       "β: 50000 ms ≈ 50000 x 1 ms",
+       "β: 50000 ms ≈ 5000 x 10 ms",
+       "β: 50000 ms ≈ 2000 x 25 ms"
+      ],
+      "ok": false
+     },
+     {
+      "name": "sigma2_fastest_time_period",
+      "value_ms": 67.0,
+      "discretised_ms": 67.0,
+      "kind": "period",
+      "status": "proposal",
+      "exempt": "",
+      "violations": [
+       "β: 67 ms ≈ 67 x 1 ms"
+      ],
+      "ok": false
+     },
+     {
+      "name": "sigma3_slow_time_period",
+      "value_ms": 134000.0,
+      "discretised_ms": 134000.0,
+      "kind": "period",
+      "status": "proposal",
+      "exempt": "",
+      "violations": [
+       "β: 134000 ms ≈ 134000 x 1 ms",
+       "β: 134000 ms ≈ 13400 x 10 ms",
+       "β: 134000 ms ≈ 5360 x 25 ms"
+      ],
+      "ok": false
+     },
+     {
+      "name": "sigma4_rns_modulus_801_ticks",
+      "value_ms": 50.0625,
+      "discretised_ms": 50.0625,
+      "kind": "period",
+      "status": "proposal",
+      "exempt": "",
+      "violations": [
+       "β: 50.0625 ms ≈ 5 x 10 ms",
+       "α: 50.0625 ms in [40, 60] (2 x 25 ms)",
+       "β: 50.0625 ms ≈ 2 x 25 ms"
+      ],
+      "ok": false
+     },
+     {
+      "name": "refractory",
+      "value_ms": 28.0,
+      "discretised_ms": 28.0,
+      "kind": "steps",
+      "status": "decided",
+      "exempt": "",
+      "violations": [],
+      "ok": true
+     },
+     {
+      "name": "horizon_1",
+      "value_ms": 4.0,
+      "discretised_ms": 4.0,
+      "kind": "steps",
+      "status": "decided",
+      "exempt": "",
+      "violations": [],
+      "ok": true
+     },
+     {
+      "name": "horizon_2",
+      "value_ms": 12.0,
+      "discretised_ms": 12.0,
+      "kind": "steps",
+      "status": "decided",
+      "exempt": "",
+      "violations": [],
+      "ok": true
+     },
+     {
+      "name": "horizon_3",
+      "value_ms": 28.0,
+      "discretised_ms": 28.0,
+      "kind": "steps",
+      "status": "decided",
+      "exempt": "",
+      "violations": [],
+      "ok": true
+     }
+    ]
+   }
+  },
   "literal": {
    "now": {
     "grids_ms": {
@@ -408,403 +807,6 @@
     ]
    }
   },
-  "step": {
-   "now": {
-    "grids_ms": {
-     "nerve": 4.0,
-     "lm": 10.0,
-     "synthetic": 25.0
-    },
-    "rows": [
-     {
-      "name": "y6phi_time_rope_0.05s",
-      "value_ms": 50.0,
-      "discretised_ms": 50.0,
-      "kind": "period",
-      "status": "decided",
-      "exempt": "frozen Υ6Φ models (§2.3 exception)",
-      "violations": [
-       "β: 50 ms ≈ 5 x 10 ms",
-       "α: 50 ms in [40, 60] (2 x 25 ms)",
-       "β: 50 ms ≈ 2 x 25 ms",
-       "γ: 50 ms <= 2 x 25 ms"
-      ],
-      "ok": false
-     },
-     {
-      "name": "y6phi_time_rope_0.13s",
-      "value_ms": 130.0,
-      "discretised_ms": 130.0,
-      "kind": "period",
-      "status": "decided",
-      "exempt": "frozen Υ6Φ models (§2.3 exception)",
-      "violations": [
-       "β: 130 ms ≈ 13 x 10 ms"
-      ],
-      "ok": false
-     },
-     {
-      "name": "y6phi_time_rope_0.36s",
-      "value_ms": 360.0,
-      "discretised_ms": 360.0,
-      "kind": "period",
-      "status": "decided",
-      "exempt": "frozen Υ6Φ models (§2.3 exception)",
-      "violations": [
-       "β: 360 ms ≈ 90 x 4 ms",
-       "β: 360 ms ≈ 36 x 10 ms"
-      ],
-      "ok": false
-     },
-     {
-      "name": "y6phi_time_rope_0.97s",
-      "value_ms": 970.0,
-      "discretised_ms": 970.0,
-      "kind": "period",
-      "status": "decided",
-      "exempt": "frozen Υ6Φ models (§2.3 exception)",
-      "violations": [
-       "β: 970 ms ≈ 97 x 10 ms"
-      ],
-      "ok": false
-     },
-     {
-      "name": "y6phi_time_rope_2.6s",
-      "value_ms": 2600.0,
-      "discretised_ms": 2600.0,
-      "kind": "period",
-      "status": "decided",
-      "exempt": "frozen Υ6Φ models (§2.3 exception)",
-      "violations": [
-       "β: 2600 ms ≈ 650 x 4 ms",
-       "β: 2600 ms ≈ 260 x 10 ms",
-       "β: 2600 ms ≈ 104 x 25 ms"
-      ],
-      "ok": false
-     },
-     {
-      "name": "y6phi_time_rope_7s",
-      "value_ms": 7000.0,
-      "discretised_ms": 7000.0,
-      "kind": "period",
-      "status": "decided",
-      "exempt": "frozen Υ6Φ models (§2.3 exception)",
-      "violations": [
-       "β: 7000 ms ≈ 1750 x 4 ms",
-       "β: 7000 ms ≈ 700 x 10 ms",
-       "β: 7000 ms ≈ 280 x 25 ms"
-      ],
-      "ok": false
-     },
-     {
-      "name": "y6phi_time_rope_19s",
-      "value_ms": 19000.0,
-      "discretised_ms": 19000.0,
-      "kind": "period",
-      "status": "decided",
-      "exempt": "frozen Υ6Φ models (§2.3 exception)",
-      "violations": [
-       "β: 19000 ms ≈ 4750 x 4 ms",
-       "β: 19000 ms ≈ 1900 x 10 ms",
-       "β: 19000 ms ≈ 760 x 25 ms"
-      ],
-      "ok": false
-     },
-     {
-      "name": "y6phi_time_rope_50s",
-      "value_ms": 50000.0,
-      "discretised_ms": 50000.0,
-      "kind": "period",
-      "status": "decided",
-      "exempt": "frozen Υ6Φ models (§2.3 exception)",
-      "violations": [
-       "β: 50000 ms ≈ 12500 x 4 ms",
-       "β: 50000 ms ≈ 5000 x 10 ms",
-       "β: 50000 ms ≈ 2000 x 25 ms"
-      ],
-      "ok": false
-     },
-     {
-      "name": "sigma2_fastest_time_period",
-      "value_ms": 67.0,
-      "discretised_ms": 67.0,
-      "kind": "period",
-      "status": "proposal",
-      "exempt": "",
-      "violations": [],
-      "ok": true
-     },
-     {
-      "name": "sigma3_slow_time_period",
-      "value_ms": 134000.0,
-      "discretised_ms": 134000.0,
-      "kind": "period",
-      "status": "proposal",
-      "exempt": "",
-      "violations": [
-       "β: 134000 ms ≈ 33500 x 4 ms",
-       "β: 134000 ms ≈ 13400 x 10 ms",
-       "β: 134000 ms ≈ 5360 x 25 ms"
-      ],
-      "ok": false
-     },
-     {
-      "name": "sigma4_rns_modulus_801_ticks",
-      "value_ms": 50.0625,
-      "discretised_ms": 50.0625,
-      "kind": "period",
-      "status": "proposal",
-      "exempt": "",
-      "violations": [
-       "β: 50.0625 ms ≈ 5 x 10 ms",
-       "α: 50.0625 ms in [40, 60] (2 x 25 ms)",
-       "β: 50.0625 ms ≈ 2 x 25 ms"
-      ],
-      "ok": false
-     },
-     {
-      "name": "refractory",
-      "value_ms": 28.0,
-      "discretised_ms": 28.0,
-      "kind": "steps",
-      "status": "decided",
-      "exempt": "",
-      "violations": [],
-      "ok": true
-     },
-     {
-      "name": "horizon_1",
-      "value_ms": 4.0,
-      "discretised_ms": 4.0,
-      "kind": "steps",
-      "status": "decided",
-      "exempt": "",
-      "violations": [],
-      "ok": true
-     },
-     {
-      "name": "horizon_2",
-      "value_ms": 12.0,
-      "discretised_ms": 12.0,
-      "kind": "steps",
-      "status": "decided",
-      "exempt": "",
-      "violations": [],
-      "ok": true
-     },
-     {
-      "name": "horizon_3",
-      "value_ms": 28.0,
-      "discretised_ms": 28.0,
-      "kind": "steps",
-      "status": "decided",
-      "exempt": "",
-      "violations": [],
-      "ok": true
-     }
-    ]
-   },
-   "1ms": {
-    "grids_ms": {
-     "nerve": 1.0,
-     "lm": 10.0,
-     "synthetic": 25.0
-    },
-    "rows": [
-     {
-      "name": "y6phi_time_rope_0.05s",
-      "value_ms": 50.0,
-      "discretised_ms": 50.0,
-      "kind": "period",
-      "status": "decided",
-      "exempt": "frozen Υ6Φ models (§2.3 exception)",
-      "violations": [
-       "β: 50 ms ≈ 50 x 1 ms",
-       "β: 50 ms ≈ 5 x 10 ms",
-       "α: 50 ms in [40, 60] (2 x 25 ms)",
-       "β: 50 ms ≈ 2 x 25 ms",
-       "γ: 50 ms <= 2 x 25 ms"
-      ],
-      "ok": false
-     },
-     {
-      "name": "y6phi_time_rope_0.13s",
-      "value_ms": 130.0,
-      "discretised_ms": 130.0,
-      "kind": "period",
-      "status": "decided",
-      "exempt": "frozen Υ6Φ models (§2.3 exception)",
-      "violations": [
-       "β: 130 ms ≈ 130 x 1 ms",
-       "β: 130 ms ≈ 13 x 10 ms"
-      ],
-      "ok": false
-     },
-     {
-      "name": "y6phi_time_rope_0.36s",
-      "value_ms": 360.0,
-      "discretised_ms": 360.0,
-      "kind": "period",
-      "status": "decided",
-      "exempt": "frozen Υ6Φ models (§2.3 exception)",
-      "violations": [
-       "β: 360 ms ≈ 360 x 1 ms",
-       "β: 360 ms ≈ 36 x 10 ms"
-      ],
-      "ok": false
-     },
-     {
-      "name": "y6phi_time_rope_0.97s",
-      "value_ms": 970.0,
-      "discretised_ms": 970.0,
-      "kind": "period",
-      "status": "decided",
-      "exempt": "frozen Υ6Φ models (§2.3 exception)",
-      "violations": [
-       "β: 970 ms ≈ 970 x 1 ms",
-       "β: 970 ms ≈ 97 x 10 ms"
-      ],
-      "ok": false
-     },
-     {
-      "name": "y6phi_time_rope_2.6s",
-      "value_ms": 2600.0,
-      "discretised_ms": 2600.0,
-      "kind": "period",
-      "status": "decided",
-      "exempt": "frozen Υ6Φ models (§2.3 exception)",
-      "violations": [
-       "β: 2600 ms ≈ 2600 x 1 ms",
-       "β: 2600 ms ≈ 260 x 10 ms",
-       "β: 2600 ms ≈ 104 x 25 ms"
-      ],
-      "ok": false
-     },
-     {
-      "name": "y6phi_time_rope_7s",
-      "value_ms": 7000.0,
-      "discretised_ms": 7000.0,
-      "kind": "period",
-      "status": "decided",
-      "exempt": "frozen Υ6Φ models (§2.3 exception)",
-      "violations": [
-       "β: 7000 ms ≈ 7000 x 1 ms",
-       "β: 7000 ms ≈ 700 x 10 ms",
-       "β: 7000 ms ≈ 280 x 25 ms"
-      ],
-      "ok": false
-     },
-     {
-      "name": "y6phi_time_rope_19s",
-      "value_ms": 19000.0,
-      "discretised_ms": 19000.0,
-      "kind": "period",
-      "status": "decided",
-      "exempt": "frozen Υ6Φ models (§2.3 exception)",
-      "violations": [
-       "β: 19000 ms ≈ 19000 x 1 ms",
-       "β: 19000 ms ≈ 1900 x 10 ms",
-       "β: 19000 ms ≈ 760 x 25 ms"
-      ],
-      "ok": false
-     },
-     {
-      "name": "y6phi_time_rope_50s",
-      "value_ms": 50000.0,
-      "discretised_ms": 50000.0,
-      "kind": "period",
-      "status": "decided",
-      "exempt": "frozen Υ6Φ models (§2.3 exception)",
-      "violations": [
-       "β: 50000 ms ≈ 50000 x 1 ms",
-       "β: 50000 ms ≈ 5000 x 10 ms",
-       "β: 50000 ms ≈ 2000 x 25 ms"
-      ],
-      "ok": false
-     },
-     {
-      "name": "sigma2_fastest_time_period",
-      "value_ms": 67.0,
-      "discretised_ms": 67.0,
-      "kind": "period",
-      "status": "proposal",
-      "exempt": "",
-      "violations": [
-       "β: 67 ms ≈ 67 x 1 ms"
-      ],
-      "ok": false
-     },
-     {
-      "name": "sigma3_slow_time_period",
-      "value_ms": 134000.0,
-      "discretised_ms": 134000.0,
-      "kind": "period",
-      "status": "proposal",
-      "exempt": "",
-      "violations": [
-       "β: 134000 ms ≈ 134000 x 1 ms",
-       "β: 134000 ms ≈ 13400 x 10 ms",
-       "β: 134000 ms ≈ 5360 x 25 ms"
-      ],
-      "ok": false
-     },
-     {
-      "name": "sigma4_rns_modulus_801_ticks",
-      "value_ms": 50.0625,
-      "discretised_ms": 50.0625,
-      "kind": "period",
-      "status": "proposal",
-      "exempt": "",
-      "violations": [
-       "β: 50.0625 ms ≈ 5 x 10 ms",
-       "α: 50.0625 ms in [40, 60] (2 x 25 ms)",
-       "β: 50.0625 ms ≈ 2 x 25 ms"
-      ],
-      "ok": false
-     },
-     {
-      "name": "refractory",
-      "value_ms": 28.0,
-      "discretised_ms": 28.0,
-      "kind": "steps",
-      "status": "decided",
-      "exempt": "",
-      "violations": [],
-      "ok": true
-     },
-     {
-      "name": "horizon_1",
-      "value_ms": 4.0,
-      "discretised_ms": 4.0,
-      "kind": "steps",
-      "status": "decided",
-      "exempt": "",
-      "violations": [],
-      "ok": true
-     },
-     {
-      "name": "horizon_2",
-      "value_ms": 12.0,
-      "discretised_ms": 12.0,
-      "kind": "steps",
-      "status": "decided",
-      "exempt": "",
-      "violations": [],
-      "ok": true
-     },
-     {
-      "name": "horizon_3",
-      "value_ms": 28.0,
-      "discretised_ms": 28.0,
-      "kind": "steps",
-      "status": "decided",
-      "exempt": "",
-      "violations": [],
-      "ok": true
-     }
-    ]
-   }
-  },
   "kmax10": {
    "now": {
     "grids_ms": {
@@ -1146,7 +1148,6 @@
  },
  "failed": [],
  "proposal_violations": [
-  "now:sigma2_fastest_time_period",
   "now:sigma3_slow_time_period",
   "now:sigma4_rns_modulus_801_ticks",
   "1ms:sigma2_fastest_time_period",
@@ -1154,51 +1155,6 @@
   "1ms:sigma4_rns_modulus_801_ticks"
  ],
  "adlif_allowed_10_100ms": {
-  "literal:now": [
-   10.5,
-   11.0,
-   11.5,
-   12.5,
-   13.0,
-   13.5,
-   14.0,
-   14.5,
-   15.0,
-   15.5,
-   26.0,
-   26.5,
-   27.0,
-   29.0,
-   31.0,
-   33.0,
-   33.5,
-   34.0,
-   34.5,
-   35.0,
-   37.0,
-   37.5,
-   38.0,
-   38.5,
-   39.0,
-   61.5,
-   62.0,
-   62.5,
-   65.5,
-   66.0,
-   66.5,
-   78.0,
-   82.0,
-   86.0,
-   94.0
-  ],
-  "literal:1ms": [
-   10.5,
-   11.5,
-   12.5,
-   13.5,
-   14.5,
-   15.5
-  ],
   "step:now": [
    10.5,
    11.0,
@@ -1358,6 +1314,51 @@
    97.5,
    98.5
   ],
+  "literal:now": [
+   10.5,
+   11.0,
+   11.5,
+   12.5,
+   13.0,
+   13.5,
+   14.0,
+   14.5,
+   15.0,
+   15.5,
+   26.0,
+   26.5,
+   27.0,
+   29.0,
+   31.0,
+   33.0,
+   33.5,
+   34.0,
+   34.5,
+   35.0,
+   37.0,
+   37.5,
+   38.0,
+   38.5,
+   39.0,
+   61.5,
+   62.0,
+   62.5,
+   65.5,
+   66.0,
+   66.5,
+   78.0,
+   82.0,
+   86.0,
+   94.0
+  ],
+  "literal:1ms": [
+   10.5,
+   11.5,
+   12.5,
+   13.5,
+   14.5,
+   15.5
+  ],
   "kmax10:now": [
    10.5,
    11.0,
@@ -1516,5 +1517,13 @@
    97.0,
    97.5
   ]
+ },
+ "adlif_allowed_share_10_100ms_fine": {
+  "step:now": 0.6124,
+  "step:1ms": 0.6092,
+  "literal:now": 0.2113,
+  "literal:1ms": 0.0318,
+  "kmax10:now": 0.4201,
+  "kmax10:1ms": 0.4773
  }
 }

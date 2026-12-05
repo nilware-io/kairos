@@ -19,10 +19,15 @@ def test_rules():
     for v in (6.4, 8.0, 9.6, 16.0, 24.0, 40.0, 60.0):
         assert any(s.startswith("α") for s in P.check(per("a", v, grids=()), NOW)["violations"]), v
     assert any(s.startswith("α") for s in P.check(per("a", 2.0, grids=()), ONE)["violations"])
-    # (β) multiples (literal ±2% of k*g), the 50 ms Υ6Φ pair, 67 ms = 16.75 x 4 ms is within 2% of 68
+    # (β) decided: ±2% of ONE step. 30 ms = 3 x 10 ms; 67 ms passes on the 4 ms grid (|67 - 68| = 1 > 0.08)
     assert P.check(per("b", 30.0, grids=()), NOW)["violations"]
-    assert any("17 x 4" in s for s in P.check(per("b", 67.0, grids=()), NOW)["violations"])
-    assert P.check(per("b", 67.0, grids=()), NOW, "step")["ok"]
+    assert P.check(per("b", 67.0, grids=()), NOW)["ok"]
+    assert not P.check(per("b", 68.07, grids=()), NOW)["ok"] and P.check(per("b", 68.1, grids=()), NOW)["ok"]
+    # the literal reading (±2% of k*g) is only a reported variant: there 67 ≈ 17 x 4
+    assert any("17 x 4" in s for s in P.check(per("b", 67.0, grids=()), NOW, "literal")["violations"])
+    # (β) on the 1 ms grid: a whole number of ms (±0.02 ms) is a multiple, a half ms is not
+    assert any("67 x 1" in s for s in P.check(per("b", 67.0, grids=()), ONE)["violations"])
+    assert P.check(per("b", 67.5, grids=()), ONE)["ok"] and not P.check(per("b", 67.015, grids=()), ONE)["ok"]
     # (γ) only on grids where the period is sampled
     assert any(s.startswith("γ") for s in P.check(per("g", 7.5, grids=("nerve",)), NOW)["violations"])
     # quantities in steps: discretised on the nerve grid; (β) not against the nerve grid
@@ -35,7 +40,8 @@ def test_rules():
 def test_table_and_exit():
     res = P.run(P.PERIODOI)
     assert res["failed"] == []
-    lit = {r["name"]: r for r in res["variants"]["literal"]["now"]["rows"]}
+    assert res["rules"]["decided_variant"] == "step"
+    lit = {r["name"]: r for r in res["variants"]["step"]["now"]["rows"]}
     assert not lit["y6phi_time_rope_0.05s"]["ok"] and lit["y6phi_time_rope_0.05s"]["exempt"]
     assert not lit["sigma4_rns_modulus_801_ticks"]["ok"]
     bad = [{"name": "bad", "value_ms": 50.0, "kind": "period", "grids": ["lm"], "source": "t"}]
