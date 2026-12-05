@@ -1,0 +1,112 @@
+[
+ {
+  "source": "DCASE 2021 bioacoustic (εκπαίδευση)",
+  "sr": 6000,
+  "channels": 1,
+  "files": 3,
+  "hours": 3.0,
+  "share_hours": 0.2079,
+  "below_44k1": true,
+  "above_48k": false
+ },
+ {
+  "source": "DCASE 2021 bioacoustic (εκπαίδευση)",
+  "sr": 8000,
+  "channels": 1,
+  "files": 2,
+  "hours": 1.26,
+  "share_hours": 0.0873,
+  "below_44k1": true,
+  "above_48k": false
+ },
+ {
+  "source": "DCASE 2021 bioacoustic (εκπαίδευση)",
+  "sr": 22050,
+  "channels": 1,
+  "files": 1,
+  "hours": 0.167,
+  "share_hours": 0.0116,
+  "below_44k1": true,
+  "above_48k": false
+ },
+ {
+  "source": "DCASE 2021 bioacoustic (εκπαίδευση)",
+  "sr": 24000,
+  "channels": 1,
+  "files": 5,
+  "hours": 10.0,
+  "share_hours": 0.6932,
+  "below_44k1": true,
+  "above_48k": false
+ },
+ {
+  "source": "DCASE 2021 bioacoustic (επικύρωση)",
+  "sr": 6000,
+  "channels": 1,
+  "files": 2,
+  "hours": 2.0,
+  "share_hours": 0.4003,
+  "below_44k1": true,
+  "above_48k": false
+ },
+ {
+  "source": "DCASE 2021 bioacoustic (επικύρωση)",
+  "sr": 44100,
+  "channels": 1,
+  "files": 6,
+  "hours": 2.996,
+  "share_hours": 0.5997,
+  "below_44k1": false,
+  "above_48k": false
+ },
+ {
+  "source": "FSD50K (CC0/CC BY, χωρίς φωνή/μουσική)",
+  "sr": 44100,
+  "channels": 1,
+  "files": 25079,
+  "hours": 60.146,
+  "share_hours": 1.0,
+  "below_44k1": false,
+  "above_48k": false
+ },
+ {
+  "source": "GuitarSet (mono-mic)",
+  "sr": 44100,
+  "channels": 1,
+  "files": 360,
+  "hours": 3.047,
+  "share_hours": 1.0,
+  "below_44k1": false,
+  "above_48k": false
+ },
+ {
+  "source": "IDMT-SMT-Drums V2",
+  "sr": 44100,
+  "channels": 1,
+  "files": 560,
+  "hours": 2.046,
+  "share_hours": 1.0,
+  "below_44k1": false,
+  "above_48k": false
+ },
+ {
+  "source": "MAESTRO v3.0.0 (όλο)",
+  "sr": 44100,
+  "channels": 2,
+  "files": 1043,
+  "hours": 155.61,
+  "share_hours": 0.7811,
+  "below_44k1": false,
+  "above_48k": false
+ },
+ {
+  "source": "MAESTRO v3.0.0 (όλο)",
+  "sr": 48000,
+  "channels": 2,
+  "files": 233,
+  "hours": 43.621,
+  "share_hours": 0.2189,
+  "below_44k1": false,
+  "above_48k": false
+ }
+]

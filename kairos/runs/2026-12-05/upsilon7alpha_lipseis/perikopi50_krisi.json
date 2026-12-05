@@ -1,0 +1,359 @@
+{
+ "kritis": "σύνοδος (Claude), οπτικά, πάνελ 1 ms/px",
+ "kritirio_prereg": ">= 45/50 καλά",
+ "kala_afstiri": 35,
+ "kala_epieikis": 43,
+ "pernaei": false,
+ "panel": [
+  {
+   "panel": 0,
+   "trim_ms": 16.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 1,
+   "trim_ms": 1589.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 2,
+   "trim_ms": 0.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 3,
+   "trim_ms": 13.0,
+   "katigoria": "prodromos_mesa_ston_ixo_13ms",
+   "afstiri": false,
+   "epieikis": true
+  },
+  {
+   "panel": 4,
+   "trim_ms": 0.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 5,
+   "trim_ms": 0.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 6,
+   "trim_ms": 30.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 7,
+   "trim_ms": 1534.0,
+   "katigoria": "vathmiaia_anodos",
+   "afstiri": false,
+   "epieikis": false
+  },
+  {
+   "panel": 8,
+   "trim_ms": 6.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 9,
+   "trim_ms": 71.0,
+   "katigoria": "synexis_ixos_kato_apo_katofli",
+   "afstiri": false,
+   "epieikis": false
+  },
+  {
+   "panel": 10,
+   "trim_ms": 71.0,
+   "katigoria": "asthenis_prodromos",
+   "afstiri": false,
+   "epieikis": true
+  },
+  {
+   "panel": 11,
+   "trim_ms": 1160.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 12,
+   "trim_ms": 27.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 13,
+   "trim_ms": 8.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 14,
+   "trim_ms": 262.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 15,
+   "trim_ms": 301.0,
+   "katigoria": "rampa_17ms",
+   "afstiri": false,
+   "epieikis": true
+  },
+  {
+   "panel": 16,
+   "trim_ms": 1064.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 17,
+   "trim_ms": 49.0,
+   "katigoria": "asthenis_prodromos",
+   "afstiri": false,
+   "epieikis": true
+  },
+  {
+   "panel": 18,
+   "trim_ms": 131.0,
+   "katigoria": "vathmiaia_anodos",
+   "afstiri": false,
+   "epieikis": false
+  },
+  {
+   "panel": 19,
+   "trim_ms": 1084.0,
+   "katigoria": "synexis_ixos_kato_apo_katofli",
+   "afstiri": false,
+   "epieikis": false
+  },
+  {
+   "panel": 20,
+   "trim_ms": 0.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 21,
+   "trim_ms": 7.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 22,
+   "trim_ms": 19.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 23,
+   "trim_ms": 9842.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 24,
+   "trim_ms": 0.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 25,
+   "trim_ms": 0.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 26,
+   "trim_ms": 1.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 27,
+   "trim_ms": 0.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 28,
+   "trim_ms": 0.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 29,
+   "trim_ms": 0.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 30,
+   "trim_ms": 6.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 31,
+   "trim_ms": 142.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 32,
+   "trim_ms": 20.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 33,
+   "trim_ms": 77.0,
+   "katigoria": "vathmiaia_anodos",
+   "afstiri": false,
+   "epieikis": false
+  },
+  {
+   "panel": 34,
+   "trim_ms": 0.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 35,
+   "trim_ms": 73.0,
+   "katigoria": "synexis_ixos_kato_apo_katofli",
+   "afstiri": false,
+   "epieikis": false
+  },
+  {
+   "panel": 36,
+   "trim_ms": 0.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 37,
+   "trim_ms": 125.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 38,
+   "trim_ms": 0.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 39,
+   "trim_ms": 0.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 40,
+   "trim_ms": 0.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 41,
+   "trim_ms": 75.0,
+   "katigoria": "rampa_20ms",
+   "afstiri": false,
+   "epieikis": true
+  },
+  {
+   "panel": 42,
+   "trim_ms": 15.0,
+   "katigoria": "prodromos_mesa_ston_ixo_15ms",
+   "afstiri": false,
+   "epieikis": true
+  },
+  {
+   "panel": 43,
+   "trim_ms": 0.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 44,
+   "trim_ms": 0.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 45,
+   "trim_ms": 174.0,
+   "katigoria": "asthenis_prodromos",
+   "afstiri": false,
+   "epieikis": true
+  },
+  {
+   "panel": 46,
+   "trim_ms": 751.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 47,
+   "trim_ms": 948.0,
+   "katigoria": "vathmiaia_anodos",
+   "afstiri": false,
+   "epieikis": false
+  },
+  {
+   "panel": 48,
+   "trim_ms": 8.0,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 49,
+   "trim_ms": 644.0,
+   "katigoria": "asthenis_prodromos",
+   "afstiri": false,
+   "epieikis": true
+  }
+ ]
+}

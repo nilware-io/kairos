@@ -1,0 +1,487 @@
+{
+ "n_vocab": 200,
+ "n_candidates": 118,
+ "n_groups": 22,
+ "groups_taken": 4,
+ "extra_groups_for_sufficiency": 1,
+ "unseen": [
+  {
+   "mid": "/m/012f08",
+   "name": "Motor_vehicle_(road)"
+  },
+  {
+   "mid": "/m/0130jx",
+   "name": "Sink_(filling_or_washing)"
+  },
+  {
+   "mid": "/m/0195fx",
+   "name": "Subway_and_metro_and_underground"
+  },
+  {
+   "mid": "/m/0199g",
+   "name": "Bicycle"
+  },
+  {
+   "mid": "/m/019jd",
+   "name": "Boat_and_Water_vehicle"
+  },
+  {
+   "mid": "/m/01bjv",
+   "name": "Bus"
+  },
+  {
+   "mid": "/m/01jt3m",
+   "name": "Toilet_flush"
+  },
+  {
+   "mid": "/m/01lsmm",
+   "name": "Scissors"
+  },
+  {
+   "mid": "/m/01m2v",
+   "name": "Computer_keyboard"
+  },
+  {
+   "mid": "/m/01s0vc",
+   "name": "Zipper_(clothing)"
+  },
+  {
+   "mid": "/m/023pjk",
+   "name": "Cutlery_and_silverware"
+  },
+  {
+   "mid": "/m/0242l",
+   "name": "Coin_(dropping)"
+  },
+  {
+   "mid": "/m/02_nn",
+   "name": "Fart"
+  },
+  {
+   "mid": "/m/02dgv",
+   "name": "Door"
+  },
+  {
+   "mid": "/m/02jz0l",
+   "name": "Water_tap_and_faucet"
+  },
+  {
+   "mid": "/m/02mk9",
+   "name": "Engine"
+  },
+  {
+   "mid": "/m/02y_763",
+   "name": "Sliding_door"
+  },
+  {
+   "mid": "/m/0316dw",
+   "name": "Typing"
+  },
+  {
+   "mid": "/m/03cczk",
+   "name": "Chewing_and_mastication"
+  },
+  {
+   "mid": "/m/03dnzn",
+   "name": "Bathtub_(filling_or_washing)"
+  },
+  {
+   "mid": "/m/03q5_w",
+   "name": "Burping_and_eructation"
+  },
+  {
+   "mid": "/m/03v3yw",
+   "name": "Keys_jangling"
+  },
+  {
+   "mid": "/m/04_sv",
+   "name": "Motorcycle"
+  },
+  {
+   "mid": "/m/04brg2",
+   "name": "Dishes_and_pots_and_pans"
+  },
+  {
+   "mid": "/m/05mxj0q",
+   "name": "Packing_tape_and_duct_tape"
+  },
+  {
+   "mid": "/m/0642b4",
+   "name": "Cupboard_open_or_close"
+  },
+  {
+   "mid": "/m/06_fw",
+   "name": "Skateboard"
+  },
+  {
+   "mid": "/m/06d_3",
+   "name": "Rail_transport"
+  },
+  {
+   "mid": "/m/07jdr",
+   "name": "Train"
+  },
+  {
+   "mid": "/m/07pb8fc",
+   "name": "Idling"
+  },
+  {
+   "mid": "/m/07q2z82",
+   "name": "Accelerating_and_revving_and_vroom"
+  },
+  {
+   "mid": "/m/07qcpgn",
+   "name": "Tap"
+  },
+  {
+   "mid": "/m/07r04",
+   "name": "Truck"
+  },
+  {
+   "mid": "/m/07r4wb8",
+   "name": "Knock"
+  },
+  {
+   "mid": "/m/07rjzl8",
+   "name": "Slam"
+  },
+  {
+   "mid": "/m/07yv9",
+   "name": "Vehicle"
+  },
+  {
+   "mid": "/m/081rb",
+   "name": "Writing"
+  },
+  {
+   "mid": "/m/0btp2",
+   "name": "Traffic_noise_and_roadway_noise"
+  },
+  {
+   "mid": "/m/0c2wf",
+   "name": "Typewriter"
+  },
+  {
+   "mid": "/m/0cmf2",
+   "name": "Fixed-wing_aircraft_and_airplane"
+  },
+  {
+   "mid": "/m/0dxrf",
+   "name": "Frying_(food)"
+  },
+  {
+   "mid": "/m/0fqfqc",
+   "name": "Drawer_open_or_close"
+  },
+  {
+   "mid": "/m/0fx9l",
+   "name": "Microwave_oven"
+  },
+  {
+   "mid": "/m/0k4j",
+   "name": "Car"
+  },
+  {
+   "mid": "/m/0k5j",
+   "name": "Aircraft"
+  },
+  {
+   "mid": "/m/0ltv",
+   "name": "Race_car_and_auto_racing"
+  },
+  {
+   "mid": "/t/dd00071",
+   "name": "Domestic_sounds_and_home_sounds"
+  },
+  {
+   "mid": "/t/dd00130",
+   "name": "Engine_starting"
+  },
+  {
+   "mid": "/t/dd00134",
+   "name": "Car_passing_by"
+  }
+ ],
+ "n_unseen": 49,
+ "fraction_unseen": 0.4153,
+ "group_order": [
+  [
+   "Fart",
+   "Chewing_and_mastication",
+   "Burping_and_eructation"
+  ],
+  [
+   "Motor_vehicle_(road)",
+   "Subway_and_metro_and_underground",
+   "Bicycle",
+   "Boat_and_Water_vehicle",
+   "Bus",
+   "Motorcycle",
+   "Skateboard",
+   "Rail_transport",
+   "Train",
+   "Truck",
+   "Vehicle",
+   "Traffic_noise_and_roadway_noise",
+   "Fixed-wing_aircraft_and_airplane",
+   "Car",
+   "Aircraft",
+   "Race_car_and_auto_racing",
+   "Car_passing_by"
+  ],
+  [
+   "Sink_(filling_or_washing)",
+   "Toilet_flush",
+   "Scissors",
+   "Computer_keyboard",
+   "Zipper_(clothing)",
+   "Cutlery_and_silverware",
+   "Coin_(dropping)",
+   "Door",
+   "Water_tap_and_faucet",
+   "Sliding_door",
+   "Typing",
+   "Bathtub_(filling_or_washing)",
+   "Keys_jangling",
+   "Dishes_and_pots_and_pans",
+   "Packing_tape_and_duct_tape",
+   "Cupboard_open_or_close",
+   "Tap",
+   "Knock",
+   "Slam",
+   "Writing",
+   "Typewriter",
+   "Frying_(food)",
+   "Drawer_open_or_close",
+   "Microwave_oven",
+   "Domestic_sounds_and_home_sounds"
+  ],
+  [
+   "Engine",
+   "Idling",
+   "Accelerating_and_revving_and_vroom",
+   "Engine_starting"
+  ],
+  [
+   "Crushing",
+   "Tearing",
+   "Crumpling_and_crinkling"
+  ],
+  [
+   "Fire",
+   "Crackle"
+  ],
+  [
+   "Thump_and_thud"
+  ],
+  [
+   "Sawing",
+   "Drill",
+   "Hammer",
+   "Tools",
+   "Power_tool"
+  ],
+  [
+   "Run",
+   "Walk_and_footsteps"
+  ],
+  [
+   "Wood"
+  ],
+  [
+   "Ringtone",
+   "Siren",
+   "Doorbell",
+   "Telephone",
+   "Alarm",
+   "Vehicle_horn_and_car_horn_and_honking"
+  ],
+  [
+   "Printer",
+   "Clock",
+   "Ratchet_and_pawl",
+   "Mechanical_fan",
+   "Tick-tock",
+   "Camera",
+   "Mechanisms"
+  ],
+  [
+   "Explosion",
+   "Gunshot_and_gunfire",
+   "Boom",
+   "Fireworks"
+  ],
+  [
+   "Cough",
+   "Sneeze",
+   "Gasp",
+   "Respiratory_sounds",
+   "Breathing"
+  ],
+  [
+   "Applause",
+   "Crowd",
+   "Cheering",
+   "Chatter",
+   "Human_group_actions"
+  ],
+  [
+   "Finger_snapping",
+   "Hands",
+   "Clapping"
+  ],
+  [
+   "Liquid",
+   "Fill_(with_liquid)",
+   "Trickle_and_dribble",
+   "Pour",
+   "Drip",
+   "Splash_and_splatter",
+   "Boiling"
+  ],
+  [
+   "Waves_and_surf",
+   "Ocean",
+   "Rain",
+   "Raindrop",
+   "Gurgling",
+   "Water",
+   "Stream"
+  ],
+  [
+   "Squeak",
+   "Screech",
+   "Tick",
+   "Crack",
+   "Whoosh_and_swoosh_and_swish"
+  ],
+  [
+   "Glass",
+   "Chink_and_clink",
+   "Shatter"
+  ],
+  [
+   "Thunderstorm",
+   "Thunder"
+  ],
+  [
+   "Wind"
+  ]
+ ],
+ "sufficiency": {
+  "events_unseen_test": 3787,
+  "clips_needed": 1263,
+  "clips_available": 1444
+ },
+ "licences_kept": {
+  "CC0": 19873,
+  "CC BY": 23506
+ },
+ "clips_total": 51197,
+ "clips_after_licence_and_voice_music": 25079,
+ "silent_or_too_short": 2,
+ "pools": {
+  "ekpaideusi": {
+   "clips": 11281,
+   "hours_source": 24.09,
+   "trim_ms_p50": 21.99546485260771,
+   "trim_ms_p90": 461.9954648526077,
+   "trim_zero_share": 0.3229,
+   "sr": [
+    [
+     44100,
+     11281
+    ]
+   ],
+   "channels": [
+    [
+     1,
+     11281
+    ]
+   ],
+   "mixes": 14400,
+   "list_sha256": "8bc6488a6d9bbd834efcac45f8769e05d7a9a5c1f7bd304a44da72855f04fc7f"
+  },
+  "rythmisi": {
+   "clips": 1217,
+   "hours_source": 3.194,
+   "trim_ms_p50": 41.99546485260771,
+   "trim_ms_p90": 624.7981859410432,
+   "trim_zero_share": 0.2736,
+   "sr": [
+    [
+     44100,
+     1217
+    ]
+   ],
+   "channels": [
+    [
+     1,
+     1217
+    ]
+   ],
+   "mixes": 720,
+   "list_sha256": "fa7a9c37ce85ab2f0a57002e68e0e0cdc37a5d2ef982ce7402ad37bdfdc72402"
+  },
+  "dokimi_atheato": {
+   "clips": 1444,
+   "hours_source": 3.583,
+   "trim_ms_p50": 57.006802721088434,
+   "trim_ms_p90": 740.6984126984128,
+   "trim_zero_share": 0.2368,
+   "sr": [
+    [
+     44100,
+     1444
+    ]
+   ],
+   "channels": [
+    [
+     1,
+     1444
+    ]
+   ],
+   "mixes": 1080,
+   "events": 3787,
+   "max_reuse": 3,
+   "clips_used": 1444,
+   "noise_on_share": 0.4824,
+   "list_sha256": "7bc328d43be28a21125bf051d3234f8753f40f662526fb8afff8ed36fc05dee2"
+  },
+  "dokimi_gnosto": {
+   "clips": 2835,
+   "hours_source": 7.711,
+   "trim_ms_p50": 42.993197278911566,
+   "trim_ms_p90": 574.6031746031745,
+   "trim_zero_share": 0.2705,
+   "sr": [
+    [
+     44100,
+     2835
+    ]
+   ],
+   "channels": [
+    [
+     1,
+     2835
+    ]
+   ],
+   "mixes": 720,
+   "events": 2487,
+   "max_reuse": 1,
+   "clips_used": 2487,
+   "noise_on_share": 0.5042,
+   "list_sha256": "bd63129d7ac76c5999ea65c3e10b0548adba1987e25e6b4081259f00d871161e"
+  }
+ },
+ "sealed_specs": {
+  "dokimi_atheato": {
+   "file": "~/.cache/kairos/upsilon7alpha/migmata/prodiagrafes_dokimi_atheato.json",
+   "sha256": "367f594e9f0e3e3326743d8294c969fb168a660d92d8b33a5ae4416ebcc2c6da"
+  },
+  "dokimi_gnosto": {
+   "file": "~/.cache/kairos/upsilon7alpha/migmata/prodiagrafes_dokimi_gnosto.json",
+   "sha256": "d2faf4706b4e735798b0d4c49f302dcf23a62ae9fa15fb0531a2e37331ca9b48"
+  }
+ }
+}
