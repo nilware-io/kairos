@@ -15,7 +15,7 @@ Applied to the whole segment (warm-up + clip) at 48 kHz, in this order:
   2. RMS of the segment -> -26 dBFS (no gain if the segment is silent, RMS < 1e-6);
   3. brown noise (`upsilon7alpha_migmata.kafe_thoryvos`) with RMS = signal RMS * 10**(-SNR/20)
      (from -26 dBFS if the signal is silent); no renormalisation afterwards.
-The cochlea gain (Κ: +8.6 dB) is applied by the loader at the cochlea input, not here. The womb
+The cochlea gain (Κ: +7.6 dB since 5/12 21:55, before +8.6) is applied by the loader at the cochlea input, not here. The womb
 lowpass is not an augmentation of the loader (Γ only, on the GPU, per consuming step).
 """
 

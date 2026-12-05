@@ -1,0 +1,134 @@
+{
+ "B": 32,
+ "steps": 200,
+ "warm": 5,
+ "drop_cache": true,
+ "clip_bytes": 504000,
+ "started": "2026-12-05 21:55:25",
+ "proaskisi": {
+  "clips": 96,
+  "bytes": 48384000,
+  "write_s": 6.7632708080345765,
+  "status": {
+   "proaskisi": {
+    "complete": true,
+    "stop_reason": null,
+    "dir": "~/.cache/kairos/scratch_gamma_metrisi/gamma_bins_proaskisi/proaskisi-b771d4c0196dbc74-g+2.00dB",
+    "shards": 3,
+    "of": 3,
+    "bytes": 48384384
+   }
+  },
+  "read_only": {
+   "n_get": 200,
+   "n_empty": 200,
+   "n_get_steady": 195,
+   "n_empty_steady": 195,
+   "empty_fraction_steady": 1.0,
+   "wait_seconds": 1.1891205945285037,
+   "read_s_median": 0.006176400027470663,
+   "read_s_p99": 0.030280933964531867,
+   "read_MBps_median": 2611.229831012853,
+   "bytes_read": 3225600000,
+   "sum_workers": 0.0,
+   "wall_s_per_step": 0.008098807219939773,
+   "MBps_wall": 1991.4043589396535
+  },
+  "snn_step": {
+   "phase": "proaskisi",
+   "t_step_mean_s": 0.1679126091802027,
+   "t_step_median_s": 0.16792495900881477,
+   "t_step_p99_s": 0.16866708391171414,
+   "reader": {
+    "n_get": 205,
+    "n_empty": 1,
+    "n_get_steady": 200,
+    "n_empty_steady": 0,
+    "empty_fraction_steady": 0.0,
+    "wait_seconds": 0.020443800080101937,
+    "read_s_median": 0.013880199985578656,
+    "read_s_p99": 0.02005657888017595,
+    "read_MBps_median": 1161.9429126926686,
+    "bytes_read": 3306240000,
+    "sum_workers": 0.0
+   },
+   "loss_first": 11.623575210571289,
+   "loss_last": 0.3057759404182434,
+   "all_finite": true,
+   "gpu_peak_gb": 1.566991872
+  },
+  "deleted": true
+ },
+ "epivlepomeno": {
+  "clips": 96,
+  "bytes": 48384000,
+  "write_s": 8.26228857395472,
+  "status": {
+   "omilia": {
+    "complete": true,
+    "stop_reason": null,
+    "dir": "~/.cache/kairos/scratch_gamma_metrisi/gamma_bins_epivlepomeno/omilia-01f6edd1b4599f62-g+2.00dB",
+    "shards": 2,
+    "of": 2,
+    "bytes": 18144256
+   },
+   "mousiki": {
+    "complete": true,
+    "stop_reason": null,
+    "dir": "~/.cache/kairos/scratch_gamma_metrisi/gamma_bins_epivlepomeno/mousiki-a6b9f3e408c46367-g+2.00dB",
+    "shards": 2,
+    "of": 2,
+    "bytes": 18144256
+   },
+   "alloi": {
+    "complete": true,
+    "stop_reason": null,
+    "dir": "~/.cache/kairos/scratch_gamma_metrisi/gamma_bins_epivlepomeno/alloi-6863e3562d20fff0-g+2.00dB",
+    "shards": 1,
+    "of": 1,
+    "bytes": 12096128
+   }
+  },
+  "read_only": {
+   "n_get": 200,
+   "n_empty": 200,
+   "n_get_steady": 195,
+   "n_empty_steady": 195,
+   "empty_fraction_steady": 1.0,
+   "wait_seconds": 4.020073498191778,
+   "read_s_median": 0.020300350995967165,
+   "read_s_p99": 0.03126865097437983,
+   "read_MBps_median": 794.4690219003584,
+   "bytes_read": 3225600000,
+   "sum_workers": 0.0,
+   "wall_s_per_step": 0.02110015004494926,
+   "MBps_wall": 764.3547541435876
+  },
+  "snn_step": {
+   "phase": "epivlepomeno",
+   "t_step_mean_s": 0.2239116472651949,
+   "t_step_median_s": 0.2223061330150813,
+   "t_step_p99_s": 0.2427376456890488,
+   "reader": {
+    "n_get": 205,
+    "n_empty": 1,
+    "n_get_steady": 200,
+    "n_empty_steady": 0,
+    "empty_fraction_steady": 0.0,
+    "wait_seconds": 0.035114100319333375,
+    "read_s_median": 0.06416008999804035,
+    "read_s_p99": 0.09836324434960261,
+    "read_MBps_median": 251.37121847074405,
+    "bytes_read": 3306240000,
+    "sum_workers": 0.0
+   },
+   "loss_first": 5.474826812744141,
+   "loss_last": 1.1960631608963013,
+   "all_finite": true,
+   "gpu_peak_gb": 1.668376064
+  },
+  "deleted": true
+ },
+ "main_peak_rss_gb": 4.425670656,
+ "finished": "2026-12-05 21:58:08"
+}

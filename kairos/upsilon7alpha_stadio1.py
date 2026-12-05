@@ -20,7 +20,9 @@ any run). Spec: v2 §Σχέδιο (cortex, onset population, heads, twin, GRU) a
   clamp after every step; a CUDA graph of forward + backward (the Python time loop is
   launch-bound). Dropout masks and nerve samples are pure functions of (arm, seed, phase, step) and
   the loader is a pure function of (step, lane), so resuming from a checkpoint is exact.
-- Speed gate (prereg §5) and Γ storage rule (prereg §6): `pyli`, `kanonas`.
+- Speed gate (prereg §5) and Γ storage rule (prereg §6): `pyli`, `kanonas`. Stored Γ bins
+  (`upsilon7alpha_gamma_apothiki`, prereg Δ7): `--gamma-apothiki ROOT` in `pyli` and `ekpaidefsi`
+  (womb steps keep streaming Γ).
 
 Privacy: A/B are decoded on demand by the loader; only aggregates (times, losses, counts) are
 written. CLI (under `heavy`):
@@ -614,13 +616,20 @@ def cmd_pyli(a) -> dict:
     tr = Ekpaideftis(model, a.phase, total_steps=max(total, a.budget_steps), device=device, graph=not a.no_graph)
     rec = {"arm": {"kind": a.kind, "koxleias": a.koxleias, "phase": a.phase, "B": a.B, "L_s": F.L_S,
                    "mitra": bool(a.mitra), "xoris_gamma": bool(a.xoris_gamma), "overlap": bool(a.overlap),
-                   "block": a.block, "gamma_graph": bool(a.gamma_graph), "workers": a.workers, "omilia": a.omilia if a.phase == SUP else None},
+                   "block": a.block, "gamma_graph": bool(a.gamma_graph), "workers": a.workers,
+                   "gamma_apothiki": bool(a.gamma_apothiki), "omilia": a.omilia if a.phase == SUP else None},
            "warm": a.warm, "steps": a.steps, "hours_in_plan": pr.hours(), "guard_sources": sorted(pr.elegxoi),
            "n_params": {"total": sum(p.numel() for p in model.parameters()),
                         "cortex": sum(p.numel() for p in model.cortex_parameters())},
            "init_resampled": [l.n_resampled for l in model.layers]}
-    roi = Roi(pr, a.koxleias, device, n_steps=total if not a.xoris_gamma else 1, workers=a.workers,
-              block=a.block, mitra=mitra, overlap=a.overlap, gamma_graph=a.gamma_graph)
+    if a.gamma_apothiki:                       # stored Γ bins in place of Γ (prereg Δ7); no womb
+        import upsilon7alpha_gamma_apothiki as GA
+        if a.koxleias != "G" or a.mitra or a.xoris_gamma:
+            raise SystemExit("--gamma-apothiki is for SNN/twin/GRU-Γ without womb")
+        roi = GA.AnagnostisGamma(pr, device, root=Path(a.gamma_apothiki), n_steps=total)
+    else:
+        roi = Roi(pr, a.koxleias, device, n_steps=total if not a.xoris_gamma else 1, workers=a.workers,
+                  block=a.block, mitra=mitra, overlap=a.overlap, gamma_graph=a.gamma_graph)
     fixed = None
     if a.xoris_gamma:                          # bins (and targets) of one real step kept in GPU memory
         fixed = roi.get()
@@ -667,7 +676,7 @@ def cmd_pyli(a) -> dict:
     if pers:
         rec["per_horizon_last20"] = np.mean(pers[-20:], 0).tolist()
         rec["epimoni"] = extra
-    if roi.gamma_s and fixed is None:
+    if getattr(roi, "gamma_s", None) and fixed is None:
         g = np.asarray(roi.gamma_s[a.warm:]) if len(roi.gamma_s) > a.warm else np.asarray(roi.gamma_s)
         rec["gamma_serial_s_median"] = float(np.median(g))
         rec["gamma_serial_share_of_step"] = float(np.median(g) / (steady / a.steps))
@@ -858,21 +867,30 @@ def cmd_ekpaidefsi(a) -> None:
             continue
         pr = F.Programma(piges_stadio1(phase, a.omilia), a.B, "proaskisi" if phase == PRE else "epivlepomeno")
         start = tr.n_done
-        # loader steps are phase-local (pure function of (step, lane)); seeds use the global step
-        roi = Roi(pr, a.koxleias, device, start_step=start, n_steps=n - start, workers=a.workers,
-                  mitra=mitra_ph, overlap=a.overlap, gamma_graph=a.gamma_graph)
-        try:
-            for s in range(start, n):
-                lam, pk = roi.get()
-                o = tr.step(lam, g0 + s, pk.stoxoi, pk.pedia)
-                if not math.isfinite(float(o["loss"])):
-                    raise RuntimeError(f"non-finite loss at phase {ph_i} step {s}")
-                if (s + 1) % a.ckpt_every == 0 or s + 1 == n:
-                    tmp = f.with_suffix(".tmp")
-                    torch.save(tr.state_dict(), tmp)
-                    os.replace(tmp, f)
-        finally:
-            roi.close()
+        # loader steps are phase-local (pure function of (step, lane)); seeds use the global step.
+        # With --gamma-apothiki the womb steps stream Γ and every other step reads the store (prereg Δ7).
+        import upsilon7alpha_gamma_apothiki as GA
+        stored = bool(a.gamma_apothiki) and a.koxleias == "G"
+        for kind_seg, s_a, s_b in GA.tmimata(start, n, mitra_ph.W if mitra_ph is not None else 0, stored):
+            if kind_seg == "apothiki":
+                roi = GA.AnagnostisGamma(pr, device, root=Path(a.gamma_apothiki), start_step=s_a, n_steps=s_b - s_a)
+            else:
+                roi = Roi(pr, a.koxleias, device, start_step=s_a, n_steps=s_b - s_a, workers=a.workers,
+                          mitra=mitra_ph, overlap=a.overlap, gamma_graph=a.gamma_graph)
+            try:
+                for s in range(s_a, s_b):
+                    lam, pk = roi.get()
+                    if pk.step != s:
+                        raise RuntimeError(f"batch of step {pk.step} at step {s}")
+                    o = tr.step(lam, g0 + s, pk.stoxoi, pk.pedia)
+                    if not math.isfinite(float(o["loss"])):
+                        raise RuntimeError(f"non-finite loss at phase {ph_i} step {s}")
+                    if (s + 1) % a.ckpt_every == 0 or s + 1 == n:
+                        tmp = f.with_suffix(".tmp")
+                        torch.save(tr.state_dict(), tmp)
+                        os.replace(tmp, f)
+            finally:
+                roi.close()
         g0 += n
 
 
@@ -895,6 +913,7 @@ def main(argv=None):
     g.add_argument("--xoris-gamma", action="store_true")
     g.add_argument("--no-graph", action="store_true")
     g.add_argument("--omilia", choices=("synth", "train"), default="synth")
+    g.add_argument("--gamma-apothiki", default=None, help="root of a Γ store: read bins instead of Γ (prereg Δ7)")
     g.add_argument("--seed", type=int, default=0)
     g.add_argument("--budget-steps", type=int, default=25000, help="OneCycle length (realistic lr profile)")
     g.add_argument("--device", default="cuda")
@@ -919,6 +938,7 @@ def main(argv=None):
     t.add_argument("--overlap", action="store_true")
     t.add_argument("--gamma-graph", action="store_true")
     t.add_argument("--omilia", choices=("synth", "train"), default="train")
+    t.add_argument("--gamma-apothiki", default=None, help="root of a Γ store for the steps without womb (prereg Δ7)")
     t.add_argument("--ckpt-dir", required=True)
     t.add_argument("--ckpt-every", type=int, default=1000)
     t.add_argument("--device", default="cuda")

@@ -1,0 +1,39 @@
+{
+ "clip_bytes": 504000,
+ "proaskisi": {
+  "clips": {
+   "proaskisi": 111733
+  },
+  "hours": {
+   "proaskisi": 124.148
+  },
+  "bytes": {
+   "proaskisi": 56313896640
+  },
+  "GB": 56.31389664
+ },
+ "epivlepomeno": {
+  "clips": {
+   "omilia": 52657,
+   "mousiki": 9502,
+   "alloi": 55704
+  },
+  "hours": {
+   "omilia": 58.508,
+   "mousiki": 10.558,
+   "alloi": 61.893
+  },
+  "bytes": {
+   "omilia": 26539347648,
+   "mousiki": 4789050240,
+   "alloi": 28075048320
+  },
+  "GB": 59.403446208
+ },
+ "total_GB": 115.717342848,
+ "free_GB_now": {
+  "/mnt/c": 244.059652096,
+  "~": 759.15415552
+ },
+ "free_C_after_GB": 128.342309248
+}
