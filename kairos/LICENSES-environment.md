@@ -8,6 +8,7 @@
 | annotated-doc | 0.0.7 | MIT | permissive | https://pypi.org/project/annotated-doc/0.0.7/ |
 | annotated-types | 0.8.0 | MIT; MIT License | permissive | https://pypi.org/project/annotated-types/0.8.0/ |
 | anyio | 4.16.0 | MIT | permissive | https://pypi.org/project/anyio/4.16.0/ |
+| attrs | 26.1.0 | MIT | permissive | https://pypi.org/project/attrs/26.1.0/ |
 | cffi | 2.1.1 | MIT-0 | permissive | https://pypi.org/project/cffi/2.1.1/ |
 | click | 8.5.1 | BSD-3-Clause | permissive | https://pypi.org/project/click/8.5.1/ |
 | cloudpickle | 3.1.3 | BSD-3-Clause | permissive | https://pypi.org/project/cloudpickle/3.1.3/ |
@@ -28,9 +29,12 @@
 | huggingface-hub | 2.5.0 | Apache-2.0; Apache Software License | permissive | https://pypi.org/project/huggingface-hub/2.5.0/ |
 | idna | 3.20 | BSD-3-Clause | permissive | https://pypi.org/project/idna/3.20/ |
 | inflect | 7.6.0 | MIT | permissive | https://pypi.org/project/inflect/7.6.0/ |
+| jams | 0.3.5 | ISC | accepted | https://pypi.org/project/jams/0.3.5/ |
 | jaraco.functools | 4.6.0 | MIT | permissive | https://pypi.org/project/jaraco.functools/4.6.0/ |
 | jinja2 | 3.1.6 | BSD License | permissive | https://pypi.org/project/jinja2/3.1.6/ |
 | joblib | 1.6.0 | BSD-3-Clause | permissive | https://pypi.org/project/joblib/1.6.0/ |
+| jsonschema | 4.26.0 | MIT | permissive | https://pypi.org/project/jsonschema/4.26.0/ |
+| jsonschema-specifications | 2025.9.1 | MIT | permissive | https://pypi.org/project/jsonschema-specifications/2025.9.1/ |
 | kernels | 0.19.1 | Apache-2.0 | permissive | https://pypi.org/project/kernels/0.19.1/ |
 | kokoro | 0.7.16 | Apache 2.0; Apache Software License | permissive | https://pypi.org/project/kokoro/0.7.16/ |
 | loguru | 0.8.0 | MIT License | permissive | https://pypi.org/project/loguru/0.8.0/ |
@@ -61,18 +65,28 @@
 | nvidia-nvshmem-cu13 | 3.7.2 | LicenseRef-NVIDIA-Proprietary | substrate | https://pypi.org/project/nvidia-nvshmem-cu13/3.7.2/ |
 | nvidia-nvtx | 13.2.86 | LicenseRef-NVIDIA-Proprietary | substrate | https://pypi.org/project/nvidia-nvtx/13.2.86/ |
 | packaging | 26.4 | Apache-2.0 OR BSD-2-Clause | permissive | https://pypi.org/project/packaging/26.4/ |
+| pandas | 3.1.2 | BSD-3-Clause | permissive | https://pypi.org/project/pandas/3.1.2/ |
 | pip | 26.3 | MIT | permissive | https://pypi.org/project/pip/26.3/ |
 | pycparser | 3.12 | BSD-3-Clause | permissive | https://pypi.org/project/pycparser/3.12/ |
 | pydantic | 2.14.4 | MIT | permissive | https://pypi.org/project/pydantic/2.14.4/ |
 | pydantic-core | 2.50.5 | MIT | permissive | https://pypi.org/project/pydantic-core/2.50.5/ |
 | pygments | 2.21.0 | BSD-2-Clause | permissive | https://pypi.org/project/pygments/2.21.0/ |
+| pyloudnorm | 0.2.0 | MIT | permissive | https://pypi.org/project/pyloudnorm/0.2.0/ |
+| python-dateutil | 4.0.0 | BSD-3-Clause | permissive | https://pypi.org/project/python-dateutil/4.0.0/ |
 | pyyaml | 6.0.4 | MIT; MIT License | permissive | https://pypi.org/project/pyyaml/6.0.4/ |
+| referencing | 0.37.0 | MIT | permissive | https://pypi.org/project/referencing/0.37.0/ |
 | regex | 2026.11.30 | Apache-2.0 AND CNRI-Python | accepted | https://pypi.org/project/regex/2026.11.30/ |
 | rich | 15.0.0 | MIT; MIT License | permissive | https://pypi.org/project/rich/15.0.0/ |
+| rpds-py | 2026.9.1 | MIT | permissive | https://pypi.org/project/rpds-py/2026.9.1/ |
 | safetensors | 0.8.0 | Apache Software License | permissive | https://pypi.org/project/safetensors/0.8.0/ |
+| scaper | 1.6.5 | BSD-3-Clause; BSD License | permissive | https://pypi.org/project/scaper/1.6.5/ |
 | scipy | 1.18.1 | Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers.; BSD License | accepted | https://pypi.org/project/scipy/1.18.1/ |
 | setuptools | 84.2.1 | MIT | permissive | https://pypi.org/project/setuptools/84.2.1/ |
 | shellingham | 1.5.4 | ISC License; ISC License (ISCL) | accepted | https://pypi.org/project/shellingham/1.5.4/ |
+| six | 1.17.0 | MIT; MIT License | permissive | https://pypi.org/project/six/1.17.0/ |
+| sortedcontainers | 2.4.0 | Apache 2.0; Apache Software License | permissive | https://pypi.org/project/sortedcontainers/2.4.0/ |
+| soundfile | 0.14.0 | BSD 3-Clause License; BSD License | permissive | https://pypi.org/project/soundfile/0.14.0/ |
+| sox | 1.4.0 | BSD-3-Clause | permissive | https://pypi.org/project/sox/1.4.0/ |
 | sympy | 1.14.0 | BSD; BSD License | permissive | https://pypi.org/project/sympy/1.14.0/ |
 | tokenizers | 0.23.3 | Apache Software License | permissive | https://pypi.org/project/tokenizers/0.23.3/ |
 | tomlkit | 0.15.3 | MIT | permissive | https://pypi.org/project/tomlkit/0.15.3/ |
@@ -85,3 +99,4 @@
 | typer | 0.29.3 | MIT | permissive | https://pypi.org/project/typer/0.29.3/ |
 | typing-extensions | 4.16.0 | PSF-2.0 | accepted | https://pypi.org/project/typing-extensions/4.16.0/ |
 | typing-inspection | 0.4.5 | MIT | permissive | https://pypi.org/project/typing-inspection/0.4.5/ |
+| tzdata | 2026.6 | Apache-2.0 | permissive | https://pypi.org/project/tzdata/2026.6/ |

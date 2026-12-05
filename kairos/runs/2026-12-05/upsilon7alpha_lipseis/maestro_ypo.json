@@ -1,0 +1,17 @@
+{
+ "train": {
+  "pieces": 59,
+  "hours": 10.258
+ },
+ "validation": {
+  "pieces": 11,
+  "hours": 2.043
+ },
+ "test": {
+  "pieces": 39,
+  "hours": 5.011
+ },
+ "list_sha256": "5f9dcd50f67a98b88c1d1f0f5b4189d0b1f30dcae3af72ecae7d90911aa0e98c",
+ "extracted": 218,
+ "skipped": 0
+}
