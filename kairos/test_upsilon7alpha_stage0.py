@@ -71,18 +71,18 @@ def test_speech_time_and_inverse():
 def test_clean_oracle_and_blind_are_identity():
     """σ = 0, p = 0: the oracle gives back the MFA durations and gaps exactly; so does the blind DP."""
     c = fake_real()
-    for align in ("oracle", "blind"):
-        pens = {"primary": {"pen_ins": 4.0, "pen_del": 4.0}}
+    for align, variant in (("oracle", None), ("blind", "anchored"), ("blind", "unanchored"), ("blind_alt", "anchored")):
+        pens = {"primary": {"pen_ins": 4.0, "pen_del": 4.0}, "fallback": {"pen_ins": 4.0, "pen_del": 4.0}}
         ln = Z.fit_lognormal(c)
-        dur, gap, st = Z.condition_times(c, (0, 0, 0), align, 0, pens, ln)
+        dur, gap, st = Z.condition_times(c, (0, 0, 0), align, 0, pens, ln, blind_variant=variant or Z.BLIND_VARIANT)
         g0 = np.asarray(c["gap_ms"]).astype(np.int64).copy()
         g0[np.asarray(c["doc_off"])[:-1]] = 0
         assert np.array_equal(dur, np.asarray(c["dur_ms"])), align
         assert np.array_equal(gap, g0), align
         assert st["raised"] == 0 and st["silence_moved"] == 0 and st["silence_dropped"] == 0
         assert st["f1_events_at_20ms"] == 1.0 and st["f1_reconstructed_at_20ms"] == 1.0
-        if align == "blind":
-            assert st["identity_accuracy"] == 1.0 and st["dp_retried"] == 0
+        if align != "oracle":
+            assert st["identity_accuracy"] == 1.0 and st["dp_retried"] == 0 and st["blind_variant"] == variant
     for rule in Z.SILENCE_RULES:                 # every silence rule is the identity on clean times
         dur, gap, _ = Z.condition_times(c, (0, 0, 0), "oracle", 0, silence_rule=rule)
         assert np.array_equal(dur, np.asarray(c["dur_ms"])) and np.array_equal(gap, g0), rule
@@ -142,8 +142,9 @@ def test_class_shift():
     assert np.array_equal(dur[sel], d0[sel] + 10)
 
 
-def brute_cost(tau, tend, mu, sg, pi, pd, A, B):
-    """Minimum DP cost by enumeration of every monotone assignment of units 1..n-1 to events (or none)."""
+def brute_cost(tau, tend, mu, sg, pi, pd, A, B, sil=None, ini=None):
+    """Minimum DP cost by enumeration of every monotone assignment of units 1..n-1 to events (or none); with sil /
+    ini (anchored): every silence point matched, and only to a word-initial unit."""
     n, m = len(mu), len(tau)
     E = np.concatenate([[0.0], tau, [tend]])
     best = math.inf
@@ -152,9 +153,12 @@ def brute_cost(tau, tend, mu, sg, pi, pd, A, B):
             for es in itertools.combinations(range(1, m + 1), k):
                 nodes = [(0, 0)] + list(zip(us, es)) + [(n, m + 1)]
                 cost, ok = 0.0, True
+                if sil is not None:
+                    hit = dict(zip(es, us))
+                    ok = all((j + 1) in hit and ini[hit[j + 1]] for j in np.flatnonzero(sil))
                 for (i0, j0), (i1, j1) in zip(nodes, nodes[1:]):
                     a, b = i1 - i0, j1 - j0
-                    if a > A or b > B:
+                    if not ok or a > A or b > B:
                         ok = False
                         break
                     x = max((E[j1] - E[j0]) / a, Z.X_MIN_MS)
@@ -204,6 +208,63 @@ def test_blind_dp_matches_brute_force():
         assert ev[0] == -1 and (np.diff(h) > 0).all()
 
 
+def test_blind_dp_anchored_matches_brute_force():
+    """Anchored DP = the brute-force optimum under the anchor constraints (silence points all matched, each to a
+    word-initial unit)."""
+    rng = np.random.default_rng(2)
+    seen = 0
+    for t in range(60):
+        n, m = int(rng.integers(2, 7)), int(rng.integers(1, 6))
+        tau = np.sort(rng.uniform(5, 600, m))
+        tend = float(tau[-1] + rng.uniform(20, 200))
+        mu, sg = rng.normal(math.log(80), 0.3, n), rng.uniform(0.3, 0.7, n)
+        sil = rng.random(m) < 0.3
+        ini = rng.random(n) < 0.5
+        ini[0] = True
+        pi, pd = float(rng.choice([0.0, 1.0, 3.0])), float(rng.choice([0.0, 2.0, 5.0]))
+        w = brute_cost(tau, tend, mu, sg, pi, pd, 3, 3, sil, ini)
+        ev = Z.blind_align([(tau, tend, mu, sg, sil, ini)], pi, pd, A=3, B=3, W=16)[0]
+        if not math.isfinite(w):
+            assert ev is None, "a path where the brute force has none"
+            continue
+        seen += 1
+        assert ev is not None
+        assert abs(path_cost(ev, tau, tend, mu, sg, pi, pd) - w) < 1e-6
+        for j in np.flatnonzero(sil):
+            assert j in ev and ini[int(np.flatnonzero(ev == j)[0])]
+    assert seen >= 20, seen
+
+
+def test_anchored_silences_only_word_initial():
+    """Realistic condition: every silence point is matched, only to a word-initial unit i >= 1."""
+    c = fake_real("fake_big", docs=30, seed=3, max_len=900)
+    ln = Z.fit_lognormal(c)
+    rng = Z.rng_of("anc")
+    n_sil = 0
+    for k in range(10):
+        tr = Z.doc_truth(c, k)
+        bi = Z.blind_inputs(Z.corrupt(tr, (15, 10, 0), rng), "anchored")
+        ev = Z.blind_align([Z.dp_input(bi, *Z.unit_params(tr["unit"], ln, "primary"), tr["initial"])], 4.0, 4.0)[0]
+        assert ev is not None
+        for j in np.flatnonzero(bi["sil"]):
+            n_sil += 1
+            units = np.flatnonzero(ev == j)
+            assert len(units) == 1 and units[0] >= 1 and tr["initial"][units[0]], (k, j)
+    assert n_sil > 50
+
+
+def test_anchored_identity_improves():
+    """On fake data in the realistic condition the anchors raise the identity accuracy well above the
+    unanchored DP (same draw, same penalties), for the primary and the fallback."""
+    c = fake_real("fake_big", docs=30, seed=3, max_len=900)
+    ln = Z.fit_lognormal(c)
+    pens = {m: {"pen_ins": 4.0, "pen_del": 4.0} for m in ("primary", "fallback")}
+    for al in ("blind", "blind_alt"):
+        ia = {v: Z.condition_times(c, (15, 10, 0), al, 0, pens, ln, blind_variant=v)[2]["identity_accuracy"]
+              for v in Z.BLIND_VARIANTS}
+        assert ia["anchored"] > ia["unanchored"] + 0.2, (al, ia)
+
+
 def test_blind_batched_equals_single():
     """Batching (documents of different lengths in one banded DP) does not change any alignment."""
     c = fake_real("fake_big", docs=30, seed=3, max_len=900)
@@ -213,9 +274,9 @@ def test_blind_batched_equals_single():
     for k in range(8):
         tr = Z.doc_truth(c, k)
         det = Z.corrupt(tr, (15, 20, 0), rng)
-        tau, real, tend = Z.blind_inputs(det)
-        mu, sg = Z.unit_params(tr["unit"], ln, "fallback")
-        ins.append((tau, tend, mu, sg))
+        bi = Z.blind_inputs(det, "anchored" if k % 2 else "unanchored")
+        ins.append(Z.dp_input(bi, *Z.unit_params(tr["unit"], ln, "fallback"), tr["initial"],
+                              "anchored" if k % 2 else "unanchored"))
     batch = Z.blind_align(ins, 2.0, 3.0)
     for x, b in zip(ins, batch):
         assert np.array_equal(Z.blind_align([x], 2.0, 3.0)[0], b)
@@ -239,8 +300,9 @@ def test_penalty_sum_only():
     ins = []
     for k in range(3):
         tr = Z.doc_truth(c, k)
-        tau, real, tend = Z.blind_inputs(Z.corrupt(tr, (15, 20, 0), rng))
-        ins.append((tau, tend, *Z.unit_params(tr["unit"], ln, "primary")))
+        bi = Z.blind_inputs(Z.corrupt(tr, (15, 20, 0), rng), "unanchored" if k else "anchored")
+        ins.append(Z.dp_input(bi, *Z.unit_params(tr["unit"], ln, "primary"), tr["initial"],
+                              "unanchored" if k else "anchored"))
     r = [Z.blind_align(ins, pi, pd) for pi, pd in ((1.0, 5.0), (3.0, 3.0), (5.0, 1.0))]
     assert all(np.array_equal(x, y) for x, y in zip(r[0], r[1])) and all(np.array_equal(x, y) for x, y in zip(r[0], r[2]))
     r2 = Z.blind_align(ins, 0.0, 0.0)
@@ -388,12 +450,13 @@ def test_gate_end_to_end_cpu():
     tune_c = fake_real("fake_tune", docs=6, seed=6, max_len=200)
     ln = Z.fit_lognormal(tune_c)
     pen = {m: Z.tune_penalties(tune_c, ln, m, grid=(8.0, 16.0)) for m in ("primary", "fallback")}
+    assert all(p["blind_variant"] == "anchored" and 0 <= p["identity_accuracy"] <= 1 for p in pen.values())
     # the blind DP is the identity on clean times only with a large enough penalty sum (sanity check (i))
     low = Z.sanity_clean(c, {"primary": {"pen_ins": 1.0, "pen_del": 1.0}, "lognormal": ln})
     assert low["oracle"]["passes"] and not low["blind"]["passes"]
     assert all(0 <= p["f1_at_20ms"] <= 1 for p in pen.values())
     Z.out_dir()
-    Z.write_json(out / "blind_penalties.json", {"lognormal": ln, **pen})
+    Z.write_json(out / "blind_penalties.json", {"lognormal": ln, **pen, "blind_variant": "anchored"})
     Z.write_json(out / "subset.json", {"docs": []})
     orig = Z.load_gate_corpus
     Z.load_gate_corpus = lambda max_docs=0: c
@@ -406,15 +469,26 @@ def test_gate_end_to_end_cpu():
         return False
     try:
         a = argparse.Namespace(device="cpu", micro=8, max_docs=0, bases=list(Z.BASES), seeds=list(Z.SEEDS),
-                               prereg_commit="test", silence_rule=Z.SILENCE_RULE, kinds="")
+                               prereg_commit="test", silence_rule=Z.SILENCE_RULE, kinds="", blind_variant="anchored")
         assert refused(Z.cmd_gate, a)                       # penalties not from a full tune
         Z.write_json(out / "blind_penalties.json", {"lognormal": ln, **pen, "full_tuning": True})
+        assert refused(Z.cmd_gate, a)                       # penalties without a variant (= unanchored, legacy)
+        Z.write_json(out / "blind_penalties.json", {"lognormal": ln, **pen, "full_tuning": True,
+                                                    "blind_variant": "anchored"})
         assert refused(Z.cmd_gate, argparse.Namespace(**{**vars(a), "silence_rule": "next"}))   # smoke only
+        assert refused(Z.cmd_gate, argparse.Namespace(**{**vars(a), "blind_variant": "unanchored"}))   # smoke only
         Z.cmd_gate(a)
         g = json.loads((out / "gate.json").read_text())
         r = g["decision"]
         assert r["blind_status"] in ("pass", "pass_fallback", "untestable")
         assert r["readable"] and r["blind_readable"] and r["sanity_clean"]["blind"]["passes"]
+        assert r["sanity_clean"]["blind_alt"]["passes"] and g["blind_variant"] == Z.BLIND_VARIANT
+        pdc = r["primary_decision"]
+        assert pdc["threshold"] == 0.5 and pdc["blind_variant"] == "anchored"
+        if r["blind_status"] in ("pass", "pass_fallback"):
+            assert pdc["meets"] == (pen[pdc["alignment_in_use"]]["identity_accuracy"] >= 0.5)
+        assert all(json.loads(p.read_text()).get("blind_variant") == "anchored"
+                   for p in (out / "evals").glob("gate_*blind*.json"))
         assert len(g["values_phone_per_word"]) >= 24
         assert len(list((out / "evals").glob("gate_*.json"))) >= 24
         assert len(list((out / "evals").glob(f"times_gate_{c['name']}_*.json"))) >= 6
@@ -424,14 +498,23 @@ def test_gate_end_to_end_cpu():
         assert time.time() - t1 < 10
         # the penalties are frozen once records exist: tune refuses even with --force
         assert refused(Z.cmd_tune, argparse.Namespace(force=True, max_docs=0, grid=""))
-        a2 = argparse.Namespace(device="cpu", micro=8, max_docs=0, seeds=[0], prereg_commit="test",
+        a2 = argparse.Namespace(device="cpu", micro=8, max_docs=0, seeds=[0], prereg_commit="test", blind_variant="anchored",
                                 only="n5_p0,n80_p0,cls10,blind:n0_p0,blind:n15_p10")
         Z.cmd_curve(a2)
         cv = json.loads((out / "curve.json").read_text())
         assert {r["condition"] for r in cv["rows"]} == {"n5_p0", "n80_p0", "cls10", "blind:n0_p0", "blind:n15_p10"}
         assert cv["sanity_blind_clean_vs_mfa"]["passes"]
+        # a record of another blind variant (same penalties file): resuming is refused
+        bp = sorted((out / "evals").glob("gate_*blind-n15*.json"))[0]
+        keep = bp.read_text()
+        rb = json.loads(keep)
+        rb["times"]["blind_variant"] = "unanchored"
+        bp.write_text(json.dumps(rb))
+        assert refused(Z.cmd_gate, a)
+        bp.write_text(keep)
         # other penalties: resuming from the old blind records is refused
-        Z.write_json(out / "blind_penalties.json", {"lognormal": ln, **pen, "full_tuning": True, "x": 1})
+        Z.write_json(out / "blind_penalties.json", {"lognormal": ln, **pen, "full_tuning": True,
+                                                    "blind_variant": "anchored", "x": 1})
         assert refused(Z.cmd_gate, a)
     finally:
         Z.load_gate_corpus = orig
