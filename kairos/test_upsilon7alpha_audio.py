@@ -107,3 +107,36 @@ else:
             assert not bad_hash, bad_hash[:3]
             assert max(dur) <= 1.0 + 1e-6, max(dur)   # the manifest counted the Info frame as audio
             print(f"F4 ok [{name}]: {len(c.files)} sha256 match the manifest; durations within 1 frame")
+
+# F5 (real data): lowest-bitrate files (smallest median frame) need a longer preroll for the bit
+# reservoir; segments must still equal the full decode. The retry only runs where the default
+# preroll fails, so segments that decoded before are fed the same bytes as before.
+if miniaudio is None or not cols:
+    print("F5 skipped: miniaudio or index missing")
+else:
+    worst5, nseg5 = 0.0, 0
+    for name in cols:
+        try:
+            c = A.Collection(name, check=False)
+        except Exception as e:  # noqa: BLE001
+            print(f"F5 skipped [{name}]: {type(e).__name__}"); continue
+        med = sorted((float(np.median(np.diff(np.asarray(c.frame_offsets(i)[:2000], np.int64)))), i)
+                     for i in range(len(c.files)) if c.files[i]["n_frames"] > 600)
+        for _, i in med[:3]:
+            f = c.files[i]
+            offs = c.frame_offsets(i)
+            with open(c.root / f["path"], "rb") as fh:
+                fh.seek(int(offs[0]))
+                data = fh.read(f["audio_end"] - int(offs[0]))
+            ref = np.frombuffer(miniaudio.decode(data, output_format=miniaudio.SampleFormat.FLOAT32,
+                                                 nchannels=f["channels"], sample_rate=f["sr"]).samples,
+                                dtype=np.float32).reshape(-1, f["channels"])
+            if len(ref) != f["n_samples"]:
+                continue
+            n = 4 * f["sr"]
+            for a in (rng.randrange(f["n_samples"] - n) for _ in range(20)):
+                x = c.segment(i, a, n)
+                worst5 = max(worst5, float(np.abs(x - ref[a:a + n]).max()))
+                nseg5 += 1
+    assert worst5 <= 1e-6, f"F5: segment differs from full decode by {worst5}"
+    print(f"F5 ok: {nseg5} segments of the lowest-bitrate files equal the full decode (max |diff| {worst5:.1e})")
