@@ -24,7 +24,7 @@ SKIP_DIRS = {".venv", "runs", "__pycache__"}
 # Whitelist: every component of the declared licence must be one of these.
 PERMISSIVE = re.compile(
     r"^(apache(-2\.0| 2\.0| software license| license 2\.0| 2\.0 license)?"
-    r"|mit( license)?|bsd(-[23]-clause)?( license)?|[23]-clause bsd license"
+    r"|mit(-0| license)?|bsd(-[23]-clause)?( license)?|[23]-clause bsd license"
     r"|bsd 3-clause( license)?|new bsd license)$", re.I)
 # Copyleft is accepted for the prototype phase and listed (Στεφ, 2026-12-01):
 # GPL, LGPL and MPL only, matched as whole licence names (not substrings, so
@@ -43,6 +43,8 @@ ACCEPTED = {
     "typing-extensions": "PSF-2.0",
     "regex": "Apache-2.0 AND CNRI-Python",
     "shellingham": "ISC",
+    "scipy": "BSD-3-Clause (κείμενο στα μεταδεδομένα)· το πακέτο φέρει OpenBLAS/LAPACK (BSD-3-Clause), "
+             "libgfortran (GPL-3.0-or-later WITH GCC-exception-3.1) και libquadmath (LGPL-2.1-or-later)",
 }
 # Proprietary NVIDIA/CUDA packages: substrate, never distributed with our code.
 SUBSTRATE = re.compile(r"^(nvidia-.*|cuda-toolkit|cuda-bindings|cuda-pathfinder)$", re.I)
