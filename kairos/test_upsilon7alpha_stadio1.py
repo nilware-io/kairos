@@ -13,6 +13,21 @@ S8 the P/S rule of prereg §5 (all branches) and the Γ storage share of §6;
 S9 onset-population events with the 28 ms refractory time;
 S10 (GPU) CUDA graph step == eager step (GRU: population graph, bit-identical); exact resume with graphs; loader + Γ + trainer on
     synthetic sources, with and without the second-stream overlap (identical bins).
+Supervised phase (prereg_epivlepsi.md, 22:17):
+S11 onset loss: Gaussian grid mass Z, quantity loss 0 at p = g for isolated onsets, care mask (first 32 ms,
+    don't-care zones), N counts onsets >= 32 ms only, equal weight per domain;
+S12 offset head: output d at bin b is trained on the offset of bin b - d (and nowhere else);
+S13 identity segments: onsets and silence starts ('sil'), silence at the clip start;
+S14 scoring: greedy TP count == metrikes.antistoixisi count; estimates dropped only inside don't-care zones
+    and away from every reference; the edge window [32 ms, L - 28 ms);
+S15 θ/δ tuning on synthetic outputs: recovers δ = 12 ms and a θ just above the noise, F̄ = 1, zero timing
+    error with the offset head; flag at the 24 ms limit; stop point of a dead detector;
+S16 tuning guard: only 'rythmisi' sources;
+S17 the whole run loop (pretraining -> supervised): interrupted + resumed == uninterrupted (parameters and
+    log), kept checkpoints, health checks (non-finite loss, pretraining loss, dead/saturated population);
+S18 evaluation pieces on the CPU: eval outputs, collector (identity / silence accuracy), report end to end;
+S19 (GPU) tuning-set evaluation through Γ on synthetic tuning sources (deterministic); the run loop with
+    CUDA graphs, interrupted + resumed == uninterrupted.
 """
 
 import copy
@@ -293,6 +308,291 @@ def test_s10_gpu():
     finally:
         roi.close()
     print("S10 ok")
+
+
+def _st_manual(B, T, onsets, dom, zones=None):
+    """Loader-like grid targets (stoxoi_plegmatos) of lanes with given onsets (s) and domains."""
+    import upsilon7alpha_fortotis as F
+    sts = []
+    for l in range(B):
+        st = F.Stoxoi(np.asarray(onsets[l]), (zones or {}).get(l, []))
+        if dom[l] == F.OMILIA:
+            st.siopi, st.tautotites = [], ["AH"] * len(onsets[l])
+        sts.append(F.stoxoi_plegmatos(st, 0.0, n_bins=T))
+    return sts
+
+
+def test_s11_onset_loss():
+    import upsilon7alpha_fortotis as F
+    T = 200
+    c = (np.arange(T) + 0.5) * 0.004
+    g = np.exp(-(c - 0.4012) ** 2 / (2 * S1.SIGMA_S ** 2))
+    assert abs(g.sum() - S1.Z_GAUSS) < 1e-3, g.sum()
+    dom = [F.OMILIA, F.OMILIA, F.MOUSIKI]
+    on = [[0.2012, 0.5013], [0.3], [0.010, 0.4]]           # lane 2: one onset inside the first 32 ms
+    sts = _st_manual(3, T, on, dom, zones={2: [(0.45, 0.6)]})
+    st = S1.stoxoi_tanystes(sts, dom, T, "cpu")
+    assert st["N"].tolist() == [2.0, 1.0, 1.0]
+    assert float(st["care"][:, :S1.EDGE_START_BINS].sum()) == 0.0
+    zb = (c >= 0.45) & (c < 0.6)
+    assert float(st["care"][2][torch.from_numpy(zb)].sum()) == 0.0 and float(st["care"][1][torch.from_numpy(zb)].sum()) == zb.sum()
+    assert st["dom"].tolist() == [0, 0, 1]
+    # p = g: the quantity loss of lanes with isolated onsets inside the care region is ~0
+    loss, parts = S1.apoleia_enarxis(st["g"].clone(), st)
+    p = st["g"].clamp(1e-4, 1 - 1e-4)
+    q = ((p * st["care"]).sum(1) - S1.Z_GAUSS * st["N"]).abs() / (S1.Z_GAUSS * st["N"].clamp_min(1))
+    assert float(q[0]) < 5e-3 and float(q[1]) < 5e-3, q          # residual: the 1e-4 clamp over 200 bins
+    # equal weight per domain: mean of the two domain means (not of the three lanes)
+    bce = (torch.nn.functional.binary_cross_entropy(p, st["g"], reduction="none") * st["care"]).sum(1) / st["care"].sum(1)
+    lane = bce + q
+    want = 0.5 * (0.5 * (lane[0] + lane[1]) + lane[2])
+    assert torch.isclose(loss, want, rtol=1e-5), (loss, want)
+    assert abs(float(want) - float(lane.mean())) > 1e-6        # the weighting matters here
+    print("S11 ok")
+
+
+def test_s12_offset_per_delay():
+    B, T = 2, 40
+    off = torch.zeros(B, T)
+    offm = torch.zeros(B, T)
+    off[0, 10], offm[0, 10] = 0.3, 1.0
+    off[1, 20], offm[1, 20] = 0.7, 1.0
+    o = torch.full((B, T, len(S1.DELAYS_BINS)), 0.5)
+    for d in S1.DELAYS_BINS:
+        o[0, 10 + d, d] = 0.3
+        o[1, 20 + d, d] = 0.7
+    assert float(S1.apoleia_metatopisis(o, off, offm)) == 0.0
+    o2 = o.clone()
+    o2[0, 5, 3] = 0.9                       # bin 5 - 3 = 2 has no onset: no effect
+    assert float(S1.apoleia_metatopisis(o2, off, offm)) == 0.0
+    o2[0, 12, 2] = 0.9                      # bin 12 - 2 = 10 has the onset: counted
+    v = float(S1.apoleia_metatopisis(o2, off, offm))
+    assert abs(v - (0.6 ** 2 / 2) / len(S1.DELAYS_BINS)) < 1e-6, v
+    print("S12 ok")
+
+
+def test_s13_segments():
+    import upsilon7alpha_fortotis as F
+    T = 250
+    st = F.Stoxoi(np.array([0.1, 0.2]), [])
+    st.siopi, st.tautotites = [(0.0, 0.05), (0.3, 0.5)], ["AA", "ZH"]
+    g = F.stoxoi_plegmatos(st, 0.0, n_bins=T)
+    t = S1.stoxoi_tanystes([g], [F.OMILIA], T, "cpu")
+    segs = list(zip(t["seg_a"].tolist(), t["seg_b"].tolist(), [S1.ID_CLASSES[y] for y in t["seg_y"].tolist()]))
+    assert segs == [(0, 25, "sil"), (25, 50, "AA"), (50, 75, "ZH"), (75, 250, "sil")], segs
+    # music lanes: no segments
+    t2 = S1.stoxoi_tanystes([F.stoxoi_plegmatos(F.Stoxoi(np.array([0.1]), []), 0.0, n_bins=T)], [F.MOUSIKI], T, "cpu")
+    assert len(t2["seg_y"]) == 0 and float(t2["speech"].sum()) == 0
+    print("S13 ok")
+
+
+def _synolo(name, pedio, n, T=1000, lag=3, peak=20.0, noise=5, seed=0, zones=False):
+    """Synthetic tuning set: population counts peak `lag` bins after each onset; offset output d = lag
+    carries the true sub-bin offset; integer noise <= `noise` elsewhere."""
+    r = np.random.default_rng(seed)
+    counts = r.integers(0, noise + 1, size=(n, T)).astype(np.float32)
+    off = np.full((n, T, len(S1.DELAYS_BINS)), 0.5, np.float32)
+    refs, zz = [], []
+    for k in range(n):
+        t = np.sort(r.uniform(0.05, 3.9, size=12))
+        t = t[np.concatenate([[True], np.diff(t) > 0.045])]             # > refractory + margin apart
+        b = (t / 0.004).astype(int)
+        counts[k, b + lag] = peak
+        off[k, b + lag, lag] = t / 0.004 - b
+        refs.append(t)
+        zz.append([(t[0] + 0.05, t[0] + 0.06)] if zones else [])
+    return S1.SynoloAxio(name, pedio, counts, off, refs, zz, T)
+
+
+def test_s14_scoring():
+    import upsilon7alpha_metrikes as MT
+    r = np.random.default_rng(5)
+    for _ in range(30):
+        ref = np.sort(r.uniform(0, 20, r.integers(0, 80)))
+        hit = ref[r.random(len(ref)) < 0.8]
+        est = np.sort(np.concatenate([hit + r.normal(0, 0.015, len(hit)), r.uniform(0, 20, r.integers(0, 30))]))
+        for w in (0.005, 0.02, 0.05):
+            assert S1.tp_greedy(ref, est, w) == len(MT.antistoixisi(ref, est, w)[0])
+    S = S1.SynoloAxio("x", "alloi", np.zeros((2, 1000), np.float32), np.zeros((2, 1000, 7), np.float32),
+                      [np.array([0.01, 1.0, 1.2, 3.99]), np.array([2.0])], [[(1.05, 1.5)], []], 1000)
+    assert np.allclose(S.ref, [1.0, 1.2, S1.GAP_S + 2.0])       # edge window drops 0.01 s and 3.99 s
+    est = np.array([1.004, 1.21, 1.3, 2.5, S1.GAP_S + 2.0])
+    kept = S1.kratoumena(est, S, 0.05)
+    # 1.3: in the zone, no reference within 50 ms -> not scored; 1.21: in the zone but next to the onset
+    # at 1.2 (an overlapping event) -> scored; 2.5: outside the zones -> a false positive
+    assert np.allclose(kept, [1.004, 1.21, 2.5, S1.GAP_S + 2.0])
+    assert S1.vathmos(S, est, 0.05) == (3, 3, 4)
+    print("S14 ok")
+
+
+def test_s15_tuning():
+    sets = [_synolo("libri_rythmisi", "omilia", 6, seed=1), _synolo("maestro_validation", "mousiki", 5, seed=2),
+            _synolo("idmt_rythmisi", "mousiki", 5, seed=3), _synolo("fsd50k_rythmisi", "alloi", 5, seed=4, zones=True),
+            _synolo("dcase_rythmisi", "alloi", 4, seed=5)]
+    tune = S1.rythmisi_theta_delta(sets, S1.THETA_SNN)
+    # at ±20/±50 ms every δ gives F̄ = 1 here (latency 12 ms): the tie-break by |median error| (Δε1)
+    # picks δ = 12 ms; "smaller δ" alone would have kept a 12 ms bias
+    assert tune["delta_ms"] == 12.0 and tune["F_bar"] == 1.0 and tune["abs_median_err_ms"] == 0.0, tune
+    assert tune["n_tied_F_bar"] > 7
+    assert tune["theta"] == 6.0                     # smallest θ above the noise (ties -> smaller θ)
+    assert not tune["delta_at_limit"] and tune["omilia_only"]["F_omilia"] == 1.0
+    assert tune["per_delta"]["12"]["F_bar"] == 1.0
+    rep = S1.ekbasi_rythmisis(sets, "snn")
+    s0 = rep["sets"]["maestro_validation"]
+    assert s0["offset_head"]["timing"]["median_abs_ms"] < 1e-6
+    assert s0["bin_centre"]["timing"]["median_abs_ms"] > 0.1
+    assert s0["offset_head"]["windows"]["5"]["f"] == 1.0
+    assert rep["stop_point"]["continue"] and rep["quantity_ratio_in_0.5_2"]
+    assert set(rep["stoxos_5ms_descriptive"]) == {"L_maestro_validation__judged_idmt_rythmisi",
+                                                  "L_idmt_rythmisi__judged_maestro_validation"}
+    # a detector at the 24 ms limit is flagged; a dead detector fails the stop point
+    late = [_synolo(S.onoma, S.pedio, 3, lag=6, seed=9) for S in sets]
+    assert S1.rythmisi_theta_delta(late, S1.THETA_SNN)["delta_at_limit"]
+    dead = [_synolo(S.onoma, S.pedio, 3, peak=0.0, noise=0, seed=9) for S in sets]
+    r2 = S1.ekbasi_rythmisis(dead, "snn")
+    assert not r2["stop_point"]["continue"] and r2["tuning"]["F_bar"] == 0.0
+    print("S15 ok")
+
+
+def test_s16_tuning_guard():
+    import upsilon7alpha_fortotis as F
+    S1.elegxos_rythmisis(F.PigiSynthetiki("t", F.MOUSIKI, [5.0], rolos="rythmisi"))
+    for rolos in ("ekpaideusi", "dokimi"):
+        try:
+            S1.elegxos_rythmisis(F.PigiSynthetiki("t", F.MOUSIKI, [5.0], rolos=rolos))
+        except RuntimeError:
+            continue
+        raise AssertionError(rolos)
+    print("S16 ok")
+
+
+class _RoiSynth:
+    """Synthetic loader: lam_for / stoxoi_for of the phase-local step, in order (as Roi.get)."""
+
+    class _Pk:
+        def __init__(self, step, st, pe):
+            self.step, self.stoxoi, self.pedia = step, st, pe
+
+    def __init__(self, phase, start, n, B, T, nan_at=None):
+        self.phase, self.s, self.n, self.B, self.T, self.nan_at = phase, start, n, B, T, nan_at
+
+    def get(self):
+        if self.s >= self.n:
+            raise StopIteration
+        s = self.s
+        self.s += 1
+        lam = lam_for(s + (1000 if self.phase == S1.SUP else 0), self.B, self.T)
+        if self.nan_at is not None and s == self.nan_at:
+            lam[:] = float("nan")
+        st, pe = stoxoi_for(s, self.B, self.T) if self.phase == S1.SUP else (None, None)
+        return lam, self._Pk(s, st, pe)
+
+    def stats(self):
+        return {"sum_workers": 0.0}
+
+    def close(self):
+        pass
+
+
+def _loop(ck, kind="snn", stop_after=None, device="cpu", graph=False, nan_at=None, health=None):
+    torch.manual_seed(4321)
+    m = S1.Montelo(kind, 2, widths=(16, 16)).to(device)
+    phases = [(S1.PRE, 4, None), (S1.SUP, 6, None)]
+    rf = lambda ph, mi, a, n: _RoiSynth(ph, a, n, 3, 40, nan_at if ph == S1.SUP else None)
+    return m, S1.trexe_ekpaidefsi(m, phases, rf, ck, device, ckpt_every=2, keep_every=4, log_every=2, graph=graph,
+                                  stop_after=stop_after, health=health or {"sup_start": 10 ** 9})
+
+
+def _log_det(ck):
+    keys = lambda r: {k: v for k, v in r.items() if k not in ("t_step_s", "rss_gb", "gpu_gb")}
+    return [keys(r) for r in S1._log_read(ck / "log.jsonl")]
+
+
+def _loop_resume_check(tmp, device="cpu", graph=False, kinds=("snn", "twin", "gru")):
+    from pathlib import Path
+    for kind in kinds:
+        a, b = Path(tmp) / f"{kind}_a", Path(tmp) / f"{kind}_b"
+        ma, _ = _loop(a, kind, device=device, graph=graph)
+        try:
+            _loop(b, kind, stop_after=7, device=device, graph=graph)     # PRE 4 + SUP 3: resume from SUP step 2
+            raise AssertionError("no interruption")
+        except S1._Diakopi:
+            pass
+        assert len(S1._log_read(b / "log.jsonl")) == 2 + 1          # PRE: 2 records, SUP: 1 (step 2)
+        mb, summ = _loop(b, kind, device=device, graph=graph)
+        sa, sb = ma.state_dict(), mb.state_dict()
+        assert all(torch.equal(sa[k], sb[k]) for k in sa), kind
+        assert _log_det(a) == _log_det(b), kind
+        assert summ["health_pre"]["checked"] is not None
+        assert sorted(p.name for p in b.glob("*.pt")) == ["epivlepomeno.pt", "epivlepomeno_s00004.pt",
+                                                          "epivlepomeno_s00006.pt", "proaskisi.pt"]
+
+
+def test_s17_run_loop():
+    import tempfile
+    from pathlib import Path
+    with tempfile.TemporaryDirectory() as tmp:
+        _loop_resume_check(tmp)
+        try:                                       # non-finite loss stops the run
+            _loop(Path(tmp) / "nan", "twin", nan_at=1)
+            raise AssertionError("NaN not caught")
+        except S1.ElegxosYgeias:
+            pass
+    pre = [{"phase": S1.PRE, "step": 100 * (k + 1), "loss": 5.0 - 0.1 * k} for k in range(30)]
+    assert S1.elegxos_pre(pre, 3000, 100)["ok"]
+    assert not S1.elegxos_pre([dict(r, loss=1.0 + 0.1 * i) for i, r in enumerate(pre)], 3000, 100)["ok"]
+    sup = lambda v, n: [{"phase": S1.SUP, "step": 100 * (k + 1), "pop_rate": v} for k in range(n)]
+    assert S1.elegxos_sup(sup(0.0, 40), 4000, 100) == {"ok": True, "checked": False}     # before step 5000
+    assert not S1.elegxos_sup(sup(1e-4, 60), 6000, 100)["ok"]
+    assert not S1.elegxos_sup(sup(0.95, 60), 6000, 100)["ok"]
+    assert S1.elegxos_sup(sup(0.1, 60), 6000, 100)["ok"]
+    print("S17 ok")
+
+
+def test_s18_eval_cpu():
+    import upsilon7alpha_fortotis as F
+    m = S1.Montelo("snn", 0, widths=(16, 16))
+    T = 120
+    lam = lam_for(7, 3, T)
+    sts, ped = stoxoi_for(0, 3, T)                  # lane 0 speech (domain rotation of step 0)
+    o = S1.exodoi_axiologisis(m, lam, torch.Generator().manual_seed(0))
+    assert o["count"].shape == (3, T) and o["off"].shape == (3, T, 7) and float(o["count"].max()) <= 32
+    assert ((o["off"] >= 0) & (o["off"] <= 1)).all()
+    cols = {}
+    for l, d in enumerate(ped):
+        col = cols.setdefault(d, S1.SyllektisSynolou(f"s_{d}", d))
+        col.add(m, {k: v[l:l + 1] for k, v in o.items()}, [sts[l]], 1)
+    sets = [c.synolo() for c in cols.values()]
+    rep = S1.ekbasi_rythmisis(sets, "snn", {d: c.heads() for d, c in cols.items()})
+    assert rep["heads"][F.OMILIA]["n_segments"] > 0 and 0 <= rep["heads"][F.OMILIA]["silence_bin_acc"] <= 1
+    assert set(rep["sets"]) == {f"s_{d}" for d in ped} and "stop_point" in rep
+    __import__("json").dumps(rep, default=float)
+    print("S18 ok")
+
+
+def test_s19_gpu_eval_and_loop():
+    if not CUDA:
+        print("S19 skipped (no CUDA)")
+        return
+    import tempfile
+    import upsilon7alpha_fortotis as F
+    dev = "cuda"
+    sets = [("s_om", F.OMILIA, F.PigiSynthetiki("s_om", F.OMILIA, [5.0, 9.3], sr=16000, rolos="rythmisi")),
+            ("s_mo", F.MOUSIKI, F.PigiSynthetiki("s_mo", F.MOUSIKI, [12.0], sr=44100, rolos="rythmisi")),
+            ("s_al", F.ALLOI, F.PigiSynthetiki("s_al", F.ALLOI, [10.0], sr=44100, rolos="rythmisi"))]
+    for _, _, p in sets:
+        S1.elegxos_rythmisis(p)
+    m = S1.Montelo("snn", 0, widths=(32, 32)).to(dev)
+    S_list, heads = S1.axiologisi_rythmisis(m, sets, dev, B=3, workers=0)
+    assert [S.n for S in S_list] == [len(S1._clips_of(p, d)) for _, d, p in sets]
+    assert all(S.counts.shape[1] == F.BINS_CLIP for S in S_list)
+    again, _ = S1.axiologisi_rythmisis(m, sets, dev, B=3, workers=0)
+    assert all(np.array_equal(a.counts, b.counts) for a, b in zip(S_list, again))       # deterministic
+    rep = S1.ekbasi_rythmisis(S_list, "snn", heads)
+    assert "tuning" in rep and rep["heads"]["s_om"]["n_segments"] > 0
+    with tempfile.TemporaryDirectory() as tmp:
+        _loop_resume_check(tmp, device=dev, graph=True, kinds=("snn", "gru"))
+    print("S19 ok")
 
 
 if __name__ == "__main__":

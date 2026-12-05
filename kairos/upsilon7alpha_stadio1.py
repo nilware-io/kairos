@@ -14,8 +14,15 @@ any run). Spec: v2 §Σχέδιο (cortex, onset population, heads, twin, GRU) a
   SE-adLIF (`upsilon7alpha_floios`); twin = the same layers with s = sigmoid(4 (u - theta)), no
   reset, no refractory time; GRU = 2-layer nn.GRU with at most the SNN's layer parameters.
   Pretraining heads: one LI readout (tau 20 ms, linear) 512 -> 3 x 252 (horizons 1/3/7 steps).
-  Supervised structure (provisional losses, timing only): onset population of 32 LIF (a = b = 0)
-  on layer 2, identity / silence / offset heads with stop-gradient.
+  Supervised phase (prereg_epivlepsi.md, 22:17 EET, written before any supervised training): onset
+  population of 32 LIF (a = b = 0) on layer 2; onset loss per domain = BCE against a Gaussian target
+  (sigma 10 ms) outside don't-care + quantity loss normalised by the grid mass of one Gaussian, equal
+  weight per domain; stop-gradient heads: identity (onset and silence-start segments, 41 classes),
+  silence per bin, sub-bin offset with one output per delay delta = 0..24 ms; separate grad clipping
+  for the heads.
+- Events, θ and δ (prereg_epivlepsi §2, Δε1-Δε2): count >= θ with a 28 ms refractory time, time =
+  4 ms (b - d + o_d(b)); one θ and one δ for all domains, argmax of F̄ (speech F1@20, music and other
+  sounds F1@50) on the tuning sets only (`rythmisi`), final checkpoint (no early stopping).
 - Training (prereg §3): Adam + OneCycle (max 2e-3, pct_start 0.1), grad-norm clip 1.0, cortex
   clamp after every step; a CUDA graph of forward + backward (the Python time loop is
   launch-bound). Dropout masks and nerve samples are pure functions of (arm, seed, phase, step) and
@@ -29,7 +36,9 @@ written. CLI (under `heavy`):
   python upsilon7alpha_stadio1.py pyli --kind snn --koxleias G --phase proaskisi --out F.json
   python upsilon7alpha_stadio1.py gamma-epiloges --out F.json
   python upsilon7alpha_stadio1.py kanonas --dir runs/2026-12-05/upsilon7alpha_stadio1
-  python upsilon7alpha_stadio1.py ekpaidefsi ...   (the long run; not started in this step)
+  python upsilon7alpha_stadio1.py ekpaidefsi --kind snn --seed 0 --P 15000 --S 25000 --gamma-apothiki \
+         --ckpt-dir DIR --i-know                       (the long run, with health checks and exact resume)
+  python upsilon7alpha_stadio1.py rythmisi --ckpt DIR/epivlepomeno.pt --out F.json   (θ, δ; tuning sets)
 """
 
 from __future__ import annotations
@@ -53,6 +62,7 @@ import upsilon7alpha_koxleias as K
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "runs/2026-12-05/upsilon7alpha_stadio1"
+GAMMA_ROOT = Path.home() / ".cache/kairos/upsilon7alpha/gamma_bins"      # = upsilon7alpha_gamma_apothiki.ROOT
 
 N_CH, N_CLS = 84, 3
 N_FEAT = N_CH * N_CLS                        # 252 (84 channels x 3 fibre classes)
@@ -66,9 +76,23 @@ SIGMA_S = 0.010                              # Gaussian onset target (v2)
 TWIN_SLOPE = 4.0                             # sigmoid(4 (u - theta)): max derivative 1 = boxcar surrogate
 PHONES = ("AA AE AH AO AW AY B CH D DH EH ER EY F G HH IH IY JH K L M N NG OW OY P R S SH T TH "
           "UH UW V W Y Z ZH").split()
-ID_CLASSES = PHONES + ["spn", "sil"]        # 41 (provisional, prereg §2)
+ID_CLASSES = PHONES + ["spn", "sil"]        # 41 (prereg §2; prereg_epivlepsi §1)
 SEED_NEVRO = "20261205:upsilon7alpha:stadio1:nevro"
 SEED_DROPOUT = "20261205:upsilon7alpha:stadio1:dropout"
+SEED_AXIO = "20261205:upsilon7alpha:stadio1:axiologisi"
+# supervised phase (prereg_epivlepsi.md, 22:17)
+DELAYS_BINS = tuple(range(7))                # delta = 0, 4, ..., 24 ms (v3 §2.6)
+Z_GAUSS = SIGMA_S * math.sqrt(2 * math.pi) / (DT_MS / 1000)   # 6.267: grid mass of one Gaussian target
+EDGE_START_BINS = 8                          # 32 ms: no onset loss / no scoring at the clip start
+EDGE_END_S = 0.028                           # no scoring in the last 28 ms of a clip
+LAMBDA_Q = 1.0
+THETA_SNN = tuple(float(v) for v in range(1, N_POP + 1))
+THETA_TWIN = tuple(0.25 * k for k in range(1, 4 * N_POP + 1))
+TOL_TUNE_S = {"omilia": 0.020, "mousiki": 0.050, "alloi": 0.050}   # main tolerances per domain (v2)
+POP_DEAD, POP_SAT = 1e-3, 0.9                # supervised health (prereg_epivlepsi §5)
+HEALTH_SUP_START, HEALTH_SUP_WINDOW, HEALTH_PRE_WINDOW = 5000, 2000, 1000
+GPU_MAX_GB, RSS_MAX_GB = 14.0, 18.0
+F_OM_FLOOR = 0.50                            # stop point after SNN-Γ seed 0 (prereg_epivlepsi §5.4)
 PRE, SUP = "proaskisi", "epivlepomeno"
 LR, PCT_START, CLIP_NORM = 2e-3, 0.1, 1.0
 
@@ -203,7 +227,7 @@ class Montelo(nn.Module):
             self.k_taut = nn.Sequential(nn.Linear(d, 384), nn.Linear(384, 384), nn.ReLU(),
                                         nn.Linear(384, len(ID_CLASSES)))
             self.k_siopi = nn.Linear(d, 1)
-            self.k_metat = nn.Linear(d, 1)
+            self.k_metat = nn.Linear(d, len(DELAYS_BINS))           # one offset output per delay
 
     def core(self, x: torch.Tensor, dt_ms: float = DT_MS) -> torch.Tensor:
         if self.kind == "gru":
@@ -223,14 +247,17 @@ class Montelo(nn.Module):
         return list(self.gru.parameters()) if self.kind == "gru" else list(self.layers.parameters())
 
     def phase_parameters(self, phase: str) -> list:
+        return [p for grp in self.clip_groups(phase) for p in grp]
+
+    def clip_groups(self, phase: str) -> list:
+        """Parameter groups clipped separately. Pretraining: one group. Supervised: (cortex +
+        population) and the stop-gradient heads (prereg_epivlepsi §1)."""
         ps = self.cortex_parameters()
         if phase == PRE:
-            ps += list(self.kefales.parameters())
-        else:
-            ps += [p for p in self.plithysmos.parameters() if p.requires_grad]
-            for m in (self.k_taut, self.k_siopi, self.k_metat):
-                ps += list(m.parameters())
-        return ps
+            return [ps + list(self.kefales.parameters())]
+        ps = ps + [p for p in self.plithysmos.parameters() if p.requires_grad]
+        heads = [p for m in (self.k_taut, self.k_siopi, self.k_metat) for p in m.parameters()]
+        return [ps, heads]
 
     def clamp_(self) -> None:
         for l in self.layers:
@@ -287,60 +314,116 @@ def epimoni(lam: torch.Tensor) -> list:
     return [Fn.mse_loss(y[:, :T - h], y[:, h:]) for h in HORIZONS]
 
 
+DOMAINS = ("omilia", "mousiki", "alloi")      # = upsilon7alpha_fortotis.PEDIA (loss masks only, never an input)
+
+
+def _boundaries(t_s: np.ndarray, labs: list, siopi: np.ndarray, T: int, grid_s: float) -> list:
+    """Identity-head segments of a speech lane: boundaries = onsets (phone label) and starts of
+    silence intervals (label 'sil'); segment k = [b_k, b_{k+1}) (prereg_epivlepsi §1)."""
+    sil = ID_CLASSES.index("sil")
+    spn = ID_CLASSES.index("spn")
+    bd = [(int(min(int(t / grid_s), T - 1)), 0, ID_CLASSES.index(ph) if ph in ID_CLASSES else spn)
+          for t, ph in zip(t_s, labs)]
+    sv = np.asarray(siopi[:T], bool)
+    rise = np.flatnonzero(sv & ~np.concatenate([[False], sv[:-1]]))
+    bd += [(int(r), 1, sil) for r in rise]
+    bd.sort()
+    out = []
+    for k, (b0, _, y) in enumerate(bd):
+        e = bd[k + 1][0] if k + 1 < len(bd) else T
+        if e > b0:
+            out.append((b0, e, y))
+    return out
+
+
 def stoxoi_tanystes(stoxoi: list, pedia: list, T: int, device, grid_s: float = DT_MS / 1000) -> dict:
-    """Grid targets of the loader (`stoxoi_plegmatos`) -> tensors for the provisional supervised loss."""
+    """Grid targets of the loader (`stoxoi_plegmatos`) -> tensors of the supervised loss
+    (prereg_epivlepsi §1): Gaussian onset target g, care mask (don't-care zones and the first
+    EDGE_START_BINS bins off), onset count N (bins >= EDGE_START_BINS), domain index, speech
+    silence, sub-bin offsets, identity segments (onsets + silence starts)."""
     B = len(stoxoi)
     c = (np.arange(T) + 0.5) * grid_s
     g = np.zeros((B, T), np.float32)
     care = np.ones((B, T), np.float32)
+    care[:, :EDGE_START_BINS] = 0.0
     N = np.zeros(B, np.float32)
+    dom = np.full(B, -1, np.int64)
     speech = np.zeros(B, np.float32)
     siopi = np.zeros((B, T), np.float32)
     off = np.zeros((B, T), np.float32)
     offm = np.zeros((B, T), np.float32)
     seg_lane, seg_a, seg_b, seg_y = [], [], [], []
     for l, (st, d) in enumerate(zip(stoxoi, pedia)):
+        if d in DOMAINS:
+            dom[l] = DOMAINS.index(d)
         if st is None:
             continue
         t = np.asarray(st["enarxeis_s"], np.float64)
         if len(t):
             g[l] = np.exp(-(c[None, :] - t[:, None]) ** 2 / (2 * SIGMA_S ** 2)).max(0)
-        care[l] = ~np.asarray(st["adiafora"][:T], bool)
-        N[l] = float(len(t))
+        care[l] *= ~np.asarray(st["adiafora"][:T], bool)
+        N[l] = float(np.sum(t >= EDGE_START_BINS * grid_s))
         m = np.isfinite(st["metatopisi"][:T])
         off[l, m] = st["metatopisi"][:T][m]
         offm[l] = m
         if d == "omilia" and st.get("siopi") is not None:
             speech[l] = 1.0
             siopi[l] = st["siopi"][:T]
-            b = np.minimum((t / grid_s).astype(np.int64), T - 1)
-            labs = st.get("tautotites") or []
-            for k, (bk, ph) in enumerate(zip(b, labs)):
-                e = int(b[k + 1]) if k + 1 < len(b) else T
-                if e > bk:
-                    seg_lane.append(l)
-                    seg_a.append(int(bk))
-                    seg_b.append(e)
-                    seg_y.append(ID_CLASSES.index(ph) if ph in ID_CLASSES else ID_CLASSES.index("spn"))
+            for a_, b_, y in _boundaries(t, st.get("tautotites") or [], st["siopi"], T, grid_s):
+                seg_lane.append(l)
+                seg_a.append(a_)
+                seg_b.append(b_)
+                seg_y.append(y)
     tt = lambda a, dt=torch.float32: torch.as_tensor(np.asarray(a), dtype=dt, device=device)
-    return {"g": tt(g), "care": tt(care), "N": tt(N), "speech": tt(speech), "siopi": tt(siopi),
-            "off": tt(off), "offm": tt(offm), "seg_lane": tt(seg_lane, torch.long),
+    return {"g": tt(g), "care": tt(care), "N": tt(N), "dom": tt(dom, torch.long), "speech": tt(speech),
+            "siopi": tt(siopi), "off": tt(off), "offm": tt(offm), "seg_lane": tt(seg_lane, torch.long),
             "seg_a": tt(seg_a, torch.long), "seg_b": tt(seg_b, torch.long), "seg_y": tt(seg_y, torch.long)}
 
 
-def apoleia_sup(m: Montelo, h: torch.Tensor, pop: torch.Tensor, st: dict):
-    """PROVISIONAL supervised loss (timing only, prereg §2): BCE(population fraction, Gaussian
-    target) outside don't-care + quantity loss + stop-gradient heads (identity, silence, offset)."""
-    p = pop.mean(-1).clamp(1e-4, 1 - 1e-4)                                   # (B, T)
+def apoleia_enarxis(p: torch.Tensor, st: dict):
+    """Onset loss (prereg_epivlepsi §1). p (B, T) population fraction. Per lane BCE over care bins +
+    quantity |sum care p - Z N| / (Z max(1, N)); mean per domain; mean over the domains present."""
+    p = p.clamp(1e-4, 1 - 1e-4)
     care = st["care"]
-    l_on = (Fn.binary_cross_entropy(p, st["g"], reduction="none") * care).sum() / care.sum().clamp_min(1)
-    l_q = ((p * care).sum(1) - st["N"]).abs().div(st["N"].clamp_min(1)).mean()
+    g = st["g"]
+    # BCE written out (p is clamped, so it equals Fn.binary_cross_entropy) so that a non-finite value
+    # reaches the trainer's health check instead of raising inside the loss
+    bce = (-(g * torch.log(p) + (1 - g) * torch.log1p(-p)) * care).sum(1) / care.sum(1).clamp_min(1)
+    q = ((p * care).sum(1) - Z_GAUSS * st["N"]).abs() / (Z_GAUSS * st["N"].clamp_min(1))
+    lane = bce + LAMBDA_Q * q
+    dom = st["dom"]
+    D = (dom[:, None] == torch.arange(len(DOMAINS), device=dom.device)[None, :]).to(p.dtype)   # (B, 3)
+    if float(D.sum()) == 0:                    # no domain labels (pretraining-like test input): one group
+        D = torch.ones_like(p[:, :1])
+    cnt = D.sum(0)
+    present = (cnt > 0).to(p.dtype)
+    per_dom = (D * lane[:, None]).sum(0) / cnt.clamp_min(1)
+    loss = (per_dom * present).sum() / present.sum()
+    return loss, {"bce": (bce[:, None] * D).sum() / cnt.sum(), "qty": (q[:, None] * D).sum() / cnt.sum(),
+                  "per_dom": per_dom.detach()}
+
+
+def apoleia_metatopisis(o: torch.Tensor, off: torch.Tensor, offm: torch.Tensor) -> torch.Tensor:
+    """o (B, T, 7) offset-head outputs in [0, 1]; output d at bin b predicts the sub-bin offset of
+    the first onset of bin b - d (masked where b - d has none). Mean over d of the masked MSE."""
+    T = o.shape[1]
+    per = []
+    for d in DELAYS_BINS:
+        m = offm[:, :T - d]
+        per.append(((o[:, d:, d] - off[:, :T - d]) ** 2 * m).sum() / m.sum().clamp_min(1))
+    return sum(per) / len(per)
+
+
+def apoleia_sup(m: Montelo, h: torch.Tensor, pop: torch.Tensor, st: dict):
+    """Supervised loss (prereg_epivlepsi §1): onset loss (per domain, with the quantity loss) through
+    the population into the cortex, + stop-gradient heads (identity incl. 'sil' segments, silence,
+    offset per delay)."""
+    l_on, on_parts = apoleia_enarxis(pop.mean(-1), st)
     hd = h.detach()
-    sp = st["speech"][:, None].expand_as(care)
+    sp = st["speech"][:, None].expand_as(st["care"])
     l_sil = (Fn.binary_cross_entropy_with_logits(m.k_siopi(hd).squeeze(-1), st["siopi"], reduction="none")
              * sp).sum() / sp.sum().clamp_min(1)
-    l_off = ((torch.sigmoid(m.k_metat(hd).squeeze(-1)) - st["off"]) ** 2 * st["offm"]).sum() \
-        / st["offm"].sum().clamp_min(1)
+    l_off = apoleia_metatopisis(torch.sigmoid(m.k_metat(hd)), st["off"], st["offm"])
     l_id = hd.new_zeros(())
     if len(st["seg_y"]):
         cs = torch.cat([hd.new_zeros(hd.shape[0], 1, hd.shape[2]), hd.cumsum(1)], 1)   # (B, T+1, d)
@@ -348,22 +431,31 @@ def apoleia_sup(m: Montelo, h: torch.Tensor, pop: torch.Tensor, st: dict):
         mean = (cs[la, b] - cs[la, a]) / (b - a).to(hd.dtype)[:, None]
         l_id = Fn.cross_entropy(m.k_taut(mean), st["seg_y"])
     # 0 * sum(h): every graph output gets an explicit (zero) gradient
-    loss = l_on + l_q + l_sil + l_off + l_id + 0.0 * h.sum()
-    return loss, {"onset": l_on.detach(), "qty": l_q.detach(), "siopi": l_sil.detach(),
-                  "metat": l_off.detach(), "taut": l_id.detach()}
+    loss = l_on + l_sil + l_off + l_id + 0.0 * h.sum()
+    parts = {"onset": l_on.detach(), "bce": on_parts["bce"].detach(), "qty": on_parts["qty"].detach(),
+             "siopi": l_sil.detach(), "metat": l_off.detach(), "taut": l_id.detach()}
+    for k, d in enumerate(DOMAINS):
+        parts[f"onset_{d}"] = on_parts["per_dom"][k]
+    return loss, parts
+
+
+def gegonota_row(c: np.ndarray, theta: float, refr: int = REFRACTORY_POP_STEPS) -> np.ndarray:
+    """Event bins of one count row: c >= theta, then a refractory time of `refr` bins (greedy, first
+    first). Candidate jump pointers + a pointer chase: linear in the number of candidates."""
+    idx = np.flatnonzero(np.asarray(c) >= theta)
+    if len(idx) == 0:
+        return idx
+    nxt = np.searchsorted(idx, idx + refr, side="left").tolist()
+    out, i, n = [], 0, len(idx)
+    while i < n:
+        out.append(i)
+        i = nxt[i]
+    return idx[out]
 
 
 def gegonota(pop_count: torch.Tensor, theta: float, refr: int = REFRACTORY_POP_STEPS) -> list:
     """Events of the onset population: count >= theta, refractory `refr` steps (per lane, CPU)."""
-    out = []
-    for row in pop_count.detach().cpu().numpy():
-        ev, last = [], -10 ** 9
-        for t in np.flatnonzero(row >= theta):
-            if t - last >= refr:
-                ev.append(int(t))
-                last = t
-        out.append(ev)
-    return out
+    return [gegonota_row(row, theta, refr).astype(int).tolist() for row in pop_count.detach().cpu().numpy()]
 
 
 # ---------------------------------------------------------------- trainer
@@ -379,7 +471,8 @@ class Ekpaideftis:
                  lr: float = LR, clip: float = CLIP_NORM, B: Optional[int] = None, T: Optional[int] = None):
         self.m, self.phase, self.device = model, phase, torch.device(device)
         self.total = int(total_steps)
-        self.params = model.phase_parameters(phase)
+        self.groups = model.clip_groups(phase)
+        self.params = [p for g in self.groups for p in g]
         self.opt = torch.optim.Adam(self.params, lr=lr)
         self.sched = torch.optim.lr_scheduler.OneCycleLR(self.opt, max_lr=lr, total_steps=self.total,
                                                          pct_start=PCT_START)
@@ -439,7 +532,8 @@ class Ekpaideftis:
         if self.phase == PRE:
             pred = self._forward(x)
             loss, per = apoleia_pre(pred, lam, self.m.n_out_feat)
-            out["per_h"] = per
+            out["per_h"] = [v.detach() for v in per]     # no autograd graph may outlive the step (a later
+            #                                              CUDA-graph capture would see stale nodes)
         else:
             h, pop = self._forward(x)
             st = stoxoi_tanystes(stoxoi, pedia, lam.shape[1], self.device)
@@ -448,7 +542,10 @@ class Ekpaideftis:
             out["pop_rate"] = pop.detach().mean()
         self.opt.zero_grad(set_to_none=True)
         loss.backward()
-        gn = torch.nn.utils.clip_grad_norm_(self.params, self.clip)
+        gns = [torch.nn.utils.clip_grad_norm_(g, self.clip) for g in self.groups]
+        gn = gns[0]
+        if len(gns) > 1:
+            out["grad_norm_heads"] = gns[1].detach()
         self.opt.step()
         self.sched.step()
         self.m.clamp_()
@@ -505,6 +602,380 @@ def meridio_gamma(P: int, S: int, t_P: float, t_S: float, t_P0: float, t_S0: flo
     share = (P * dP + S * dS) / (P * t_P + S * t_S)
     return {"delta_P_s": dP, "delta_S_s": dS, "share_P": dP / t_P, "share_S": dS / t_S, "share_run": share,
             "triggers": bool(share > GAMMA_SHARE_MAX)}
+
+
+# ---------------------------------------------------------------- tuning sets: events, scoring, θ and δ
+
+CLIP_S = 4.0                                  # loader clip (L)
+GAP_S = 10.0                                  # clips are laid end to end GAP_S apart (> any window)
+
+
+class SynoloAxio:
+    """Model outputs on one tuning set, clip by clip (prereg_epivlepsi §2): population count per
+    bin (n, T), offset-head outputs (n, T, 7), reference onsets and don't-care zones per clip.
+    Clip k is placed at k * GAP_S on one timeline, so one matching call scores the whole set."""
+
+    def __init__(self, onoma: str, pedio: str, counts: np.ndarray, off: np.ndarray, refs: list, zones: list,
+                 T: int, grid_s: float = DT_MS / 1000, clip_s: float = CLIP_S):
+        self.onoma, self.pedio, self.T, self.grid_s, self.clip_s = onoma, pedio, int(T), grid_s, clip_s
+        self.counts = np.asarray(counts, np.float32)
+        self.off = np.asarray(off, np.float32)
+        self.n = len(self.counts)
+        lo, hi = EDGE_START_BINS * grid_s, clip_s - EDGE_END_S
+        r = []
+        for k, t in enumerate(refs):
+            t = np.asarray(t, np.float64)
+            r.append(k * GAP_S + t[(t >= lo) & (t < hi)])
+        self.ref = np.sort(np.concatenate(r)) if r else np.zeros(0)
+        za, zb = [], []
+        for k, zz in enumerate(zones):
+            for a_, b_ in zz:
+                za.append(k * GAP_S + a_)
+                zb.append(k * GAP_S + b_)
+        self.za, self.zb = _merge_zones(np.asarray(za, np.float64), np.asarray(zb, np.float64))
+        self._ev = {}
+
+    def gegonota(self, theta: float) -> tuple:
+        """(clip, bin) of every event at threshold theta (cached; independent of the delay)."""
+        if theta not in self._ev:
+            pad = REFRACTORY_POP_STEPS + 1
+            row = np.concatenate([self.counts, np.zeros((self.n, pad), np.float32)], 1).ravel()
+            ev = gegonota_row(row, theta)
+            self._ev = {theta: divmod(ev, self.T + pad)}
+        return self._ev[theta]
+
+    def chronoi(self, theta: float, d: int, offset: bool = True) -> np.ndarray:
+        """Event times on the set timeline: t = grid (b - d + o_d(b)), kept in [32 ms, L - 28 ms)."""
+        k, b = self.gegonota(theta)
+        o = self.off[k, b, d] if offset else np.full(len(b), 0.5)
+        t = (b - d + o) * self.grid_s
+        keep = (t >= EDGE_START_BINS * self.grid_s) & (t < self.clip_s - EDGE_END_S)
+        return k[keep] * GAP_S + t[keep]
+
+
+def _merge_zones(za: np.ndarray, zb: np.ndarray) -> tuple:
+    if len(za) == 0:
+        return za, zb
+    o = np.argsort(za, kind="stable")
+    za, zb = za[o], zb[o]
+    A, Bz = [za[0]], [zb[0]]
+    for a_, b_ in zip(za[1:], zb[1:]):
+        if a_ <= Bz[-1]:
+            Bz[-1] = max(Bz[-1], b_)
+        else:
+            A.append(a_)
+            Bz.append(b_)
+    return np.asarray(A), np.asarray(Bz)
+
+
+def _in_zones(x: np.ndarray, za: np.ndarray, zb: np.ndarray) -> np.ndarray:
+    if len(za) == 0:
+        return np.zeros(len(x), bool)
+    i = np.searchsorted(za, x, side="right") - 1
+    return (i >= 0) & (x < zb[np.clip(i, 0, None)])
+
+
+def _near(x: np.ndarray, ref: np.ndarray, w: float) -> np.ndarray:
+    if len(ref) == 0:
+        return np.zeros(len(x), bool)
+    j = np.searchsorted(ref, x)
+    dl = np.abs(x - ref[np.clip(j - 1, 0, len(ref) - 1)])
+    dr = np.abs(ref[np.clip(j, 0, len(ref) - 1)] - x)
+    return np.minimum(dl, dr) <= w + 1e-12
+
+
+def kratoumena(est: np.ndarray, S: "SynoloAxio", w: float) -> np.ndarray:
+    """Estimates that are scored: an estimate inside a don't-care zone with no reference within w can
+    never be a hit, and is not counted as a false positive (v2: FP outside the zones only)."""
+    drop = _in_zones(est, S.za, S.zb) & ~_near(est, S.ref, w)
+    return est[~drop]
+
+
+def tp_greedy(ref: np.ndarray, est: np.ndarray, w: float, errs: Optional[list] = None) -> int:
+    """Maximum-cardinality strict 1:1 matching count with |e - r| <= w (sorted inputs): refs in order,
+    each takes the earliest free estimate in its window. Same count as `metrikes.antistoixisi`
+    (tested), fast enough for the θ x δ sweep. errs: if given, the signed errors e - r of the pairs
+    are appended (for the tie-break of prereg_epivlepsi Δε1)."""
+    e = est.tolist()
+    j, n, tp = 0, len(e), 0
+    for r in ref.tolist():
+        lo, hi = r - w, r + w
+        while j < n and e[j] < lo:
+            j += 1
+        if j < n and e[j] <= hi:
+            tp += 1
+            if errs is not None:
+                errs.append(e[j] - r)
+            j += 1
+    return tp
+
+
+def vathmos(S: "SynoloAxio", est: np.ndarray, w: float, errs: Optional[list] = None) -> tuple:
+    """(TP, N_ref, N_est scored) of one set at window w."""
+    est = kratoumena(est, S, w)
+    return tp_greedy(S.ref, est, w, errs), len(S.ref), len(est)
+
+
+def _f(tp: int, nr: int, ne: int) -> float:
+    return 0.0 if nr == 0 or ne == 0 else 2.0 * tp / (nr + ne)
+
+
+def F_bar(per_set: dict, sets: list, domains=DOMAINS) -> tuple:
+    """F̄ = mean over the domains present of (mean over the domain's sets of F) (v2)."""
+    Fd = {}
+    for d in domains:
+        fs = [per_set[S.onoma] for S in sets if S.pedio == d]
+        if fs:
+            Fd[d] = float(np.mean(fs))
+    return (float(np.mean(list(Fd.values()))) if Fd else 0.0), Fd
+
+
+def rythmisi_theta_delta(sets: list, thetas, delays=DELAYS_BINS) -> dict:
+    """prereg_epivlepsi §2 and Δε1: one θ and one δ for all domains, argmax of F̄ on the tuning sets at
+    the main tolerance of each domain; exact ties -> smaller |median signed error| of the matched
+    pairs (all sets pooled, ms rounded to 1e-6), then smaller δ, then smaller θ. Also: best F̄ per δ
+    and the speech-only variant (descriptive)."""
+    grid = []
+    for th in thetas:
+        for d in delays:
+            per, errs = {}, []
+            for S in sets:
+                tp, nr, ne = vathmos(S, S.chronoi(th, d), TOL_TUNE_S[S.pedio], errs)
+                per[S.onoma] = _f(tp, nr, ne)
+            fb, Fd = F_bar(per, sets)
+            bias = round(abs(float(np.median(errs))) * 1000, 6) if errs else float("inf")
+            grid.append({"theta": float(th), "delta_ms": DT_MS * d, "d": int(d), "F_bar": fb, "F_dom": Fd, "F_set": per,
+                         "abs_median_err_ms": bias})
+    key = lambda g: (g["F_bar"], -g["abs_median_err_ms"], -g["d"], -g["theta"])
+    best = max(grid, key=key)
+    per_delta = {}
+    for d in delays:
+        gd = [g for g in grid if g["d"] == d]
+        b = max(gd, key=key)
+        per_delta[f"{DT_MS * d:g}"] = {"theta": b["theta"], "F_bar": b["F_bar"], "F_dom": b["F_dom"]}
+    out = {"theta": best["theta"], "delta_ms": best["delta_ms"], "d": best["d"], "F_bar": best["F_bar"],
+           "F_dom": best["F_dom"], "F_set": best["F_set"], "abs_median_err_ms": best["abs_median_err_ms"],
+           "n_tied_F_bar": sum(1 for g in grid if g["F_bar"] == best["F_bar"]), "per_delta": per_delta,
+           "delta_at_limit": bool(best["d"] == max(delays)), "n_grid": len(grid)}
+    if any(S.pedio == "omilia" for S in sets):
+        ko = lambda g: (g["F_dom"].get("omilia", 0.0), -g["abs_median_err_ms"], -g["d"], -g["theta"])
+        bo = max(grid, key=ko)
+        out["omilia_only"] = {"theta": bo["theta"], "delta_ms": bo["delta_ms"], "F_omilia": bo["F_dom"]["omilia"],
+                              "F_bar_at_it": bo["F_bar"]}
+    return out
+
+
+def anafora_synolou(S: "SynoloAxio", theta: float, d: int) -> dict:
+    """Full metrics of one set at (θ, δ): P/R/F at ±5/20/25/50 ms (strict 1:1, `metrikes`), timing
+    errors, event rate; the same with bin-centre times (no offset head), descriptive."""
+    import upsilon7alpha_metrikes as MT
+    out = {"n_clips": S.n, "n_ref": int(len(S.ref)), "hours": S.n * S.clip_s / 3600}
+    for label, use_off in (("offset_head", True), ("bin_centre", False)):
+        est_all = S.chronoi(theta, d, use_off)
+        r = {"windows": {}}
+        for w in MT.WINDOWS_MS:
+            est = kratoumena(est_all, S, w / 1000)
+            ri, ei = MT.antistoixisi(S.ref, est, w / 1000)
+            tp = len(ri)
+            p_, r_, f_ = MT._prf(tp, len(S.ref), len(est))
+            r["windows"][f"{w:g}"] = {"tp": tp, "fp": len(est) - tp, "fn": len(S.ref) - tp, "p": p_, "r": r_, "f": f_}
+        est = kratoumena(est_all, S, MT.TIMING_WINDOW_MS / 1000)
+        ri, ei = MT.antistoixisi(S.ref, est, MT.TIMING_WINDOW_MS / 1000)
+        r["timing"] = MT.timing_stats(est[ei] - S.ref[ri])
+        r["n_est"] = int(len(est_all))
+        out[label] = r
+    span = S.n * (S.clip_s - EDGE_END_S - EDGE_START_BINS * S.grid_s)
+    out["events_per_s"] = out["offset_head"]["n_est"] / max(span, 1e-9)
+    out["events_per_onset"] = out["offset_head"]["n_est"] / max(1, len(S.ref))
+    return out
+
+
+def stoxos_5ms_perigrafika(sets: list, theta: float, d: int) -> dict:
+    """The 5 ms target, descriptive here (prereg_epivlepsi §2): latency from MAESTRO validation,
+    judged on IDMT tuning, and the reverse."""
+    import upsilon7alpha_metrikes as MT
+    by = {S.onoma: S for S in sets}
+    out = {}
+    for a_, b_ in (("maestro_validation", "idmt_rythmisi"), ("idmt_rythmisi", "maestro_validation")):
+        if a_ in by and b_ in by:
+            A, Bs = by[a_], by[b_]
+            try:
+                r = MT.stoxos_5ms([(A.ref, A.chronoi(theta, d))], [(Bs.ref, Bs.chronoi(theta, d))],
+                                  tune_ids=[a_], judged_ids=[b_])
+            except ValueError as e:                  # e.g. no matched pair (dead detector)
+                r = {"error": str(e)}
+            out[f"L_{a_}__judged_{b_}"] = r
+    return out
+
+
+def ekbasi_rythmisis(sets: list, kind: str, heads: Optional[dict] = None) -> dict:
+    """θ, δ and the report of prereg_epivlepsi §2, with the stop point of §5.4."""
+    thetas = THETA_SNN if kind == "snn" else THETA_TWIN
+    tune = rythmisi_theta_delta(sets, thetas)
+    rep = {"tuning": tune, "sets": {S.onoma: {"pedio": S.pedio, **anafora_synolou(S, tune["theta"], tune["d"])}
+                                    for S in sets}}
+    rep["stoxos_5ms_descriptive"] = stoxos_5ms_perigrafika(sets, tune["theta"], tune["d"])
+    om = [S for S in sets if S.pedio == "omilia"]
+    if om:
+        epo = rep["sets"][om[0].onoma]["events_per_onset"]
+        rep["quantity_ratio_omilia"] = epo
+        rep["quantity_ratio_in_0.5_2"] = bool(0.5 <= epo <= 2.0)
+        F_om = tune["F_dom"].get("omilia", 0.0)
+        rep["stop_point"] = {"F_omilia": F_om, "floor": F_OM_FLOOR, "continue": bool(F_om >= F_OM_FLOOR),
+                             "rule": "prereg_epivlepsi §5.4: if F_om < 0.50 after SNN-Γ seed 0, the other runs "
+                                     "are not started; reported to Στεφ"}
+    rep["F_dom_below_0.5"] = {d: v < 0.5 for d, v in tune["F_dom"].items()}
+    if heads:
+        rep["heads"] = heads
+    return rep
+
+
+@torch.no_grad()
+def exodoi_axiologisis(m: Montelo, lam: torch.Tensor, gen: Optional[torch.Generator]) -> dict:
+    """Eval-mode outputs of one batch: population count (B, T), offset heads (B, T, 7), silence
+    logits (B, T) and the layer-2 output (for the identity head)."""
+    m.eval()
+    x = nevro(lam, m.kind, gen if m.kind == "snn" else None)
+    h = m.core(x)
+    pop = m.plithysmos(h, DT_MS)
+    return {"count": pop.sum(-1), "off": torch.sigmoid(m.k_metat(h)), "sil": m.k_siopi(h).squeeze(-1), "h": h}
+
+
+class SyllektisSynolou:
+    """Collects the outputs of the batches of one tuning set into a `SynoloAxio`, with the
+    identity-head accuracy on the MFA segments and the per-bin silence accuracy (speech)."""
+
+    def __init__(self, onoma: str, pedio: str):
+        self.onoma, self.pedio = onoma, pedio
+        self.counts, self.off, self.refs, self.zones = [], [], [], []
+        self.id_ok = self.id_n = self.sil_ok = self.sil_n = 0
+        self.T = None
+
+    def add(self, m: Montelo, o: dict, stoxoi: list, n_valid: int) -> None:
+        T = o["count"].shape[1]
+        self.T = T
+        grid_s = DT_MS / 1000
+        self.counts.append(o["count"][:n_valid].float().cpu().numpy())
+        self.off.append(o["off"][:n_valid].float().cpu().numpy())
+        for st in stoxoi[:n_valid]:
+            self.refs.append(np.asarray(st["enarxeis_s"], np.float64))
+            a = np.asarray(st["adiafora"][:T], bool)
+            # don't-care bins -> intervals [start, end) in seconds
+            edges = np.flatnonzero(np.diff(np.concatenate([[0], a.astype(np.int8), [0]])))
+            self.zones.append([(s_ * grid_s, e_ * grid_s) for s_, e_ in zip(edges[::2], edges[1::2])])
+        if self.pedio == "omilia":
+            st_t = stoxoi_tanystes(stoxoi[:n_valid], [self.pedio] * n_valid, T, o["h"].device)
+            if len(st_t["seg_y"]):
+                h = o["h"][:n_valid]
+                cs = torch.cat([h.new_zeros(h.shape[0], 1, h.shape[2]), h.cumsum(1)], 1)
+                la, a_, b_ = st_t["seg_lane"], st_t["seg_a"], st_t["seg_b"]
+                mean = (cs[la, b_] - cs[la, a_]) / (b_ - a_).to(h.dtype)[:, None]
+                pred = m.k_taut(mean).argmax(-1)
+                self.id_ok += int((pred == st_t["seg_y"]).sum())
+                self.id_n += int(len(pred))
+            sp = st_t["speech"][:, None].expand(-1, T) > 0
+            ok = ((o["sil"][:n_valid] > 0) == (st_t["siopi"] > 0.5)) & sp
+            self.sil_ok += int(ok.sum())
+            self.sil_n += int(sp.sum())
+
+    def synolo(self) -> "SynoloAxio":
+        return SynoloAxio(self.onoma, self.pedio, np.concatenate(self.counts), np.concatenate(self.off),
+                          self.refs, self.zones, self.T)
+
+    def heads(self) -> dict:
+        return {"identity_acc_mfa_segments": self.id_ok / self.id_n if self.id_n else None, "n_segments": self.id_n,
+                "silence_bin_acc": self.sil_ok / self.sil_n if self.sil_n else None}
+
+
+def elegxos_rythmisis(p) -> None:
+    """Only tuning sources may enter the tuning (prereg_epivlepsi §4); the source's own guard must pass."""
+    if p.rolos != "rythmisi":
+        raise RuntimeError(f"source {p.onoma} has role {p.rolos}: only 'rythmisi' sources are allowed in tuning")
+    r = p.elegxos()
+    if r.get("forbidden_hits", 0) or r.get("list_sha256_ok") is False:
+        raise RuntimeError(f"guard failed for tuning source {p.onoma}: {r}")
+
+
+def piges_rythmisis() -> list:
+    """The tuning sets of prereg_epivlepsi §2: [(name, domain, source)], guarded."""
+    import upsilon7alpha_fortotis as F
+    sets = [("libri_rythmisi", F.OMILIA, F.pigi_libri("rythmisi")),
+            ("maestro_validation", F.MOUSIKI, F.pigi_maestro("validation")),
+            ("idmt_rythmisi", F.MOUSIKI, F.pigi_idmt("rythmisi")),
+            ("fsd50k_rythmisi", F.ALLOI, F.PigiScaper("rythmisi")),
+            ("dcase_rythmisi", F.ALLOI, F.pigi_dcase("rythmisi"))]
+    for _, _, p in sets:
+        elegxos_rythmisis(p)
+    return sets
+
+
+def _clips_of(p, pedio: str) -> list:
+    import upsilon7alpha_fortotis as F
+    out = []
+    for i, dur in enumerate(p.diarkeies()):
+        for t in F.plakostrosi(float(dur)):
+            s0 = int(round(t * F.FS))
+            out.append(F.Apospasma(pedio, 0, i, s0, f"{p.onoma}:{i}:{s0}"))
+    return out
+
+
+def paketa_synolou(p, pedio: str, B: int, workers: int):
+    """Batches of the clips of one source in tiling order: lists of `paragogi` results (audio with the
+    frozen per-clip augmentation, grid targets). workers = 0: inline."""
+    import concurrent.futures as cf
+    import multiprocessing as mp
+    import upsilon7alpha_fortotis as F
+    clips = _clips_of(p, pedio)
+    piges = {pedio: [p]}
+    if workers <= 0:
+        for k in range(0, len(clips), B):
+            yield [F.paragogi(piges, a) for a in clips[k:k + B]]
+        return
+    ex = cf.ProcessPoolExecutor(workers, mp_context=mp.get_context("forkserver"), initializer=F._init_worker,
+                                initargs=(piges,))
+    try:
+        futs, nxt = [], 0
+        ahead = 4 * B
+        for k in range(0, len(clips), B):
+            while nxt < len(clips) and nxt < k + ahead:
+                futs.append(ex.submit(F._job, clips[nxt]))
+                nxt += 1
+            yield [futs[i].result() for i in range(k, min(k + B, len(clips)))]
+            for i in range(k, min(k + B, len(clips))):
+                futs[i] = None
+    finally:
+        ex.shutdown(wait=True, cancel_futures=True)
+
+
+def axiologisi_rythmisis(m: Montelo, sets: list, device, *, B: int = 32, workers: int = 16, koxleias: str = "G",
+                         block: int = 2400) -> tuple:
+    """Run the model over the tuning sets (Γ streamed on the GPU; the store holds training clips
+    only). Returns ([SynoloAxio], heads report)."""
+    import upsilon7alpha_fortotis as F
+    if koxleias != "G":
+        raise SystemExit("evaluation with Κ is not implemented yet (prereg_epivlepsi §5.5)")
+    import upsilon7alpha_koxleias_gamma as G
+    device = torch.device(device)
+    kg = G.KoxleiasGamma(n_streams=B, block=block, device=device, params=F.parametroi_gamma(),
+                         graph=device.type == "cuda")
+    out, heads = [], {}
+    for onoma, pedio, p in sets:
+        col = SyllektisSynolou(onoma, pedio)
+        for bi, rs in enumerate(paketa_synolou(p, pedio, B, workers)):
+            n = len(rs)
+            audio = np.zeros((B, F.N_SEG), np.float32)
+            audio[:n] = np.stack([r["audio"] for r in rs])
+            kg.reset()
+            lam = kg.process(torch.from_numpy(audio).to(device, kg.dtype))[:, F.BINS_WARM:].float()
+            gen = None
+            if m.kind == "snn":
+                gen = torch.Generator(device=device)
+                gen.manual_seed(seed_int(f"{SEED_AXIO}:{m.kind}:{m.seed}:{onoma}:{bi}"))
+            o = exodoi_axiologisis(m, lam, gen)
+            col.add(m, o, [r["stoxoi"] for r in rs], n)
+        out.append(col.synolo())
+        heads[onoma] = col.heads()
+    return out, heads
 
 
 # ---------------------------------------------------------------- data, cochleas and the run loop
@@ -684,7 +1155,7 @@ def cmd_pyli(a) -> dict:
         rec["gpu_peak_gb"] = torch.cuda.max_memory_allocated(device) / 1e9
         rec["gpu_reserved_peak_gb"] = torch.cuda.max_memory_reserved(device) / 1e9
     if a.phase == SUP:
-        rec["sup_loss_is_provisional"] = True
+        rec["sup_loss"] = "prereg_epivlepsi §1"
     rec["wall_s_total"] = time.time() - t_start
     rec["finished"] = time.strftime("%Y-%m-%d %H:%M:%S")
     out = Path(a.out)
@@ -841,57 +1312,252 @@ def cmd_kanonas(a) -> dict:
     return rec
 
 
-def cmd_ekpaidefsi(a) -> None:
-    """The long run (pretraining P [+ womb W] then supervised S), with checkpoints every
-    a.ckpt_every steps and exact resume. Not started in this step (prereg §8)."""
-    import upsilon7alpha_fortotis as F
-    if not a.i_know:
-        raise SystemExit("the long run is not started in this step (prereg §8); pass --i-know to run")
-    device = torch.device(a.device)
-    ck = Path(a.ckpt_dir)
+class ElegxosYgeias(RuntimeError):
+    """A health check of prereg §7 / prereg_epivlepsi §5 stopped the run."""
+
+
+class _Diakopi(Exception):
+    """Test hook: simulated interruption (power cut) after a given step."""
+
+
+def _log_read(f: Path) -> list:
+    if not f.exists():
+        return []
+    return [json.loads(l) for l in f.read_text().splitlines() if l.strip()]
+
+
+def _log_write(f: Path, recs: list) -> None:
+    tmp = f.with_suffix(".tmp")
+    tmp.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in recs))
+    os.replace(tmp, f)
+
+
+def elegxos_pre(recs: list, n: int, log_every: int, window: int = HEALTH_PRE_WINDOW) -> dict:
+    """prereg_epivlepsi §5.3: mean pretraining loss of the last `window` steps below that of the first."""
+    w = max(1, min(window, n // 2) // log_every)
+    r = [x for x in recs if x.get("phase") == PRE and "loss" in x]
+    if len(r) < 2 * w:
+        return {"ok": True, "checked": False}
+    first, last = float(np.mean([x["loss"] for x in r[:w]])), float(np.mean([x["loss"] for x in r[-w:]]))
+    return {"ok": last < first, "checked": True, "first": first, "last": last}
+
+
+def elegxos_sup(recs: list, step: int, log_every: int, start: int = HEALTH_SUP_START,
+                window: int = HEALTH_SUP_WINDOW) -> dict:
+    """prereg_epivlepsi §5.3: after `start` steps, the mean population rate over the last `window`
+    steps must stay in [POP_DEAD, POP_SAT]."""
+    if step < start:
+        return {"ok": True, "checked": False}
+    w = max(1, window // log_every)
+    r = [x["pop_rate"] for x in recs if x.get("phase") == SUP and "pop_rate" in x][-w:]
+    if len(r) < w:
+        return {"ok": True, "checked": False}
+    m = float(np.mean(r))
+    return {"ok": POP_DEAD <= m <= POP_SAT, "checked": True, "pop_rate": m}
+
+
+def trexe_ekpaidefsi(model: Montelo, phases: list, roi_for, ck: Path, device, *, ckpt_every: int = 1000,
+                     keep_every: int = 5000, log_every: int = 100, graph: bool = True, stop_after: Optional[int] = None,
+                     health: Optional[dict] = None) -> dict:
+    """The long run: phases = [(phase, n_steps, womb schedule or None), ...] in order (pretraining
+    then supervised), one checkpoint file per phase (`<phase>.pt`, every ckpt_every steps and at the
+    end), supervised checkpoints at multiples of keep_every kept (`<phase>_sNNNNN.pt`, descriptive
+    only, prereg_epivlepsi §3). roi_for(phase, mitra, start, n) -> object with get() -> (lam, Paketo),
+    close(), stats(). A JSONL log of aggregates every log_every steps (`log.jsonl`); on resume the
+    records past the checkpoint are dropped, so an interrupted + resumed run gives the same
+    parameters and the same log as an uninterrupted one. Health checks raise ElegxosYgeias.
+    stop_after: test hook, raises _Diakopi after that many steps of this call."""
+    hp = {"sup_start": HEALTH_SUP_START, "sup_window": HEALTH_SUP_WINDOW, "pre_window": HEALTH_PRE_WINDOW,
+          **(health or {})}
+    device = torch.device(device)
     ck.mkdir(parents=True, exist_ok=True)
-    model = Montelo(a.kind, a.seed).to(device)
-    # pretraining = P_womb womb steps (ProgrammaMitras is off after W) + P clean steps, one optimiser
-    # and one OneCycle (prereg §3); then the supervised phase (new optimiser, heads from scratch)
-    n_pre = a.P_womb + a.P
-    mitra = K.ProgrammaMitras(W=a.P_womb, mode=a.womb_mode) if a.P_womb else None
-    phases = [(PRE, n_pre, mitra)] + ([(SUP, a.S, None)] if a.S else [])
-    g0 = 0
-    for ph_i, (phase, n, mitra_ph) in enumerate(phases):
-        tr = Ekpaideftis(model, phase, n, device)
-        f = ck / f"phase{ph_i}.pt"
+    flog = ck / "log.jsonl"
+    g0, done_here = 0, 0
+    summary = {}
+    for phase, n, mitra_ph in phases:
+        if n <= 0:
+            continue
+        tr = Ekpaideftis(model, phase, n, device, graph=graph)
+        f = ck / f"{phase}.pt"
         if f.exists():
             tr.load_state_dict(torch.load(f, map_location=device, weights_only=False))
+        recs = _log_read(flog)
+        keep = [r for r in recs if not (r.get("phase") == phase and r.get("step", 0) > tr.n_done)]
+        if len(keep) != len(recs):
+            _log_write(flog, keep)
+        if phase == SUP:                       # pretraining health before the supervised phase (§5.3)
+            pre_n = sum(nn_ for ph, nn_, _ in phases if ph == PRE)
+            if pre_n:
+                h = elegxos_pre(keep, pre_n, log_every, hp["pre_window"])
+                summary["health_pre"] = h
+                if not h["ok"]:
+                    raise ElegxosYgeias(f"pretraining loss did not decrease: {h}")
         if tr.n_done >= n:
             g0 += n
             continue
-        pr = F.Programma(piges_stadio1(phase, a.omilia), a.B, "proaskisi" if phase == PRE else "epivlepomeno")
         start = tr.n_done
+        roi = roi_for(phase, mitra_ph, start, n)
+        acc: dict = {}
+        if device.type == "cuda":
+            torch.cuda.reset_peak_memory_stats(device)
+        try:
+            for s in range(start, n):
+                t0 = time.perf_counter()
+                lam, pk = roi.get()
+                if pk.step != s:
+                    raise RuntimeError(f"batch of step {pk.step} at step {s}")
+                o = tr.step(lam, g0 + s, pk.stoxoi, pk.pedia)
+                loss = float(o["loss"])
+                if not math.isfinite(loss):
+                    raise ElegxosYgeias(f"non-finite loss at {phase} step {s}")
+                for k, v in o.items():
+                    if k == "per_h":
+                        for j, vv in enumerate(v):
+                            acc.setdefault(f"loss_h{HORIZONS[j]}", []).append(float(vv))
+                    else:
+                        acc.setdefault(k, []).append(float(v))
+                acc.setdefault("t_step_s", []).append(time.perf_counter() - t0)
+                if (s + 1) % log_every == 0 or s + 1 == n:
+                    rec = {"phase": phase, "step": s + 1, **{k: float(np.mean(v)) for k, v in acc.items()}}
+                    st = roi.stats() if hasattr(roi, "stats") else {}
+                    rec["rss_gb"] = _peak_rss_gb() + float(st.get("sum_workers", 0.0))
+                    if device.type == "cuda":
+                        rec["gpu_gb"] = torch.cuda.max_memory_allocated(device) / 1e9
+                    acc = {}
+                    with open(flog, "a") as fh:
+                        fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                    if rec.get("gpu_gb", 0.0) > GPU_MAX_GB or rec["rss_gb"] > RSS_MAX_GB:
+                        raise ElegxosYgeias(f"memory: GPU {rec.get('gpu_gb')} GB, RSS {rec['rss_gb']} GB")
+                    if phase == SUP:
+                        h = elegxos_sup(_log_read(flog), s + 1, log_every, hp["sup_start"], hp["sup_window"])
+                        if not h["ok"]:
+                            raise ElegxosYgeias(f"onset population dead or saturated at step {s + 1}: {h}")
+                if (s + 1) % ckpt_every == 0 or s + 1 == n:
+                    tmp = f.with_suffix(".tmp")
+                    torch.save(tr.state_dict(), tmp)
+                    os.replace(tmp, f)
+                    if phase == SUP and ((s + 1) % keep_every == 0 or s + 1 == n):
+                        torch.save(tr.state_dict(), ck / f"{phase}_s{s + 1:05d}.pt")
+                done_here += 1
+                if stop_after is not None and done_here >= stop_after:
+                    raise _Diakopi(f"stopped after {done_here} steps (test hook)")
+        finally:
+            roi.close()
+        g0 += n
+    summary["log"] = str(flog)
+    return summary
+
+
+class _Alysida:
+    """Loader-step segments of one phase as one source: womb steps stream Γ, the rest read the store
+    (`upsilon7alpha_gamma_apothiki.tmimata`); segments are opened lazily, in order."""
+
+    def __init__(self, segs: list):
+        self.segs, self.cur, self.i = segs, None, 0
+
+    def get(self):
+        while True:
+            if self.cur is None:
+                if self.i >= len(self.segs):
+                    raise StopIteration
+                self.cur = self.segs[self.i]()
+                self.i += 1
+            try:
+                return self.cur.get()
+            except StopIteration:
+                self.cur.close()
+                self.cur = None
+
+    def stats(self) -> dict:
+        return self.cur.stats() if self.cur is not None else {}
+
+    def close(self) -> None:
+        if self.cur is not None:
+            self.cur.close()
+            self.cur = None
+
+
+def cmd_ekpaidefsi(a) -> None:
+    """The long run (pretraining P [+ womb W] then supervised S), with checkpoints every
+    a.ckpt_every steps and exact resume (prereg §3, prereg_epivlepsi §3, §5)."""
+    import upsilon7alpha_fortotis as F
+    import upsilon7alpha_gamma_apothiki as GA
+    if not a.i_know:
+        raise SystemExit("the long run needs --i-know (prereg_epivlepsi §5: SNN-Γ seed 0 first)")
+    device = torch.device(a.device)
+    model = Montelo(a.kind, a.seed).to(device)
+    # pretraining = P_womb womb steps (ProgrammaMitras is off after W) + P clean steps, one optimiser
+    # and one OneCycle (prereg §3); then the supervised phase (new optimiser, heads from scratch)
+    mitra = K.ProgrammaMitras(W=a.P_womb, mode=a.womb_mode) if a.P_womb else None
+    phases = [(PRE, a.P_womb + a.P, mitra), (SUP, a.S, None)]
+    stored = bool(a.gamma_apothiki) and a.koxleias == "G"
+    plans = {}
+
+    def roi_for(phase, mitra_ph, start, n):
         # loader steps are phase-local (pure function of (step, lane)); seeds use the global step.
         # With --gamma-apothiki the womb steps stream Γ and every other step reads the store (prereg Δ7).
-        import upsilon7alpha_gamma_apothiki as GA
-        stored = bool(a.gamma_apothiki) and a.koxleias == "G"
+        if phase not in plans:
+            plans[phase] = F.Programma(piges_stadio1(phase, a.omilia), a.B, "proaskisi" if phase == PRE else "epivlepomeno")
+        pr = plans[phase]
+        segs = []
         for kind_seg, s_a, s_b in GA.tmimata(start, n, mitra_ph.W if mitra_ph is not None else 0, stored):
             if kind_seg == "apothiki":
-                roi = GA.AnagnostisGamma(pr, device, root=Path(a.gamma_apothiki), start_step=s_a, n_steps=s_b - s_a)
+                segs.append(lambda s_a=s_a, s_b=s_b: GA.AnagnostisGamma(pr, device, root=Path(a.gamma_apothiki),
+                                                                        start_step=s_a, n_steps=s_b - s_a))
             else:
-                roi = Roi(pr, a.koxleias, device, start_step=s_a, n_steps=s_b - s_a, workers=a.workers,
-                          mitra=mitra_ph, overlap=a.overlap, gamma_graph=a.gamma_graph)
-            try:
-                for s in range(s_a, s_b):
-                    lam, pk = roi.get()
-                    if pk.step != s:
-                        raise RuntimeError(f"batch of step {pk.step} at step {s}")
-                    o = tr.step(lam, g0 + s, pk.stoxoi, pk.pedia)
-                    if not math.isfinite(float(o["loss"])):
-                        raise RuntimeError(f"non-finite loss at phase {ph_i} step {s}")
-                    if (s + 1) % a.ckpt_every == 0 or s + 1 == n:
-                        tmp = f.with_suffix(".tmp")
-                        torch.save(tr.state_dict(), tmp)
-                        os.replace(tmp, f)
-            finally:
-                roi.close()
-        g0 += n
+                segs.append(lambda s_a=s_a, s_b=s_b: Roi(pr, a.koxleias, device, start_step=s_a, n_steps=s_b - s_a,
+                                                         workers=a.workers, mitra=mitra_ph, overlap=a.overlap,
+                                                         gamma_graph=a.gamma_graph))
+        return _Alysida(segs)
+
+    meta = {"kind": a.kind, "koxleias": a.koxleias, "seed": a.seed, "B": a.B, "P": a.P, "P_womb": a.P_womb,
+            "womb_mode": a.womb_mode, "S": a.S, "gamma_apothiki": stored, "omilia": a.omilia,
+            "prereg": ["prereg.md", "prereg_epivlepsi.md"], "started": time.strftime("%Y-%m-%d %H:%M:%S")}
+    ck = Path(a.ckpt_dir).expanduser()
+    ck.mkdir(parents=True, exist_ok=True)
+    fm = ck / "meta.json"
+    if fm.exists():
+        old = json.loads(fm.read_text())
+        diff = {k: (old.get(k), v) for k, v in meta.items() if k != "started" and old.get(k) != v}
+        if diff:
+            raise SystemExit(f"{ck} belongs to another run: {diff}")
+    else:
+        fm.write_text(json.dumps(meta, indent=1, ensure_ascii=False))
+    summ = trexe_ekpaidefsi(model, phases, roi_for, ck, device, ckpt_every=a.ckpt_every)
+    summ["finished"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    (ck / "summary.json").write_text(json.dumps(summ, indent=1, ensure_ascii=False, default=float))
+    print(json.dumps(summ, indent=1, ensure_ascii=False, default=float), flush=True)
+
+
+def cmd_rythmisi(a) -> dict:
+    """θ and δ of one run on the tuning sets (prereg_epivlepsi §2), from a supervised checkpoint
+    (default: the final one). Writes aggregates only."""
+    device = torch.device(a.device)
+    ck = Path(a.ckpt).expanduser()
+    sd = torch.load(ck, map_location=device, weights_only=False)
+    if sd["phase"] != SUP:
+        raise SystemExit("θ/δ are tuned on a supervised checkpoint")
+    if sd["n_done"] != sd["total"] and not a.intermediate:
+        raise SystemExit(f"checkpoint at {sd['n_done']}/{sd['total']}: the selected model is the final one "
+                         "(prereg_epivlepsi §3); pass --intermediate for the descriptive curve")
+    m = Montelo(sd["kind"], sd["seed"]).to(device)
+    m.load_state_dict(sd["model"])
+    sets = piges_rythmisis()
+    t0 = time.time()
+    S_list, heads = axiologisi_rythmisis(m, sets, device, B=a.B, workers=a.workers, koxleias=a.koxleias)
+    rep = ekbasi_rythmisis(S_list, m.kind, heads)
+    rep["checkpoint"] = {"kind": sd["kind"], "seed": sd["seed"], "step": sd["n_done"], "total": sd["total"],
+                         "final": sd["n_done"] == sd["total"]}
+    rep["wall_s"] = time.time() - t0
+    rep["finished"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    txt = json.dumps(rep, indent=1, ensure_ascii=False, default=float).replace(str(Path.home()), "~")
+    out = Path(a.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(txt)
+    t = rep["tuning"]
+    print(json.dumps({"theta": t["theta"], "delta_ms": t["delta_ms"], "F_bar": t["F_bar"], "F_dom": t["F_dom"],
+                      "stop_point": rep.get("stop_point")}, indent=1, ensure_ascii=False), flush=True)
+    return rep
 
 
 def main(argv=None):
@@ -938,14 +1604,23 @@ def main(argv=None):
     t.add_argument("--overlap", action="store_true")
     t.add_argument("--gamma-graph", action="store_true")
     t.add_argument("--omilia", choices=("synth", "train"), default="train")
-    t.add_argument("--gamma-apothiki", default=None, help="root of a Γ store for the steps without womb (prereg Δ7)")
+    t.add_argument("--gamma-apothiki", nargs="?", const=str(GAMMA_ROOT), default=None,
+                   help="root of a Γ store for the steps without womb (prereg Δ7); bare flag = the default root")
     t.add_argument("--ckpt-dir", required=True)
     t.add_argument("--ckpt-every", type=int, default=1000)
     t.add_argument("--device", default="cuda")
     t.add_argument("--i-know", action="store_true")
+    r = sub.add_parser("rythmisi", help="θ and δ on the tuning sets (prereg_epivlepsi §2)")
+    r.add_argument("--ckpt", required=True, help="supervised checkpoint (<ckpt-dir>/epivlepomeno.pt)")
+    r.add_argument("--koxleias", choices=("G", "K"), default="G")
+    r.add_argument("--B", type=int, default=32)
+    r.add_argument("--workers", type=int, default=16)
+    r.add_argument("--intermediate", action="store_true", help="a kept intermediate checkpoint (descriptive)")
+    r.add_argument("--device", default="cuda")
+    r.add_argument("--out", required=True)
     a = p.parse_args(argv)
     {"pyli": cmd_pyli, "gamma-epiloges": cmd_gamma_epiloges, "kanonas": cmd_kanonas,
-     "ekpaidefsi": cmd_ekpaidefsi}[a.cmd](a)
+     "ekpaidefsi": cmd_ekpaidefsi, "rythmisi": cmd_rythmisi}[a.cmd](a)
 
 
 if __name__ == "__main__":
