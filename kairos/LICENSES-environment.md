@@ -14,12 +14,14 @@
 | cuda-bindings | 13.5.0 | Apache-2.0 | substrate | https://pypi.org/project/cuda-bindings/13.5.0/ |
 | cuda-pathfinder | 1.9.1 | Apache-2.0 | substrate | https://pypi.org/project/cuda-pathfinder/1.9.1/ |
 | cuda-toolkit | 13.2.2 | καμία δηλωμένη | substrate | https://pypi.org/project/cuda-toolkit/13.2.2/ |
+| decorator | 5.3.2 | BSD-2-Clause | permissive | https://pypi.org/project/decorator/5.3.2/ |
 | defusedxml | 0.7.1 | PSFL; Python Software Foundation License | UNDECIDED | https://pypi.org/project/defusedxml/0.7.1/ |
 | distance | 0.1.3 | GNU General Public License (GPL) | copyleft | https://pypi.org/project/distance/0.1.3/ |
 | filelock | 4.3.2 | MIT | permissive | https://pypi.org/project/filelock/4.3.2/ |
 | fsspec | 2026.9.0 | BSD-3-Clause | permissive | https://pypi.org/project/fsspec/2026.9.0/ |
 | g2p-en | 2.1.0 | Apache Software License | permissive | https://pypi.org/project/g2p-en/2.1.0/ |
 | h11 | 0.16.0 | MIT; MIT License | permissive | https://pypi.org/project/h11/0.16.0/ |
+| h5py | 3.16.0 | BSD-3-Clause | permissive | https://pypi.org/project/h5py/3.16.0/ |
 | hf-xet | 1.8.0 | Apache-2.0; Apache Software License | permissive | https://pypi.org/project/hf-xet/1.8.0/ |
 | httpcore2 | 2.17.0 | BSD-3-Clause; BSD License | permissive | https://pypi.org/project/httpcore2/2.17.0/ |
 | httpx2 | 2.17.0 | BSD-3-Clause; BSD License | permissive | https://pypi.org/project/httpx2/2.17.0/ |
@@ -36,6 +38,7 @@
 | markupsafe | 3.0.4 | BSD-3-Clause | permissive | https://pypi.org/project/markupsafe/3.0.4/ |
 | mdurl | 0.1.2 | MIT License | permissive | https://pypi.org/project/mdurl/0.1.2/ |
 | miniaudio | 1.73 | MIT | permissive | https://pypi.org/project/miniaudio/1.73/ |
+| mir-eval | 0.8.2 | MIT; MIT License | permissive | https://pypi.org/project/mir-eval/0.8.2/ |
 | misaki | 0.7.4 | Apache 2.0; Apache Software License | permissive | https://pypi.org/project/misaki/0.7.4/ |
 | more-itertools | 11.2.1 | MIT | permissive | https://pypi.org/project/more-itertools/11.2.1/ |
 | mpmath | 1.3.0 | BSD; BSD License | permissive | https://pypi.org/project/mpmath/1.3.0/ |
@@ -67,6 +70,7 @@
 | regex | 2026.11.30 | Apache-2.0 AND CNRI-Python | accepted | https://pypi.org/project/regex/2026.11.30/ |
 | rich | 15.0.0 | MIT; MIT License | permissive | https://pypi.org/project/rich/15.0.0/ |
 | safetensors | 0.8.0 | Apache Software License | permissive | https://pypi.org/project/safetensors/0.8.0/ |
+| scipy | 1.18.1 | Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers.; BSD License | accepted | https://pypi.org/project/scipy/1.18.1/ |
 | setuptools | 84.2.1 | MIT | permissive | https://pypi.org/project/setuptools/84.2.1/ |
 | shellingham | 1.5.4 | ISC License; ISC License (ISCL) | accepted | https://pypi.org/project/shellingham/1.5.4/ |
 | sympy | 1.14.0 | BSD; BSD License | permissive | https://pypi.org/project/sympy/1.14.0/ |
