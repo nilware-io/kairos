@@ -24,7 +24,7 @@ Pieces:
 - `ProfortosiIxou`: process pool producing clips ahead of the consumer, ordered by step.
 - `FortotisGamma`: batches (B, 216 000) float32 for Γ on the GPU (`gamma_bins` resets, applies
   the womb cutoff of the consuming step if any, and drops the warm-up bins).
-- `FortotisK`: the same clips through `MixaniProfortosis` (Κ in C++ threads, input gain +8.6 dB,
+- `FortotisK`: the same clips through `MixaniProfortosis` (Κ in C++ threads, input gain +7.6 dB,
   no womb), warm-up bins dropped, targets attached.
 Both report the GPU-wait metric (steps whose batch was not ready, after the first 5).
 
@@ -85,10 +85,12 @@ N_WARM = int(WARMUP_S * FS)
 N_SEG = N_CLIP + N_WARM
 BINS_WARM = N_WARM // BIN
 BINS_CLIP = N_CLIP // BIN
-KERDOS_K_DB = 8.6                    # shared Κ input gain (shd.md, 15:29); frozen. The real tuning sets
-                                     # give +7.6 dB (omilia/vathmonomisi.md): proposal for Στεφ, not applied
+KERDOS_K_DB = 7.6                    # shared Κ input gain: +7.6 dB, the shared-gain rule on the real tuning
+                                     # sets (omilia/vathmonomisi.md), adopted by Στεφ 5/12/2026 ~21:55 EET.
+                                     # Supersedes +8.6 dB (shd.md, 15:29; frozen until 21:55).
 KERDOS_G_DB = 2.0                    # Γ input gain, dB re ParametroiGamma.gain = 1 (1 unit = 1 Pa), same
-                                     # shared-gain rule on the real tuning sets (omilia/vathmonomisi.md, 20:23)
+                                     # shared-gain rule on the real tuning sets (omilia/vathmonomisi.md, 20:23);
+                                     # confirmed by Στεφ 5/12/2026 ~21:55 EET (not the wide-range +15.4)
 B_DEFAULT = 32
 MARGIN_S = 0.02                      # native-rate margin around a load (resampler edges)
 

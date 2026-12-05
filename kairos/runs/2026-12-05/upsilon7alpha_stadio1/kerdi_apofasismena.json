@@ -1,0 +1,17 @@
+{
+ "_doc": "Decided cochlea input gains (dB). The Γ-bin writer (upsilon7alpha_gamma_apothiki.py) refuses to run unless --gain-db equals G.kerdos_db here AND upsilon7alpha_fortotis.KERDOS_G_DB. A null value means undecided: nothing is written. Change only on Στεφ's decision, with time and quote; keep superseded values in 'proigoumena'.",
+ "G": {
+  "kerdos_db": 2.0,
+  "anaforas": "ParametroiGamma.gain = 1 (1 input unit = 1 Pa); clip at -26 dBFS RMS",
+  "apofasi": "Στεφ, 5/12/2026 ~21:55 EET, on the session's proposals (Κ +7.6 dB, Γ +2.0 dB): «ακούγονται καλά, αλλά ίσως στο μέλλον πρέπει να κάνουμε ένα self-adjusting dynamic range όπως το πραγματικό αυτί»",
+  "pigi": "kairos/runs/2026-12-05/upsilon7alpha_omilia/vathmonomisi.md (shared-gain rule, real tuning sets; the wide grid would give +15.4 dB, not adopted)",
+  "proigoumena": []
+ },
+ "K": {
+  "kerdos_db": 7.6,
+  "anaforas": "Koxleias input, clip at -26 dBFS RMS",
+  "apofasi": "Στεφ, 5/12/2026 ~21:55 EET (same answer as Γ)",
+  "pigi": "kairos/runs/2026-12-05/upsilon7alpha_omilia/vathmonomisi.md (shared-gain rule, real tuning sets)",
+  "proigoumena": [{"kerdos_db": 8.6, "apo": "shd.md, 5/12/2026 15:29 (frozen)", "eos": "5/12/2026 ~21:55 EET, superseded by +7.6"}]
+ }
+}
