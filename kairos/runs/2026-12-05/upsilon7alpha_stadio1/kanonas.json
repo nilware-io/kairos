@@ -1,0 +1,44 @@
+{
+ "rung": "",
+ "P_S": {
+  "ok": true,
+  "case": "1-2",
+  "P": 15000,
+  "S": 25000,
+  "W": 7500,
+  "t_P": 0.475532721549971,
+  "t_S": 0.531373060560145,
+  "snn_run_h": 5.671477038125886,
+  "budget_h": 5.7
+ },
+ "gamma_rule": {
+  "delta_P_s": 0.30252175856003305,
+  "delta_S_s": 0.3061088020951138,
+  "share_P": 0.6361744310128252,
+  "share_S": 0.5760713608108592,
+  "share_run": 0.5970689601094468,
+  "triggers": true
+ },
+ "arms_t_step_s": {
+  "pyli_gru_G_epivlepomeno": 0.6590741004850134,
+  "pyli_gru_G_proaskisi": 0.6041679241097881,
+  "pyli_snn_G_epivlepomeno": 0.531373060560145,
+  "pyli_snn_G_epivlepomeno_xorisG": 0.22526425846503118,
+  "pyli_snn_G_proaskisi": 0.475532721549971,
+  "pyli_snn_G_proaskisi_mitra": 0.4711239613799262,
+  "pyli_snn_G_proaskisi_w1": 1.356471206250717,
+  "pyli_snn_G_proaskisi_xorisG": 0.17301096298993798,
+  "pyli_snn_K_epivlepomeno": 0.3239931794349104,
+  "pyli_snn_K_proaskisi": 0.26656855449982686,
+  "pyli_twin_G_epivlepomeno": 0.49303054091491505,
+  "pyli_twin_G_proaskisi": 0.44565924732509304
+ },
+ "run_hours": {
+  "snn-G": 5.671477038125886,
+  "snn-K": 3.3606549453806007,
+  "twin-G": 5.280736731319242,
+  "gru-G": 7.094269826047821,
+  "M-syn": 5.662292121104959,
+  "M-kath / M-tyx": 6.652985291000732
+ }
+}

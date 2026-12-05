@@ -1,0 +1,130 @@
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+{
+ "arm": {
+  "kind": "snn",
+  "koxleias": "G",
+  "phase": "epivlepomeno",
+  "B": 32,
+  "L_s": 4.0,
+  "mitra": false,
+  "xoris_gamma": true,
+  "overlap": false,
+  "block": 2400,
+  "gamma_graph": false,
+  "workers": 16,
+  "omilia": "synth"
+ },
+ "warm": 5,
+ "steps": 200,
+ "hours_in_plan": {
+  "omilia": 2.0,
+  "mousiki": 10.558,
+  "alloi": 61.893
+ },
+ "n_params": {
+  "total": 1687647,
+  "cortex": 921600
+ },
+ "init_resampled": [
+  3,
+  11
+ ],
+ "t_step_mean_s": 0.22526425846503118,
+ "t_step_median_s": 0.22489354500430636,
+ "t_step_p99_s": 0.2344946319918381,
+ "t_step_max_s": 0.23639605997595936,
+ "loss_first20": 7.155295491218567,
+ "loss_186_205": null,
+ "loader": {},
+ "main_peak_rss_gb": 3.642503168,
+ "plan_and_setup_s": null,
+ "audio_x_realtime": 568.2215229002697,
+ "health_loss_decreases": null,
+ "total_peak_rss_gb": 3.642503168,
+ "gpu_peak_gb": 1.7074432,
+ "gpu_reserved_peak_gb": 6.788481024,
+ "sup_loss_is_provisional": true,
+ "wall_s_total": 87.58868384361267,
+ "finished": "2026-12-05 20:37:10"
+}
+pyli_snn_G_epivlepomeno_xorisG rss_kb=3557132 wall=92.37

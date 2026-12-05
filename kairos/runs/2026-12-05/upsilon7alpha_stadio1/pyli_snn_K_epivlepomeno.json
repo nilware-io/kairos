@@ -1,0 +1,102 @@
+{
+ "arm": {
+  "kind": "snn",
+  "koxleias": "K",
+  "phase": "epivlepomeno",
+  "B": 32,
+  "L_s": 4.0,
+  "mitra": false,
+  "xoris_gamma": false,
+  "overlap": false,
+  "block": 2400,
+  "gamma_graph": false,
+  "workers": 16,
+  "omilia": "synth"
+ },
+ "warm": 5,
+ "steps": 200,
+ "hours_in_plan": {
+  "omilia": 2.0,
+  "mousiki": 10.558,
+  "alloi": 61.893
+ },
+ "guard_sources": [
+  "dcase_ekpaideusi",
+  "fsd50k_ekpaideusi",
+  "idmt_ekpaideusi",
+  "maestro_train",
+  "omilia_synth_pyli"
+ ],
+ "n_params": {
+  "total": 1687647,
+  "cortex": 921600
+ },
+ "init_resampled": [
+  3,
+  11
+ ],
+ "t_step_mean_s": 0.3239931794349104,
+ "t_step_median_s": 0.3008565494965296,
+ "t_step_p99_s": 0.5344985714199695,
+ "t_step_max_s": 1.256446674990002,
+ "warm_steps_s": [
+  83.24215416196967,
+  1.0868548669968732,
+  0.26639326597796753,
+  0.26525346701964736,
+  0.2732514660456218
+ ],
+ "loss_first20": 6.714059042930603,
+ "loss_186_205": null,
+ "loss_curve_every10": [
+  7.406340599060059,
+  6.608041763305664,
+  6.056066513061523,
+  5.969982147216797,
+  5.730274200439453,
+  5.5017242431640625,
+  5.0455474853515625,
+  4.860814571380615,
+  4.599508285522461,
+  4.114282608032227,
+  3.1637797355651855,
+  3.2107293605804443,
+  2.766738176345825,
+  2.385878324508667,
+  2.184821128845215,
+  2.1097965240478516,
+  2.2904083728790283,
+  2.1783032417297363,
+  2.222289562225342,
+  2.2271666526794434,
+  2.061922788619995
+ ],
+ "loader": {
+  "n_get": 205,
+  "n_empty": 33,
+  "empty_fraction": 0.16097560975609757,
+  "n_get_steady": 200,
+  "n_empty_steady": 32,
+  "empty_fraction_steady": 0.16,
+  "wait_seconds": 7.555854284320958,
+  "consumer_period_s": 0.2710172447198648,
+  "ahead_steps": 37,
+  "queued_steps": 0,
+  "max_queued_steps": 100,
+  "queued_bytes": 0,
+  "max_queued_bytes": 3628800000,
+  "workers": 16,
+  "sum_workers": 8.140476416,
+  "max_worker": 0.51257344
+ },
+ "main_peak_rss_gb": 7.591079936,
+ "plan_and_setup_s": null,
+ "audio_x_realtime": 395.0700450646831,
+ "health_loss_decreases": null,
+ "total_peak_rss_gb": 15.731556352,
+ "gpu_peak_gb": 1.33390336,
+ "gpu_reserved_peak_gb": 1.633681408,
+ "sup_loss_is_provisional": true,
+ "wall_s_total": 154.70864152908325,
+ "finished": "2026-12-05 20:59:59"
+}
