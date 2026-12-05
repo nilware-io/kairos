@@ -43,6 +43,8 @@ ACCEPTED = {
     "typing-extensions": "PSF-2.0",
     "regex": "Apache-2.0 AND CNRI-Python",
     "shellingham": "ISC",
+    "scipy": "BSD-3-Clause (κείμενο στα μεταδεδομένα)· το πακέτο φέρει OpenBLAS/LAPACK (BSD-3-Clause), "
+             "libgfortran (GPL-3.0-or-later WITH GCC-exception-3.1) και libquadmath (LGPL-2.1-or-later)",
 }
 # Proprietary NVIDIA/CUDA packages: substrate, never distributed with our code.
 SUBSTRATE = re.compile(r"^(nvidia-.*|cuda-toolkit|cuda-bindings|cuda-pathfinder)$", re.I)
