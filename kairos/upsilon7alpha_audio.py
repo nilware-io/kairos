@@ -224,17 +224,23 @@ class Collection:
             return np.zeros((0, f["channels"]), np.float32)
         offs = self.frame_offsets(i)
         k0, k1 = start // spf, -(-(start + n) // spf)
-        b0 = int(offs[max(0, k0 - preroll)])
         b1 = int(offs[k1]) if k1 < len(offs) else f["audio_end"]
-        with open(self.root / f["path"], "rb") as fh:
-            fh.seek(b0)
-            data = fh.read(b1 - b0)
-        dec = miniaudio.decode(data, output_format=miniaudio.SampleFormat.FLOAT32,
-                               nchannels=f["channels"], sample_rate=f["sr"])
-        x = np.frombuffer(dec.samples, dtype=np.float32).reshape(-1, f["channels"])
         want = (k1 - k0) * spf
+        # Low-bitrate files: the bit reservoir can reach back further than `preroll` frames, and
+        # the decoder then drops more leading frames than we fed it. Retry with a longer preroll
+        # ONLY on failure, so every segment that decoded before decodes bit-identically now.
+        for pr_ in (preroll, 4 * preroll, 16 * preroll):
+            b0 = int(offs[max(0, k0 - pr_)])
+            with open(self.root / f["path"], "rb") as fh:
+                fh.seek(b0)
+                data = fh.read(b1 - b0)
+            dec = miniaudio.decode(data, output_format=miniaudio.SampleFormat.FLOAT32,
+                                   nchannels=f["channels"], sample_rate=f["sr"])
+            x = np.frombuffer(dec.samples, dtype=np.float32).reshape(-1, f["channels"])
+            if len(x) >= want or k0 - pr_ <= 0:
+                break
         if len(x) < want:
-            raise RuntimeError(f"decoder returned {len(x)} samples for {k1 - k0} frames (+{preroll} preroll)")
+            raise RuntimeError(f"decoder returned {len(x)} samples for {k1 - k0} frames (+{pr_} preroll)")
         x = x[len(x) - want:]                    # end-aligned: frames k0..k1-1
         a = start - k0 * spf
         return np.ascontiguousarray(x[a:a + n])
