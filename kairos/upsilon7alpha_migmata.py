@@ -23,13 +23,15 @@ Pieces (all deterministic from string seeds, numpy default_rng from the first 8 
   identity transformer that refuses any real conversion (no SoX on this machine; FSD50K is 44.1 kHz
   mono, no pitch/time stretch is used), see `_TautotikosMetasximatistis`.
 - `SplitZip`: reader for Info-ZIP split archives (FSD50K .z01.. + .zip) without unzip/7z.
+- `n_migmaton_a4`: amendment A4 (5/12 18:54): the sealed unseen test is the first N mixes, N the
+  largest with ceil(events / clips) <= 3.
 - `epilogi_maestro`: the ≈ 17 h MAESTRO subset rule.
 
 Downloads live in ~/.cache/kairos/datasets/<name>/ (outside git); no audio and no per-clip lists go
 into the repo, only aggregates and hashes.
 
 CLI: python upsilon7alpha_migmata.py {exagogi,maestro,rythmoi,perikopes,fsd50k,fsd50k_a2,perikopi50,
-     perikopi50_a2,bench} ...
+     perikopi50_a2,atheato_a4,bench} ...
 """
 
 import argparse
@@ -353,6 +355,22 @@ def prodiagrafes_dokimis(pool, clips, n_mix=None):
 
 def epanalipseis(specs):
     return collections.Counter(e["clip"] for s in specs for e in s["events"])
+
+
+EPANALIPSI_MAX = 3      # A4 (5/12 18:54): sealed unseen test, each clip at most 3 times
+
+
+def n_migmaton_a4(pool, n_clips, max_rep=EPANALIPSI_MAX, n_max=None):
+    """A4: the largest N <= n_max whose event total over mixes 0..N-1 (the §4 seeded draws) satisfies
+    ceil(sigma / n_clips) <= max_rep. Returns (N, sigma(N))."""
+    n_max = MIGMATA[pool] if n_max is None else n_max
+    n, sigma = 0, 0
+    while n < n_max:
+        s = sigma + plithos_gegonoton(pool, n)
+        if math.ceil(s / n_clips) > max_rep:
+            break
+        n, sigma = n + 1, s
+    return n, sigma
 
 
 # ---------------------------------------------------------------- rendering with Scaper
@@ -939,6 +957,43 @@ def cmd_fsd50k_a2(a):
     print(json.dumps(rec, ensure_ascii=False, indent=1, default=str))
 
 
+def cmd_atheato_a4(a):
+    """A4: the sealed unseen test shrinks to the first N mixes (each clip at most 3 times). The A2
+    pool list is used as is; the A2 spec is kept as prodiagrafes_dokimi_atheato_a2.json."""
+    p = "dokimi_atheato"
+    a2 = json.loads((OUT / "fsd50k_dexamenes_a2.json").read_text())
+    lp = CACHE / f"dexameni_{p}.json"
+    if sha256_file(lp) != a2["pools"][p]["list_sha256"]:
+        raise SystemExit("unseen-test pool list is not the A2 list")
+    sp, sp_a2 = CACHE / f"prodiagrafes_{p}.json", CACHE / f"prodiagrafes_{p}_a2.json"
+    if not sp_a2.exists():
+        if sha256_file(sp) != a2["sealed_specs"][p]["sha256"]:
+            raise SystemExit("current unseen-test spec is not the A2 spec")
+        sp_a2.write_bytes(sp.read_bytes())
+    if sha256_file(sp_a2) != a2["sealed_specs"][p]["sha256"]:
+        raise SystemExit("_a2 copy does not match the A2 sha256")
+    lst = json.loads(lp.read_text())
+    n, sigma = n_migmaton_a4(p, len(lst))
+    specs = prodiagrafes_dokimis(p, lst, n)
+    if specs != json.loads(sp_a2.read_text())[:n]:
+        raise SystemExit("A4 spec is not the first N mixes of the A2 spec")
+    rep = epanalipseis(specs)
+    if max(rep.values()) > EPANALIPSI_MAX:
+        raise SystemExit("max reuse above 3")
+    sp.write_text(json.dumps(specs))
+    rec = {"rule": "A4 (prereg 18:54)", "pool": p, "clips": len(lst), "list_sha256": sha256_file(lp),
+           "mixes": n, "mixes_a2": MIGMATA[p], "hours": round(n * DIARKEIA / 3600, 4),
+           "events": sigma, "events_if_one_more_mix": sigma + plithos_gegonoton(p, n),
+           "max_reuse": max(rep.values()), "clips_used": len(rep),
+           "reuse_counts": sorted(collections.Counter(rep.values()).items()),
+           "noise_on_share": round(float(np.mean([s["thoryvos"]["on"] for s in specs])), 4),
+           "sealed_spec": {"file": str(sp).replace(str(Path.home()), "~"), "sha256": sha256_file(sp),
+                           "sha256_a2": a2["sealed_specs"][p]["sha256"],
+                           "file_a2": str(sp_a2).replace(str(Path.home()), "~")}}
+    (OUT / "fsd50k_atheato_a4.json").write_text(json.dumps(rec, ensure_ascii=False, indent=1))
+    print(json.dumps(rec, ensure_ascii=False, indent=1))
+
+
 def png_grafi(path, img):
     """Minimal RGB PNG writer (no plotting dependency). img: uint8 [h, w, 3]."""
     h, w, _ = img.shape
@@ -1132,6 +1187,7 @@ def main(argv=None):
     p.add_argument("--workers", type=int, default=8)
     sub.add_parser("perikopi50")
     sub.add_parser("perikopi50_a2")
+    sub.add_parser("atheato_a4")
     p = sub.add_parser("fsd50k_a2")
     p.add_argument("--workers", type=int, default=8)
     p = sub.add_parser("perikopes")
@@ -1143,7 +1199,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     {"exagogi": cmd_exagogi, "maestro": cmd_maestro, "rythmoi": cmd_rythmoi, "fsd50k": cmd_fsd50k,
      "perikopi50": cmd_perikopi50, "bench": cmd_bench, "perikopes": cmd_perikopes,
-     "fsd50k_a2": cmd_fsd50k_a2, "perikopi50_a2": cmd_perikopi50_a2}[a.cmd](a)
+     "fsd50k_a2": cmd_fsd50k_a2, "perikopi50_a2": cmd_perikopi50_a2,
+     "atheato_a4": cmd_atheato_a4}[a.cmd](a)
 
 
 if __name__ == "__main__":

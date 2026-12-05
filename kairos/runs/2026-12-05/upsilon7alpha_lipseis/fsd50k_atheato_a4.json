@@ -1,0 +1,30 @@
+{
+ "rule": "A4 (prereg 18:54)",
+ "pool": "dokimi_atheato",
+ "clips": 875,
+ "list_sha256": "8e61bf29f32e9b3abd9f536ab09041e2098b47c816872e6ac2450fc556d049d5",
+ "mixes": 754,
+ "mixes_a2": 1080,
+ "hours": 2.0944,
+ "events": 2623,
+ "events_if_one_more_mix": 2627,
+ "max_reuse": 3,
+ "clips_used": 875,
+ "reuse_counts": [
+  [
+   2,
+   2
+  ],
+  [
+   3,
+   873
+  ]
+ ],
+ "noise_on_share": 0.492,
+ "sealed_spec": {
+  "file": "~/.cache/kairos/upsilon7alpha/migmata/prodiagrafes_dokimi_atheato.json",
+  "sha256": "66bfcc595c83ba37f0accd7609d23b6a45f92568cd9d2681294a32ecac595307",
+  "sha256_a2": "db8e230a824c3b1e47954630b330d9c1ea4000d02f9c736350c2d5a5c61060e3",
+  "file_a2": "~/.cache/kairos/upsilon7alpha/migmata/prodiagrafes_dokimi_atheato_a2.json"
+ }
+}
