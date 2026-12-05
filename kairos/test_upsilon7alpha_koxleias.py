@@ -198,8 +198,8 @@ def test_c4_lowpass():
     x = as_f32(signals(9600)["noise"] * 4)
     chunk = 960
     worst = 0.0
-    for sched in (U.WombSchedule(W=10), U.WombSchedule(W=10, mode="random"), [None, 800.0, 800.0, None, 3000.0]):
-        cut = [sched.cutoff(s) for s in range(10)] if isinstance(sched, U.WombSchedule) else sched
+    for sched in (U.ProgrammaMitras(W=10), U.ProgrammaMitras(W=10, mode="random"), [None, 800.0, 800.0, None, 3000.0]):
+        cut = [sched.cutoff(s) for s in range(10)] if isinstance(sched, U.ProgrammaMitras) else sched
         a = U.Koxleias(FS, 4.0, precision="f64")
         b = U.Koxleias(FS, 4.0, precision="f64")
         out_a = []
@@ -231,7 +231,7 @@ def test_c4_lowpass():
           + ", ".join(f"{k} {a:.0e} vs {b:.2g}" for k, (a, b) in jumps.items()))
     # Cutoff at or above Nyquist = off (late womb steps at fs < 44 kHz).
     c16 = U.Koxleias(16000, 4.0)
-    c16.set_lowpass(U.WombSchedule(100).cutoff(99))
+    c16.set_lowpass(U.ProgrammaMitras(100).cutoff(99))
     assert c16.cutoff_hz is None
     c16.set_lowpass(7000.0)
     assert c16.cutoff_hz == 7000.0
@@ -247,15 +247,15 @@ def test_c4_lowpass():
     # Schedule: log-linear 500 Hz -> 22 kHz over W steps (both ends reached), then off; random arm
     # is a permutation.
     W = 1000
-    s = U.WombSchedule(W)
+    s = U.ProgrammaMitras(W)
     cut = np.array([s.cutoff(i) for i in range(W)])
     assert cut[0] == 500.0 and abs(cut[-1] - 22000) < 1e-6 and s.cutoff(W) is None and s.cutoff(W + 5) is None
     assert np.allclose(np.diff(np.log(cut)), math.log(44) / (W - 1))
-    assert np.allclose([U.WombSchedule(4).cutoff(i) for i in range(4)], 500 * 44 ** (np.arange(4) / 3))
-    r = U.WombSchedule(W, mode="random")
+    assert np.allclose([U.ProgrammaMitras(4).cutoff(i) for i in range(4)], 500 * 44 ** (np.arange(4) / 3))
+    r = U.ProgrammaMitras(W, mode="random")
     rc = np.array([r.cutoff(i) for i in range(W)])
     assert np.allclose(np.sort(rc), cut) and not np.allclose(rc, cut) and r.cutoff(W) is None
-    assert np.array_equal(rc, [U.WombSchedule(W, mode="random").cutoff(i) for i in range(W)])
+    assert np.array_equal(rc, [U.ProgrammaMitras(W, mode="random").cutoff(i) for i in range(W)])
     print(f"C4 ok: Butterworth 4th order at 500 Hz (DC group delay {gd[0]*1e3:.3f} ms vs analog "
           f"{gd0_analog*1e3:.3f}); C++ prefilter = numpy reference with per-chunk cutoffs, ordered/random/off-on (rel {worst:.0e}); "
           "identity when off; schedule log-linear 500 Hz..22 kHz and deterministic; no transient at cutoff jumps")
@@ -295,10 +295,10 @@ def sequential(n_lanes, n_steps, chunk, sched):
 
 def test_c5_queue():
     n_lanes, n_steps, chunk = 3, 12, 2304
-    sched = U.WombSchedule(W=8)
+    sched = U.ProgrammaMitras(W=8)
     ref = sequential(n_lanes, n_steps, chunk, sched)
     # Ordered delivery, step tags, exact bins, end of stream.
-    with U.PrefetchEngine(make_source(n_lanes, chunk), n_lanes, schedule=sched, n_steps=n_steps,
+    with U.MixaniProfortosis(make_source(n_lanes, chunk), n_lanes, schedule=sched, n_steps=n_steps,
                           workers=2) as eng:
         got = []
         for b in eng:
@@ -319,7 +319,7 @@ def test_c5_queue():
     # Resuming mid-clip (reset=False at start_step > 0) warns and reports the first step as a reset.
     with warnings.catch_warnings(record=True) as wl:
         warnings.simplefilter("always")
-        with U.PrefetchEngine(make_source(1, chunk), 1, schedule=sched, start_step=5, n_steps=6, workers=1,
+        with U.MixaniProfortosis(make_source(1, chunk), 1, schedule=sched, start_step=5, n_steps=6, workers=1,
                               out_dtype=np.float16) as eng:
             bs = list(eng)
     assert [b.step for b in bs] == list(range(5, 11))
@@ -327,7 +327,7 @@ def test_c5_queue():
     assert bs[-1].cutoff_hz is None and bs[0].bins[0].dtype == np.float16
     assert bs[0].resets == [True] and any("resumed at step 5" in str(w.message) for w in wl), wl
     # Chunks that are not whole bins are rejected (bins per step must not vary between lanes).
-    eng = U.PrefetchEngine(lambda lane, step: (np.zeros(1000, np.float32), step == 0), 2, n_steps=3)
+    eng = U.MixaniProfortosis(lambda lane, step: (np.zeros(1000, np.float32), step == 0), 2, n_steps=3)
     try:
         eng.get()
         raise AssertionError("no error")
@@ -336,7 +336,7 @@ def test_c5_queue():
     eng.close()
     # max_queue_bytes caps the bytes actually queued (no hint needed): 2 lanes x 5 bins x 252 x 4 B
     # = 10080 B per step; a 25 kB cap allows at most 3 queued steps (one may start at the cap).
-    with U.PrefetchEngine(make_source(2, 960), 2, n_steps=20, max_queue_bytes=25000,
+    with U.MixaniProfortosis(make_source(2, 960), 2, n_steps=20, max_queue_bytes=25000,
                           initial_step_seconds=1e-4) as eng:
         time.sleep(0.3)
         st = eng.stats()
@@ -344,7 +344,7 @@ def test_c5_queue():
         assert len(list(eng)) == 20
     # An engine dropped without close() is collected: its threads exit and its koxlies are freed.
     n_threads = threading.active_count()
-    eng = U.PrefetchEngine(make_source(2, 960), 2, n_steps=10000, ahead_seconds=0.01)
+    eng = U.MixaniProfortosis(make_source(2, 960), 2, n_steps=10000, ahead_seconds=0.01)
     eng.get()
     del eng
     import gc
@@ -354,14 +354,14 @@ def test_c5_queue():
         time.sleep(0.05)
     assert threading.active_count() == n_threads, (threading.active_count(), n_threads)
     # Slow producer: the consumer finds the queue empty (GPU-wait metric).
-    with U.PrefetchEngine(make_source(2, chunk, delay=0.02), 2, n_steps=6, workers=2) as eng:
+    with U.MixaniProfortosis(make_source(2, chunk, delay=0.02), 2, n_steps=6, workers=2) as eng:
         list(eng)
         slow = eng.stats()
     assert slow["n_empty"] >= 5 and slow["wait_seconds"] > 0.05, slow
     # Slow consumer: producers stay ahead by ~ahead_seconds / consumer period, empty only at start.
     calls = []
     logs = []
-    with U.PrefetchEngine(make_source(2, 384, calls=calls), 2, n_steps=40, workers=2, ahead_seconds=0.1,
+    with U.MixaniProfortosis(make_source(2, 384, calls=calls), 2, n_steps=40, workers=2, ahead_seconds=0.1,
                           initial_step_seconds=0.02, log_every=10, log_fn=logs.append) as eng:
         maxq = 0
         for b in eng:
@@ -378,7 +378,7 @@ def test_c5_queue():
           f"empty {fast['n_empty']}/{fast['n_get']}, ahead_steps {fast['ahead_steps']}, max queued {maxq}")
     # Shutdown in the middle of a long stream, with producers blocked on capacity: no deadlock.
     t0 = time.perf_counter()
-    eng = U.PrefetchEngine(make_source(4, 4800), 4, n_steps=10000, workers=4, ahead_seconds=0.05)
+    eng = U.MixaniProfortosis(make_source(4, 4800), 4, n_steps=10000, workers=4, ahead_seconds=0.05)
     eng.get(); eng.get()
     eng.close(timeout=5)
     # Producer error is raised in the consumer.
@@ -386,7 +386,7 @@ def test_c5_queue():
         if step == 2:
             raise ValueError("boom")
         return lane_audio(lane, step, 960), False
-    eng2 = U.PrefetchEngine(bad, 2, n_steps=5)
+    eng2 = U.MixaniProfortosis(bad, 2, n_steps=5)
     try:
         for _ in range(5):
             eng2.get()
@@ -396,7 +396,7 @@ def test_c5_queue():
     eng2.close()
     # Live: one lane, one bin per step, a queue of one step; pushed blocks of any size.
     x = as_f32(signals(24000)["onset"] + signals(24000)["noise"] * 0.2)
-    eng, push = U.live_engine()
+    eng, push = U.zontani_mixani()
     def feeder():
         rng = np.random.default_rng(5)
         i = 0
