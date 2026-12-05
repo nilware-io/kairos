@@ -1,0 +1,14 @@
+{
+ "id": "2026-12-05/upsilon7alpha_stage0/primary_decision_amendment",
+ "amends": "gate.json decision.primary_decision (prereg 89b346b, §11.3)",
+ "decided_by": "Στεφ, 5/12/2026 10:28 EET («ας διορθωθεί»)",
+ "reason": "§11.3 contradicted the 06:07 approval (H7.1 alone if identity < 0.5); gate.json followed §11.3",
+ "identity_accuracy_tuning": {"primary": 0.1727520491594108, "fallback": 0.1882368552675901},
+ "threshold": 0.5,
+ "blind_status": "untestable",
+ "primary_decision": "H7.1 alone",
+ "exploratory": ["H7.6", "H7.8"],
+ "caveat": "MFA leakage is not excluded; claim if H7.1 passes: time helps given good times, not that the model finds the times itself",
+ "no_H7_results_seen": true,
+ "prereg_section": "§12"
+}
