@@ -33,8 +33,19 @@ Sources (provisional until the domain tuning sets are downloaded, §2.8):
   synth : synthetic clips (noise bursts, harmonic tones, clicks) for the
           "other sounds" domain until FSD50K/DCASE are local.
 
+Shared gain (Στεφ 5/12/2026 15:12, `koino`): ONE gain for speech and music,
+never one per domain (the live system cannot know the domain; the ear has one
+setting; the CARFAC AGC handles large level differences). Criterion fixed
+before the run (track note shd.md): on a 0.1 dB grid from KOINO_LO_DB to
+KOINO_HI_DB, the largest gain with music HSR saturation (share of music
+(clip, channel) pairs with HSR rate > 0.9 x 200 sp/s) <= KOINO_MAX_SAT and
+speech median HSR rate >= KOINO_SPEECH_MIN; if none satisfies both, the
+saturation bound wins (largest gain with saturation <= bound, else the lower
+end) and the result is flagged. Synthetic clips are reported, not used.
+
 Run (CPU, under heavy):
   heavy python upsilon7alpha_vathmonomisi.py run --out DIR [--n 100] [--threads 32]
+  heavy python upsilon7alpha_vathmonomisi.py koino --out DIR [--n 100] [--threads 32]
 """
 
 from __future__ import annotations
@@ -62,6 +73,9 @@ SAT = 200.0
 N_FIBERS = np.array([500.0, 350.0, 250.0])
 LIBRI = Path.home() / ".cache/kairos/upsilon7alpha/librispeech/LibriSpeech/dev-clean"
 B_HOLDOUT = Path.home() / ".cache/kairos/upsilon7alpha/B_holdout_track.json"
+KOINO_LO_DB, KOINO_HI_DB, KOINO_STEP_DB = 2.6, 9.5, 0.1   # music-alone / speech-alone gains of the provisional run
+KOINO_MAX_SAT = 0.05             # music HSR saturation bound (Στεφ 15:12: <= ~5%)
+KOINO_SPEECH_MIN = 50 + 150 / 3  # speech median HSR >= 1/3 of the HSR range above spontaneous (100 sp/s)
 
 
 def normalise(x: np.ndarray, dbfs: float = CLIP_RMS_DBFS) -> np.ndarray:
@@ -138,12 +152,16 @@ def libri_clips(n: int) -> list:
     return out
 
 
-def load_b_holdout(col, path: Path = B_HOLDOUT) -> set:
+def load_b_holdout(col, path: Path = B_HOLDOUT, expect_sha256: Optional[str] = "frozen") -> set:
     """B index positions of the held-out tracks (upsilon7alpha_dedomena.py).
     Refuses to run without the list: calibrating on held-out tracks would leak
     them. Checks the list against its own holdout_sha256 (sha256 of the sorted
-    file sha256s, one per line) and that every file still sits at its index."""
+    file sha256s, one per line), that it is the frozen draw (`expect_sha256`,
+    default upsilon7alpha_dedomena.FROZEN_HOLDOUT_SHA256; None only in tests on
+    fake data) and that every file still sits at its index."""
     import hashlib
+    if expect_sha256 == "frozen":
+        from upsilon7alpha_dedomena import FROZEN_HOLDOUT_SHA256 as expect_sha256
     if not path.exists():
         raise FileNotFoundError(f"B hold-out list missing ({path}); run upsilon7alpha_dedomena.py "
                                 "diaxorismos first, or pass --no-b")
@@ -151,6 +169,8 @@ def load_b_holdout(col, path: Path = B_HOLDOUT) -> set:
     got = hashlib.sha256("\n".join(sorted(t["sha256"] for t in sp["holdout"])).encode()).hexdigest()
     if got != sp["holdout_sha256"]:
         raise RuntimeError("B hold-out list does not match its holdout_sha256")
+    if expect_sha256 is not None and got != expect_sha256:
+        raise RuntimeError("B hold-out list is not the frozen draw")
     for t in sp["holdout"]:
         if t["i"] >= len(col.files) or col.files[t["i"]].get("sha256") != t["sha256"]:
             raise RuntimeError("B index changed since the hold-out was drawn")
@@ -162,7 +182,8 @@ def b_clips(n: int) -> list:
     decoded in memory. Returns no file identities."""
     from scipy.signal import resample_poly
     from upsilon7alpha_audio import Collection
-    col = Collection("diskografia-tou-papou")
+    from upsilon7alpha_dedomena import coll
+    col = Collection(coll("B"))          # index name from the private mapping outside git
     hold = load_b_holdout(col)
     ok = [i for i, f in enumerate(col.files) if i not in hold and f["seconds"] > CLIP_S + 1]
     rng = U.rng_for("20261205:upsilon7alpha:calib-B")
@@ -254,6 +275,64 @@ def run(a):
     print(json.dumps({k: res[k] for k in ("gain_db", "input_rms_dbfs_at_gain", "counts", "wall_s", "gain_db_if_domain_alone")}))
 
 
+def koino_choice(grid: list, max_sat: float = KOINO_MAX_SAT, speech_min: float = KOINO_SPEECH_MIN) -> dict:
+    """The pre-registered shared-gain rule on a sweep. grid: rows with gain_db,
+    music_sat_hsr, speech_median_hsr (ascending gain). Returns the chosen gain and
+    which branch of the rule applied."""
+    both = [r for r in grid if r["music_sat_hsr"] <= max_sat and r["speech_median_hsr"] >= speech_min]
+    if both:
+        return {"gain_db": max(both, key=lambda r: r["gain_db"])["gain_db"], "rule": "both", "flag": None}
+    sat = [r for r in grid if r["music_sat_hsr"] <= max_sat]
+    if sat:
+        return {"gain_db": max(sat, key=lambda r: r["gain_db"])["gain_db"], "rule": "saturation_only",
+                "flag": "speech median HSR below the bound at every gain that keeps music saturation in bound"}
+    return {"gain_db": grid[0]["gain_db"], "rule": "lower_end",
+            "flag": "music saturation above the bound over the whole range"}
+
+
+def koino(a):
+    """Shared speech+music gain by the rule fixed before the run (module docstring, shd.md)."""
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    speech, synth = libri_clips(a.n), synth_clips(a.n)
+    music, n_hold = b_clips(a.n)
+    t_load = time.time() - t0
+    n = int(round((KOINO_HI_DB - KOINO_LO_DB) / KOINO_STEP_DB))
+    gains = [round(KOINO_LO_DB + i * KOINO_STEP_DB, 2) for i in range(n + 1)]
+    grid = []
+    for g in gains:
+        Rs, Rm = all_rates(speech, g, koxleias_rates, a.threads), all_rates(music, g, koxleias_rates, a.threads)
+        row = {"gain_db": g, "music_sat_hsr": float(np.mean(Rm[:, :, 0] > 0.9 * SAT)),
+               "music_sat_all": float(np.mean(Rm > 0.9 * SAT)), "music_median_hsr": float(np.median(Rm[:, :, 0])),
+               "speech_median_hsr": float(np.median(Rs[:, :, 0])),
+               "speech_sat_hsr": float(np.mean(Rs[:, :, 0] > 0.9 * SAT)),
+               "speech_rest_hsr": float(np.mean(Rs[:, :, 0] < SPONT[0] * 1.1)),
+               "pooled_median_hsr": float(np.median(np.concatenate([Rs[:, :, 0], Rm[:, :, 0]])))}
+        grid.append(row)
+        print(json.dumps(row), flush=True)
+    ch = koino_choice(grid)
+    g = ch["gain_db"]
+    res = {"rule": {"grid_db": [KOINO_LO_DB, KOINO_HI_DB, KOINO_STEP_DB], "max_music_sat_hsr": KOINO_MAX_SAT,
+                    "speech_median_hsr_min": KOINO_SPEECH_MIN, "saturated": "HSR rate > 0.9 x 200 sp/s",
+                    "choice": "largest gain meeting both; else saturation bound wins (flagged)",
+                    "fixed": "shd.md, 5/12 15:15, before the run"},
+           "choice": ch, "input_rms_dbfs_at_gain": CLIP_RMS_DBFS + g, "grid": grid,
+           "at_gain": {"speech": summary(all_rates(speech, g, koxleias_rates, a.threads)),
+                       "music": summary(all_rates(music, g, koxleias_rates, a.threads)),
+                       "synth_descriptive": summary(all_rates(synth, g, koxleias_rates, a.threads))},
+           "counts": {"speech": len(speech), "music": len(music), "synth": len(synth)},
+           "B_holdout_excluded": n_hold, "clip_rms_dbfs": CLIP_RMS_DBFS, "warmup_s": WARMUP_S, "load_s": t_load}
+    res["gain_db_if_domain_alone_target125"] = {}
+    if not a.skip_domain:
+        for d, sub in (("speech", speech), ("music", music)):
+            res["gain_db_if_domain_alone_target125"][d] = calibrate(sub, threads=a.threads, log=lambda s: None)["gain_db"]
+    res["wall_s"] = time.time() - t0
+    (out / "vathmonomisi_K_koino.json").write_text(json.dumps(res, indent=1))
+    print(json.dumps({k: res[k] for k in ("choice", "input_rms_dbfs_at_gain", "counts", "wall_s",
+                                          "gain_db_if_domain_alone_target125")}))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -263,8 +342,13 @@ def main(argv=None):
     r.add_argument("--threads", type=int, default=32)
     r.add_argument("--no-b", action="store_true")
     r.add_argument("--skip-domain", action="store_true")
+    k = sub.add_parser("koino")
+    k.add_argument("--out", required=True)
+    k.add_argument("--n", type=int, default=100)
+    k.add_argument("--threads", type=int, default=32)
+    k.add_argument("--skip-domain", action="store_true")
     a = ap.parse_args(argv)
-    run(a)
+    {"run": run, "koino": koino}[a.cmd](a)
 
 
 if __name__ == "__main__":

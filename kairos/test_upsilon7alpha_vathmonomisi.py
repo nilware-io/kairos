@@ -7,7 +7,8 @@ V1 silence through the cochlea gives exactly the spontaneous rates (50/6/1 sp/s)
    recovers the gain of a toy monotone cochlea; V3 RMS normalisation; V4 the
    rate-level curve of the real cochlea rises with gain on a synthetic clip;
 V5 the B hold-out list is required and checked (missing, wrong hash, moved
-   file -> error), on a fake index (no archive access).
+   file, not the frozen draw -> error), on a fake index (no archive access);
+V6 the shared-gain rule fixed before the run (both bounds; saturation wins; lower end).
 """
 
 import numpy as np
@@ -64,16 +65,37 @@ def test_v5_holdout():
                         ({"holdout": [{"i": 2, "sha256": shas[1]}, hold[1]], "holdout_sha256": hsha}, False)):
             p.write_text(json.dumps(doc))
             try:
-                got = V.load_b_holdout(col, p)
+                got = V.load_b_holdout(col, p, expect_sha256=None)
                 assert ok and got == {1, 4}
             except RuntimeError:
                 assert not ok
+        p.write_text(json.dumps({"holdout": hold, "holdout_sha256": hsha}))
+        assert V.load_b_holdout(col, p, expect_sha256=hsha) == {1, 4}
+        try:  # a consistent list that is not the frozen draw is refused (default = the frozen constant)
+            V.load_b_holdout(col, p)
+            raise AssertionError("non-frozen list accepted")
+        except RuntimeError as e:
+            assert "frozen" in str(e)
         try:
             V.load_b_holdout(col, Path(d) / "missing.json")
             raise AssertionError("missing hold-out list accepted")
         except FileNotFoundError:
             pass
     print("V5 ok")
+
+
+def test_v6_koino_rule():
+    # rows: saturation rises with gain, speech median rises with gain
+    def grid(sat, sp):
+        return [{"gain_db": g, "music_sat_hsr": a, "speech_median_hsr": b} for g, a, b in zip((2.6, 3.0, 4.0, 5.0), sat, sp)]
+    c = V.koino_choice(grid((0.01, 0.03, 0.05, 0.07), (99, 101, 105, 110)))
+    assert c["gain_db"] == 4.0 and c["rule"] == "both"          # 5 % inclusive, largest such gain
+    c = V.koino_choice(grid((0.01, 0.03, 0.06, 0.07), (90, 95, 105, 110)))
+    assert c["gain_db"] == 3.0 and c["rule"] == "saturation_only" and c["flag"]
+    c = V.koino_choice(grid((0.06, 0.07, 0.08, 0.09), (101, 102, 105, 110)))
+    assert c["gain_db"] == 2.6 and c["rule"] == "lower_end" and c["flag"]
+    assert abs(V.KOINO_SPEECH_MIN - 100.0) < 1e-12 and V.KOINO_MAX_SAT == 0.05
+    print("V6 ok")
 
 
 if __name__ == "__main__":

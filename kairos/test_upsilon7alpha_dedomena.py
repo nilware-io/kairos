@@ -69,9 +69,9 @@ def test_repeated_titles_never_held_out():
 
 
 def test_draw_is_hash_ranking():
-    # the draw is fully specified without any RNG library: first k eligible by sha256(seed:file sha)
+    # the replaced "hash" variant: first k eligible by sha256(seed:file sha), no RNG library
     tr = fake_tracks([5, 12, 15])
-    hold, _ = D.split_tracks(tr, exclude_repeated_titles=False)
+    hold, _ = D.split_tracks(tr, exclude_repeated_titles=False, method="hash")
     want = []
     for a, n in enumerate([5, 12, 15]):
         ts = [t for t in tr if t["album"][1] == f"album{a}"]
@@ -104,42 +104,50 @@ def test_freeze_and_load_checks():
         tmp = Path(d)
         idx, man, cm = _fake_world(tmp, tr)
         out, sp = tmp / "out", tmp / "split.json"
-        agg = D.diaxorismos(out=out, split_file=sp, index_dir=idx, manifest=man, coll_map=cm)
-        hold = D.load_holdout_B(idx, sp, out / "diaxorismos_B.json", cm)
+        agg = D.diaxorismos(out=out, split_file=sp, index_dir=idx, manifest=man, coll_map=cm, expect_sha256=None)
+        hold = D.load_holdout_B(idx, sp, out / "diaxorismos_B.json", cm, None)
         assert len(hold) == agg["holdout_tracks"] == 1 + 1 + 1 + 2 + 2
         var = agg["variants_for_decision"]
-        assert var["hash_with_title_rule"]["holdout_sha256"] == agg["holdout_sha256"]
-        assert var["hash_with_title_rule"]["common_with_main"] == len(hold)
+        assert var["permutation_with_title_rule"]["holdout_sha256"] == agg["holdout_sha256"]
+        assert var["permutation_with_title_rule"]["common_with_main"] == len(hold)
+        assert agg["rule"]["method"] == D.FROZEN_METHOD == "permutation"
+        # the frozen constant: a list or a draw with any other hash is refused
+        _raises(lambda: D.load_holdout_B(idx, sp, out / "diaxorismos_B.json", cm, "0" * 64), "not the frozen draw")
+        try:
+            D.diaxorismos(out=out, split_file=sp, index_dir=idx, manifest=man, coll_map=cm, expect_sha256="0" * 64)
+            raise AssertionError("draw with another hash accepted")
+        except SystemExit as e:
+            assert "frozen" in str(e)
         assert all(var[k]["holdout_tracks"] == len(hold) for k in var if k != "note")
         assert var["hash_with_title_rule"]["repeated_title_tracks_drawn"] == 0
         assert var["permutation_with_title_rule"]["repeated_title_tracks_drawn"] == 0
-        D.diaxorismos(out=out, split_file=sp, index_dir=idx, manifest=man, coll_map=cm)     # same draw: allowed
+        D.diaxorismos(out=out, split_file=sp, index_dir=idx, manifest=man, coll_map=cm, expect_sha256=None)     # same draw: allowed
         # a different draw (changed tags) is refused unless forced
         tr2 = [dict(t, album=("x", "one")) for t in tr]
         (tmp / "w2").mkdir()
         _, man2, _ = _fake_world(tmp / "w2", tr2)
         try:
-            D.diaxorismos(out=out, split_file=sp, index_dir=idx, manifest=man2, coll_map=cm)
+            D.diaxorismos(out=out, split_file=sp, index_dir=idx, manifest=man2, coll_map=cm, expect_sha256=None)
             raise AssertionError("frozen split was replaced")
         except SystemExit:
             pass
-        assert D.load_holdout_B(idx, sp, out / "diaxorismos_B.json", cm) == hold
+        assert D.load_holdout_B(idx, sp, out / "diaxorismos_B.json", cm, None) == hold
         # list edited by hand: its own hash fails
         j = json.loads(sp.read_text())
         j["holdout"] = j["holdout"][1:]
         sp.write_text(json.dumps(j))
-        _raises(lambda: D.load_holdout_B(idx, sp, out / "diaxorismos_B.json", cm), "own holdout_sha256")
+        _raises(lambda: D.load_holdout_B(idx, sp, out / "diaxorismos_B.json", cm, None), "own holdout_sha256")
         # list consistent with itself but not with the repo aggregate
         j["holdout_sha256"] = D.hash_of_list(t["sha256"] for t in j["holdout"])
         sp.write_text(json.dumps(j))
-        _raises(lambda: D.load_holdout_B(idx, sp, out / "diaxorismos_B.json", cm), "frozen repo aggregate")
+        _raises(lambda: D.load_holdout_B(idx, sp, out / "diaxorismos_B.json", cm, None), "frozen repo aggregate")
         # index changed: a held-out file no longer at its position
-        D.diaxorismos(out=out, split_file=sp, index_dir=idx, manifest=man, force=True, coll_map=cm)
+        D.diaxorismos(out=out, split_file=sp, index_dir=idx, manifest=man, force=True, coll_map=cm, expect_sha256=None)
         doc = json.loads((idx / f"{FAKE_B}.json").read_text())
         i0 = min(hold)
         doc["files"][i0]["sha256"] = "0" * 64
         (idx / f"{FAKE_B}.json").write_text(json.dumps(doc))
-        _raises(lambda: D.load_holdout_B(idx, sp, out / "diaxorismos_B.json", cm), "B index changed")
+        _raises(lambda: D.load_holdout_B(idx, sp, out / "diaxorismos_B.json", cm, None), "B index changed")
         # and b_tracks refuses an index that disagrees with the manifest
         _raises(lambda: D.b_tracks(idx, man, cm), "sha256 mismatch")
         # an index file missing from the manifest: RuntimeError naming only the position, not the path

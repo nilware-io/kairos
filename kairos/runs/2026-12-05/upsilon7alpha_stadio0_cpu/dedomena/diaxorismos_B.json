@@ -5,9 +5,17 @@
   "k": "max(1, floor(n/10 + 1/2))",
   "exclude_repeated_titles": true,
   "album_key": "(TPE2 or TPE1, TALB)",
-  "draw": "per album, eligible tracks ranked by sha256(seed + ':' + file sha256), first k"
+  "method": "permutation",
+  "draw": "one numpy Generator from sha256(seed)[:8]; albums in sha256(album key) order, tracks in file-sha256 order; per album rng.permutation(n_eligible)[:k]"
  },
- "holdout_sha256": "1f06ed2952761e915241004bc659d41849aff7e06e29aea92fa914cff7b67f9c",
+ "frozen": {
+  "by": "Στεφ",
+  "when": "2026-12-05 15:12",
+  "variant": "permutation_with_title_rule (the first draw)",
+  "why": "the hash method was adopted after the first draw's aggregates had been seen; the first draw is kept to avoid choosing the outcome",
+  "numpy": "2.5.5"
+ },
+ "holdout_sha256": "b8462b168d3cab57f78710a9c0f507e2efe5d0d88937ca32f1cfe506f8c8ecd0",
  "holdout_sha256_of": "sha256 of the newline-joined sorted file sha256 of held-out tracks",
  "tracks": 261,
  "hours": 16.939,
@@ -18,11 +26,11 @@
  "repeated_titles": 7,
  "albums_where_cap_bound": 0,
  "holdout_tracks": 25,
- "holdout_hours": 1.41,
+ "holdout_hours": 1.802,
  "holdout_share_tracks": 0.0958,
- "holdout_share_hours": 0.0832,
+ "holdout_share_hours": 0.1064,
  "pretrain_tracks": 236,
- "pretrain_hours": 15.529,
+ "pretrain_hours": 15.137,
  "k_per_album_hist": {
   "0": 2,
   "1": 13,
@@ -35,35 +43,35 @@
    "decades": "1980s",
    "albums": 3,
    "hold_tracks": 5,
-   "hold_hours": 0.303
+   "hold_hours": 0.572
   },
   {
    "decades": "1990s–2000s",
    "albums": 3,
    "hold_tracks": 4,
-   "hold_hours": 0.238
+   "hold_hours": 0.196
   },
   {
    "decades": "2010s",
    "albums": 3,
    "hold_tracks": 4,
-   "hold_hours": 0.288
+   "hold_hours": 0.425
   },
   {
    "decades": "2020s",
    "albums": 9,
    "hold_tracks": 12,
-   "hold_hours": 0.581
+   "hold_hours": 0.609
   }
  ],
  "variants_for_decision": {
-  "note": "main = hash_with_title_rule (stored); permutation = the first draw, replaced after its aggregate numbers were seen; the frozen choice is Στεφ's",
+  "note": "main = permutation_with_title_rule (the first draw, FROZEN by Στεφ 5/12 15:12); hash = the second draw, adopted after the first draw's aggregates were seen, not used",
   "hash_with_title_rule": {
    "holdout_sha256": "1f06ed2952761e915241004bc659d41849aff7e06e29aea92fa914cff7b67f9c",
    "holdout_tracks": 25,
    "holdout_hours": 1.41,
    "holdout_share_hours": 0.0832,
-   "common_with_main": 25,
+   "common_with_main": 2,
    "repeated_title_tracks_drawn": 0
   },
   "hash_without_title_rule": {
@@ -71,7 +79,7 @@
    "holdout_tracks": 25,
    "holdout_hours": 1.383,
    "holdout_share_hours": 0.0816,
-   "common_with_main": 24,
+   "common_with_main": 2,
    "repeated_title_tracks_drawn": 1
   },
   "permutation_with_title_rule": {
@@ -79,7 +87,7 @@
    "holdout_tracks": 25,
    "holdout_hours": 1.802,
    "holdout_share_hours": 0.1064,
-   "common_with_main": 2,
+   "common_with_main": 25,
    "repeated_title_tracks_drawn": 0
   },
   "permutation_without_title_rule": {
@@ -87,7 +95,7 @@
    "holdout_tracks": 25,
    "holdout_hours": 1.802,
    "holdout_share_hours": 0.1064,
-   "common_with_main": 1,
+   "common_with_main": 6,
    "repeated_title_tracks_drawn": 0
   }
  }

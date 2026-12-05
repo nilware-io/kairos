@@ -60,7 +60,7 @@ DT_REF_MS = 4.0
 # Absolute refractory time (ms). On the 4 ms grid it is a no-op (at most one
 # spike per step already). On finer grids it keeps the same maximum rate
 # (250/s) as the 4 ms grid; without it the 4 ms SHD checkpoint on a 1 ms grid
-# fired several times faster (layers 1/2, see shd.md). Open for Στεφ.
+# fired several times faster (layers 1/2, see shd.md). Kept (Στεφ 5/12 15:12).
 REFRACTORY_MS = 4.0
 SURROGATE_HALF_WIDTH = 0.5
 
@@ -78,11 +78,10 @@ def nyquist_forbidden(period_ms: float, grids_ms: Sequence[float] = GRIDS_MS,
     step, within +-2% *of the step* (|P - k g| <= 0.02 g); (c) <= 2x the step
     of a grid it is sampled on. Infinite periods (no oscillation) are allowed.
 
-    Reading of (b): with +-2% of the multiple k g instead, every period above
-    100 ms would be forbidden on the 4 ms grid (the bands overlap), and the
-    example 67 ms of §2.3 itself (|67 - 68| = 1.36% of 68) would be forbidden.
-    (b) is not applied to the 1 ms grid, where every integer-ms period is a
-    multiple; only (a) and (c) are. Open for Στεφ (track note shd.md)."""
+    Reading of (b), decided by Στεφ 5/12/2026 15:12: +-2% of ONE step (with
+    +-2% of the multiple k g every period above 100 ms would be forbidden on
+    the 4 ms grid, and the 67 ms example of §2.3 itself), checked on the 1 ms
+    grid too: there it forbids periods within +-0.02 ms of a whole ms."""
     if not math.isfinite(period_ms):
         return None
     for g in grids_ms:
@@ -94,6 +93,9 @@ def nyquist_forbidden(period_ms: float, grids_ms: Sequence[float] = GRIDS_MS,
     for g in sample_grid_ms:
         if g not in grids_ms and 0.8 * 2 * g <= period_ms <= 1.2 * 2 * g:
             return f"a:2x{g:g}ms"
+        k = round(period_ms / g)
+        if g not in grids_ms and k >= 1 and abs(period_ms - k * g) <= 0.02 * g:
+            return f"b:{k}x{g:g}ms"
         if period_ms <= 2 * g:
             return f"c:<=2x{g:g}ms"
     return None

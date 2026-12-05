@@ -17,8 +17,14 @@ Items of the v3 proposal §2.4 (docs/design/upsilon7alpha-protasi-v3-2026-12-05.
   replaced by the hash ranking below after its aggregate numbers (hours) had
   been seen, for library stability, not for its outcome. No model has seen B.
   All four variants (hash/permutation x with/without the title rule) are
-  recorded as aggregates; which one is frozen is Στεφ's decision, and the
-  stored list (hash, with the rule) is conditional on it. Rule:
+  recorded as aggregates. FROZEN (Στεφ 5/12/2026 15:12): the FIRST draw,
+  method "permutation" with the repeated-title rule (25 tracks, 1.802 h,
+  holdout_sha256 FROZEN_HOLDOUT_SHA256), because the hash method was adopted
+  after the first draw's aggregates had been seen; keeping the first draw
+  avoids choosing the outcome. `diaxorismos` draws with FROZEN_METHOD and
+  refuses to write anything whose hash is not FROZEN_HOLDOUT_SHA256 (a numpy
+  whose Generator stream changed would be caught here: the stored list stays
+  authoritative); `load_holdout_B()` refuses any other list. Rule:
     * album = (TPE2 or TPE1, TALB) from the ID3 tags of the 4/12 manifest;
     * an album with n >= 5 tracks gives k = max(1, floor(n/10 + 1/2)) tracks to
       the held-out set; smaller albums stay whole in pretraining;
@@ -26,12 +32,14 @@ Items of the v3 proposal §2.4 (docs/design/upsilon7alpha-protasi-v3-2026-12-05.
       more than once in B is not eligible for the held-out set, so the same
       song (another take, a compilation) cannot sit on both sides; k is still
       computed from the full album size and capped by the eligible count;
-    * draw without a numpy Generator (whose stream NEP 19 does not keep stable
-      across numpy versions): inside each album the eligible tracks are ranked
-      by sha256(SEED + ":" + file sha256) and the first k are held out, with
-      SEED = `20261205:upsilon7alpha:B-holdout-track`. The split therefore
-      depends only on file contents and tags, not on paths, the order of the
-      index or the library version.
+    * frozen draw ("permutation"): one numpy Generator from the RNG string
+      SEED = `20261205:upsilon7alpha:B-holdout-track` (first 8 bytes of its
+      sha256); albums in the order of sha256(album key), tracks inside an album
+      in file-sha256 order, each album with k > 0 takes
+      rng.permutation(n_eligible)[:k]. Independent of paths and index order,
+      but not of the numpy version (NEP 19), hence the hash check above;
+    * the replaced variant ("hash", recorded only): inside each album the
+      eligible tracks ranked by sha256(SEED + ":" + file sha256), first k.
   Freeze (§2.8): `diaxorismos` refuses to replace a stored list, or the repo
   aggregate, whose `holdout_sha256` differs from the new draw unless `--force`
   is given; `load_holdout_B()` recomputes the hash of the stored list and
@@ -75,6 +83,9 @@ OUT = HERE / "runs/2026-12-05/upsilon7alpha_stadio0_cpu/dedomena"
 # outside git, {"A": <index name>, "B": <index name>} (the stems of the frame-index JSON files).
 COLL_MAP = CACHE / "collections.json"
 SEED_B = "20261205:upsilon7alpha:B-holdout-track"
+# Frozen B hold-out (Στεφ 5/12/2026 15:12): the first draw, permutation with the title rule.
+FROZEN_METHOD = "permutation"
+FROZEN_HOLDOUT_SHA256 = "b8462b168d3cab57f78710a9c0f507e2efe5d0d88937ca32f1cfe506f8c8ecd0"
 MIN_ALBUM, FRAC = 5, 0.10
 MIN_DECADE_ALBUMS = 3
 FASMA_SEG_S = 4.0            # seconds per bandwidth segment
@@ -216,13 +227,14 @@ def k_holdout(n, min_album=MIN_ALBUM, frac=FRAC):
     return 0 if n < min_album else max(1, int(n * frac + 0.5))
 
 
-def split_tracks(tracks, seed=SEED_B, exclude_repeated_titles=True, method="hash"):
+def split_tracks(tracks, seed=SEED_B, exclude_repeated_titles=True, method=FROZEN_METHOD):
     """tracks: list of dicts with keys i, sha256, album (tuple of str), title, seconds, year.
     Returns (sorted list of held-out i, per-album stats). Deterministic in contents, not in order.
-    method "hash" (current): first k eligible tracks ranked by sha256(seed:file sha256).
-    method "permutation" (the first draw, replaced; kept so that Στεφ can choose): one numpy
+    method "permutation" (the first draw; FROZEN by Στεφ 15:12, default): one numpy
     Generator rng_of(seed), albums in key-hash order, tracks in file-sha256 order, each album with
-    k > 0 takes rng.permutation(n_eligible)[:k]."""
+    k > 0 takes rng.permutation(n_eligible)[:k].
+    method "hash" (the replaced second draw, recorded only): first k eligible tracks ranked by
+    sha256(seed:file sha256)."""
     rep = collections.Counter(norm_title(t["title"]) for t in tracks)
     albums = collections.defaultdict(list)
     for t in tracks:
@@ -303,14 +315,18 @@ def holdout_sha256(tracks, hold):
     return hash_of_list(by[i] for i in hold)
 
 
-def load_holdout_B(index_dir=A.INDEX_DIR, split_file=SPLIT_FILE, aggregate=OUT / "diaxorismos_B.json", coll_map=None):
+def load_holdout_B(index_dir=A.INDEX_DIR, split_file=SPLIT_FILE, aggregate=OUT / "diaxorismos_B.json", coll_map=None,
+                   expect_sha256=FROZEN_HOLDOUT_SHA256):
     """Set of B index positions in the held-out set. Checks that the stored list hashes to its stored
-    holdout_sha256, that this equals the repo aggregate (if `aggregate` is given), and that every
-    stored file sha256 still sits at its index position."""
+    holdout_sha256, that this is the frozen draw (`expect_sha256`; None only in tests on synthetic
+    data), that it equals the repo aggregate (if `aggregate` is given), and that every stored file
+    sha256 still sits at its index position."""
     sp = json.loads(Path(split_file).read_text())
     got = hash_of_list(t["sha256"] for t in sp["holdout"])
     if got != sp["holdout_sha256"]:
         raise RuntimeError("held-out list does not match its own holdout_sha256")
+    if expect_sha256 is not None and got != expect_sha256:
+        raise RuntimeError("held-out list is not the frozen draw (FROZEN_HOLDOUT_SHA256)")
     if aggregate is not None and json.loads(Path(aggregate).read_text())["holdout_sha256"] != got:
         raise RuntimeError("held-out list differs from the frozen repo aggregate (diaxorismos_B.json)")
     doc = json.loads((Path(index_dir) / f"{coll('B', coll_map, index_dir)}.json").read_text())
@@ -340,11 +356,15 @@ def _variant(tracks, hold, ref, rep):
             "repeated_title_tracks_drawn": sum(1 for i in hold if rep[norm_title(by_i[i]["title"])] > 1)}
 
 
-def diaxorismos(out=OUT, split_file=SPLIT_FILE, force=False, index_dir=A.INDEX_DIR, manifest=MANIFEST, coll_map=None):
+def diaxorismos(out=OUT, split_file=SPLIT_FILE, force=False, index_dir=A.INDEX_DIR, manifest=MANIFEST, coll_map=None,
+                expect_sha256=FROZEN_HOLDOUT_SHA256):
     tracks = b_tracks(index_dir, manifest, coll_map)
-    hold, stats = split_tracks(tracks)
+    hold, stats = split_tracks(tracks, method=FROZEN_METHOD)
     hs = set(hold)
     hsha = holdout_sha256(tracks, hold)
+    if expect_sha256 is not None and hsha != expect_sha256:
+        raise SystemExit(f"draw {hsha[:12]}… is not the frozen hold-out {expect_sha256[:12]}… "
+                         f"(numpy {np.__version__}); keep the stored list, do not redraw")
     _check_frozen(split_file, hsha, force)
     _check_frozen(out / "diaxorismos_B.json", hsha, force)
     variants = {f"{m}_{'with' if r else 'without'}_title_rule": split_tracks(tracks, exclude_repeated_titles=r, method=m)[0]
@@ -352,6 +372,7 @@ def diaxorismos(out=OUT, split_file=SPLIT_FILE, force=False, index_dir=A.INDEX_D
     rep = collections.Counter(norm_title(t["title"]) for t in tracks)
     by_i = {t["i"]: t for t in tracks}
     priv = {"seed": SEED_B, "rule": "per track, stratified by album; see upsilon7alpha_dedomena.py",
+            "method": FROZEN_METHOD, "exclude_repeated_titles": True, "frozen": "Στεφ 5/12/2026 15:12",
             "holdout_sha256": hsha,
             "holdout": [{"i": i, "sha256": by_i[i]["sha256"], "path": by_i[i]["path"]} for i in hold]}
     Path(split_file).write_text(json.dumps(priv, ensure_ascii=False, indent=1))
@@ -368,7 +389,14 @@ def diaxorismos(out=OUT, split_file=SPLIT_FILE, force=False, index_dir=A.INDEX_D
     agg = {
         "seed": SEED_B, "rule": {"min_album_tracks": MIN_ALBUM, "k": "max(1, floor(n/10 + 1/2))",
                                  "exclude_repeated_titles": True, "album_key": "(TPE2 or TPE1, TALB)",
-                                 "draw": "per album, eligible tracks ranked by sha256(seed + ':' + file sha256), first k"},
+                                 "method": FROZEN_METHOD,
+                                 "draw": "one numpy Generator from sha256(seed)[:8]; albums in sha256(album key) "
+                                         "order, tracks in file-sha256 order; per album rng.permutation(n_eligible)[:k]"},
+        "frozen": {"by": "Στεφ", "when": "2026-12-05 15:12",
+                   "variant": "permutation_with_title_rule (the first draw)",
+                   "why": "the hash method was adopted after the first draw's aggregates had been seen; the first "
+                          "draw is kept to avoid choosing the outcome",
+                   "numpy": np.__version__},
         "holdout_sha256": hsha, "holdout_sha256_of": "sha256 of the newline-joined sorted file sha256 of held-out tracks",
         "tracks": len(tracks), "hours": round(tot_h, 3),
         "albums": len(stats), "albums_ge5": sum(s["n"] >= MIN_ALBUM for s in stats),
@@ -383,14 +411,14 @@ def diaxorismos(out=OUT, split_file=SPLIT_FILE, force=False, index_dir=A.INDEX_D
         "albums_without_year": sum(s["year"] is None for s in stats),
         "decade_bins_holdout": dec_rows,
         "variants_for_decision": {
-            "note": "main = hash_with_title_rule (stored); permutation = the first draw, replaced after its "
-                    "aggregate numbers were seen; the frozen choice is Στεφ's",
+            "note": "main = permutation_with_title_rule (the first draw, FROZEN by Στεφ 5/12 15:12); "
+                    "hash = the second draw, adopted after the first draw's aggregates were seen, not used",
             **{name: _variant(tracks, h, hold, rep) for name, h in variants.items()}},
     }
     out.mkdir(parents=True, exist_ok=True)
     (out / "diaxorismos_B.json").write_text(json.dumps(agg, ensure_ascii=False, indent=1))
     print(json.dumps({k: v for k, v in agg.items() if k not in ("rule",)}, ensure_ascii=False, indent=1))
-    assert hs == load_holdout_B(index_dir, split_file, out / "diaxorismos_B.json", coll_map)
+    assert hs == load_holdout_B(index_dir, split_file, out / "diaxorismos_B.json", coll_map, expect_sha256)
     return agg
 
 

@@ -9,7 +9,9 @@ scenario. Exits with status 1 if any non-exempt entry violates a rule.
 Rules (v3 §2.3, "near" quantified as ±20% / ±2%):
   (α) period within ±20% of 2 x a grid step: [6.4, 9.6], [16, 24], [40, 60] ms
       for the grids 4/10/25 ms; [1.6, 2.4] ms for the 1 ms grid.
-  (β) integer multiple (±2%) of a grid step. For quantities defined in steps
+  (β) integer multiple of a grid step g, within ±2% of ONE step: |P - k g| <=
+      0.02 g (Στεφ 5/12/2026 15:12; the literal "±2% of k g" forbade every
+      period >= 25 steps and is reported only as a variant). For quantities defined in steps
       of the nerve grid (kind "steps") it cannot apply against the nerve
       grid itself and is checked only against the other grids (§2.3).
   (γ) period <= 2 x the step of a grid on which it is sampled.
@@ -20,8 +22,9 @@ because a refractory locks event trains at that period under constant drive).
 
 Scenarios: "now" = nerve 4 ms, LM 10 ms, Υ6Φ synthetic 25 ms (the grids §2.3
 names); "1ms" = the final target nerve grid of 1 ms (Στεφ, 10:33) with the
-same LM/synthetic grids. Checking (β) against the 1 ms grid is a session
-proposal (§2.3 lists only 4/10/25 ms). Both scenarios decide the exit status.
+same LM/synthetic grids. (β) is checked against the 1 ms grid too (Στεφ 15:12);
+there it forbids every period within ±0.02 ms of a whole ms. Both scenarios
+decide the exit status.
 Values in ms after discretisation on the grid they live on.
 
 Sources: the Υ6Φ time-RoPE periods are read from `stage_upsilon6phi.TIME_PERIODS`.
@@ -85,14 +88,13 @@ def discretise(value_ms: float, grid_ms: float) -> float:
     return max(1, round(value_ms / grid_ms)) * grid_ms
 
 
-def check(p: Periodos, scenario: dict, beta_mode: str = "literal", beta_kmax: int | None = None) -> dict:
+def check(p: Periodos, scenario: dict, beta_mode: str = "step", beta_kmax: int | None = None) -> dict:
     """Rules of §2.3 for one entry in one scenario.
 
-    beta_mode "literal": ±2% of the multiple k*g (the text as written; for
-    k >= 25 every value is within 2% of some multiple, so every period >= 25
-    grid steps fails). "step": ±2% of one step g. beta_kmax: (β) only for
-    multiples k <= beta_kmax (few phases); None = all k. Only "literal" with
-    beta_kmax None is the decided rule; the others are session proposals."""
+    beta_mode "step" (decided, Στεφ 15:12): ±2% of one step g. "literal": ±2%
+    of the multiple k*g (the text of §2.3 as first written; for k >= 25 every
+    value is within 2% of some multiple). beta_kmax: (β) only for multiples
+    k <= beta_kmax; None = all k. "literal" and "kmax10" are reported only."""
     nerve = scenario["nerve"]
     v = discretise(p.value_ms, nerve) if p.kind == "steps" else p.value_ms
     viol = []
@@ -112,7 +114,7 @@ def check(p: Periodos, scenario: dict, beta_mode: str = "literal", beta_kmax: in
             "exempt": p.exempt, "violations": viol, "ok": not viol}
 
 
-def allowed_resonance_periods_ms(lo_ms: float, hi_ms: float, scenario: dict, beta_mode: str = "literal",
+def allowed_resonance_periods_ms(lo_ms: float, hi_ms: float, scenario: dict, beta_mode: str = "step",
                                  beta_kmax: int | None = None, step_ms: float = 0.5) -> list:
     """Periods on a `step_ms` raster in [lo, hi] that pass (α), (β), (γ) in the
     scenario, for the adLIF resonance initialisation (v3 §2.6): a continuous
@@ -127,24 +129,31 @@ def allowed_resonance_periods_ms(lo_ms: float, hi_ms: float, scenario: dict, bet
     return out
 
 
-BETA_VARIANTS = {"literal": ("literal", None), "step": ("step", None), "kmax10": ("literal", 10)}
+BETA_VARIANTS = {"step": ("step", None), "literal": ("literal", None), "kmax10": ("literal", 10)}
+DECIDED = "step"
 
 
 def run(periods: list) -> dict:
-    """Decided rule ("literal") decides the exit status; the variants are reported."""
-    res = {"rules": {"alpha_tol": TOL_ALPHA, "beta_tol": TOL_BETA}, "variants": {}}
+    """The decided rule ("step") decides the exit status; the other variants are reported."""
+    res = {"rules": {"alpha_tol": TOL_ALPHA, "beta_tol": TOL_BETA, "beta_of": "one grid step (Στεφ 5/12 15:12)",
+                     "decided_variant": DECIDED}, "variants": {}}
     for vname, (mode, kmax) in BETA_VARIANTS.items():
         out = {}
         for sname, sc in SCENARIA.items():
             out[sname] = {"grids_ms": sc, "rows": [check(p, sc, mode, kmax) for p in periods]}
         res["variants"][vname] = out
-    lit = res["variants"]["literal"]
+    lit = res["variants"][DECIDED]
     res["failed"] = [f"{s}:{r['name']}" for s, d in lit.items() for r in d["rows"]
                      if not r["ok"] and not r["exempt"] and r["status"] == "decided"]
     res["proposal_violations"] = [f"{s}:{r['name']}" for s, d in lit.items() for r in d["rows"]
                                   if not r["ok"] and not r["exempt"] and r["status"] == "proposal"]
     res["adlif_allowed_10_100ms"] = {f"{v}:{s}": allowed_resonance_periods_ms(10, 100, sc, *BETA_VARIANTS[v])
                                      for v in BETA_VARIANTS for s, sc in SCENARIA.items()}
+    # share of the continuum [10, 100] ms that passes (0.005 ms raster): the 0.5 ms raster above
+    # lands on whole ms half of the time, which the 1 ms grid forbids under (β)
+    res["adlif_allowed_share_10_100ms_fine"] = {
+        f"{v}:{s}": round(len(allowed_resonance_periods_ms(10, 100, sc, *BETA_VARIANTS[v], step_ms=0.005)) / 18001, 4)
+        for v in BETA_VARIANTS for s, sc in SCENARIA.items()}
     return res
 
 
@@ -158,7 +167,7 @@ def main(argv=None) -> int:
         periods = [Periodos(**{**d, "grids": tuple(d["grids"])}) for d in json.load(open(a.json))]
     res = run(periods)
     for vname, var in res["variants"].items():
-        print(f"######## (β) variant: {vname}{' (decided rule)' if vname == 'literal' else ' (proposal)'}")
+        print(f"######## (β) variant: {vname}{' (decided rule)' if vname == DECIDED else ' (reported only)'}")
         for sname, sc in var.items():
             print(f"== scenario {sname}: grids {sc['grids_ms']}")
             for r in sc["rows"]:
@@ -166,6 +175,8 @@ def main(argv=None) -> int:
                 print(f"  {tag:6s} {r['name']:32s} {r['discretised_ms']:>10g} ms  {'; '.join(r['violations'])}")
     for k, v in res["adlif_allowed_10_100ms"].items():
         print(f"adLIF periods allowed in [10, 100] ms (0.5 ms raster), {k}: {len(v)} values" + (f", first {v[:10]}" if v else ""))
+    for k, v in res["adlif_allowed_share_10_100ms_fine"].items():
+        print(f"adLIF share of [10, 100] ms allowed (0.005 ms raster), {k}: {v:.1%}")
     if a.out:
         json.dump(res, open(a.out, "w"), indent=1, ensure_ascii=False)
     if res["proposal_violations"]:
