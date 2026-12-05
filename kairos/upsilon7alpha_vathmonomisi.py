@@ -204,6 +204,8 @@ def b_clips(n: int) -> list:
 # ------------------------------------------------------------------ calibration
 
 def all_rates(clips: list, gain_db: float, cochlea: Callable, threads: int) -> np.ndarray:
+    if getattr(cochlea, "batched", False):        # e.g. GammaRates: the whole list at once (GPU)
+        return cochlea.many([c[1] for c in clips], gain_db)
     with ThreadPoolExecutor(threads) as ex:
         return np.stack(list(ex.map(lambda c: cochlea(c[1], gain_db), clips)))  # (n_clip, n_ch, 3)
 
@@ -221,6 +223,7 @@ def summary(R: np.ndarray) -> dict:
 
 def calibrate(clips: list, cochlea: Callable = koxleias_rates, threads: int = 32,
               sweep=tuple(range(-40, 65, 5)), tol_db: float = 0.05, log=print) -> dict:
+    """Single-target (125 sp/s) gain by sweep + bisection; used for the 'domain alone' gains."""
     curve = []
     for g in sweep:
         s = summary(all_rates(clips, g, cochlea, threads))
@@ -333,6 +336,196 @@ def koino(a):
                                           "gain_db_if_domain_alone_target125")}))
 
 
+# ------------------------------------------------------------------ real tuning sets (omilia/prereg.md, 19:36)
+
+GAMMA_SWEEP = tuple(range(-100, 25, 5))         # Γ gains in dB re ParametroiGamma.gain = 1 (1 unit = 1 Pa)
+GAMMA_WIDE = (-100.0, 20.0)
+
+
+class GammaRates:
+    """Cochlea Γ as a calibration cochlea: time-averaged rate per fibre (sp/s), (n_ch, 3) per clip,
+    after the 0.5 s warm-up, the same quantity as `koxleias_rates`. Clips of different lengths
+    are batched by zero-padding at the end (Γ is causal, so padding never changes earlier bins)
+    and averaged over their own complete bins only. gain_db is re ParametroiGamma.gain = 1."""
+    batched = True
+
+    def __init__(self, device: str = "cuda", batch: int = 32, block: int = 2400, params=None):
+        import upsilon7alpha_koxleias_gamma as G
+        self.G, self.device, self.batch, self.block = G, device, batch, block
+        self.params = params or G.ParametroiGamma()
+        self._kg = {}
+
+    def _cochlea(self, n_streams: int, gain_db: float):
+        """Cached per stream count; only the input gain (read in KoxleiasGamma._front) changes."""
+        import dataclasses
+        kg = self._kg.get(n_streams)
+        if kg is None:
+            kg = self._kg[n_streams] = self.G.KoxleiasGamma(n_streams=n_streams, block=self.block,
+                                                            device=self.device, params=self.params)
+        kg.p = dataclasses.replace(self.params, gain=self.params.gain * 10 ** (gain_db / 20))
+        kg.reset()
+        return kg
+
+    def many(self, clips: list, gain_db: float) -> np.ndarray:
+        import torch
+        out = []
+        for b0 in range(0, len(clips), self.batch):
+            cs = clips[b0:b0 + self.batch]
+            kg = self._cochlea(len(cs), gain_db)
+            n = max(len(c) for c in cs)
+            n = -(-n // self.block) * self.block
+            x = np.zeros((len(cs), n), np.float32)
+            for j, c in enumerate(cs):
+                x[j, :len(c)] = c
+            b = kg.process(torch.from_numpy(x)).double().cpu().numpy()       # (S, n_bins, n_ch, 3)
+            w = int(round(WARMUP_S * 1000 / kg.grid_ms))
+            norm = np.asarray(self.params.n_fibers) * kg.bin_samples / kg.fs
+            for j, c in enumerate(cs):
+                nb = len(c) // kg.bin_samples
+                out.append(b[j, w:nb].mean(0) / norm)
+        return np.stack(out)
+
+    def __call__(self, clip: np.ndarray, gain_db: float) -> np.ndarray:
+        return self.many([clip], gain_db)[0]
+
+
+def plakidia(durs, clip_s: float = CLIP_S, min_s: float = 4.0) -> list:
+    """(item, t0, dur) tiles [10k, 10k + 10) s of every item; a remainder >= min_s is kept as a
+    shorter tile, items shorter than min_s give nothing (omilia/prereg.md §2)."""
+    out = []
+    for i, d in enumerate(durs):
+        k = 0
+        while (k + 1) * clip_s <= d + 1e-9:
+            out.append((i, k * clip_s, clip_s))
+            k += 1
+        r = d - k * clip_s
+        if r >= min_s - 1e-9:
+            out.append((i, k * clip_s, r))
+    return out
+
+
+def clips_from_sources(piges: list, label: str, n: int, seed: str, by_items: bool = False) -> list:
+    """n clips from loader sources (`upsilon7alpha_fortotis.Pigi`), RMS-normalised, at 48 kHz.
+    by_items (speech): items sorted as listed, permuted, first n with duration >= 4 s, cut at 10 s.
+    Otherwise: all 10 s tiles of all sources, permuted, first n (per-hour weighting)."""
+    rows = []
+    for j, p in enumerate(piges):
+        d = p.diarkeies()
+        if by_items:
+            rows += [(j, i, 0.0, min(CLIP_S, float(x))) for i, x in enumerate(d)]
+        else:
+            rows += [(j, i, t0, dur) for i, t0, dur in plakidia(d)]
+    perm = U.rng_for(seed).permutation(len(rows))
+    out = []
+    for k in perm:
+        if len(out) == n:
+            break
+        j, i, t0, dur = rows[k]
+        if dur < 4.0:
+            continue
+        x = piges[j].fortosi(i, int(round(t0 * FS)), int(round(dur * FS)))
+        out.append((label, normalise(x)))
+    return out
+
+
+def clips_rythmisis(n: int) -> dict:
+    import upsilon7alpha_fortotis as F
+    return {"speech": clips_from_sources([F.pigi_libri("rythmisi")], "speech", n,
+                                         "20261205:upsilon7alpha:calib-libri-rythmisi", by_items=True),
+            "music": clips_from_sources([F.pigi_maestro("validation"), F.pigi_idmt("rythmisi")], "music", n,
+                                        "20261205:upsilon7alpha:calib-mousiki-rythmisi"),
+            "other": clips_from_sources([F.PigiScaper("rythmisi"), F.pigi_dcase("rythmisi")], "other", n,
+                                        "20261205:upsilon7alpha:calib-alloi-rythmisi")}
+
+
+def grid_row(g: float, Rs: np.ndarray, Rm: np.ndarray) -> dict:
+    return {"gain_db": g, "music_sat_hsr": float(np.mean(Rm[:, :, 0] > 0.9 * SAT)),
+            "music_sat_all": float(np.mean(Rm > 0.9 * SAT)), "music_median_hsr": float(np.median(Rm[:, :, 0])),
+            "speech_median_hsr": float(np.median(Rs[:, :, 0])),
+            "speech_sat_hsr": float(np.mean(Rs[:, :, 0] > 0.9 * SAT)),
+            "speech_rest_hsr": float(np.mean(Rs[:, :, 0] < SPONT[0] * 1.1)),
+            "pooled_median_hsr": float(np.median(np.concatenate([Rs[:, :, 0], Rm[:, :, 0]])))}
+
+
+def grid_01(lo: float, hi: float) -> list:
+    a, b = int(math.floor(lo * 10 + 1e-9)), int(math.ceil(hi * 10 - 1e-9))
+    return [round(k / 10, 1) for k in range(a, b + 1)]
+
+
+def koino_sweep(speech, music, gains, cochlea, threads, log=print) -> list:
+    grid = []
+    for g in gains:
+        row = grid_row(g, all_rates(speech, g, cochlea, threads), all_rates(music, g, cochlea, threads))
+        grid.append(row)
+        log(json.dumps(row))
+    return grid
+
+
+def rythmisi(a):
+    """Shared-gain rule on the real tuning sets (omilia/prereg.md): Κ re-check or Γ calibration."""
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    cl = clips_rythmisis(a.n)
+    speech, music, other = cl["speech"], cl["music"], cl["other"]
+    t_load = time.time() - t0
+    log = (lambda s: print(s, flush=True)) if a.verbose else (lambda s: None)
+    if a.kochlias == "K":
+        cochlea, sweep = koxleias_rates, tuple(range(-40, 65, 5))
+    else:
+        cochlea, sweep = GammaRates(batch=a.batch), GAMMA_SWEEP
+    alone = {d: calibrate(sub, cochlea, a.threads, sweep=sweep, log=lambda s: None)["gain_db"]
+             for d, sub in (("speech", speech), ("music", music))}
+    flags = []
+    if a.kochlias == "K":
+        lo, hi = KOINO_LO_DB, KOINO_HI_DB
+    elif None in alone.values():
+        lo, hi = GAMMA_WIDE
+        flags.append("a domain-alone gain fell outside the sweep: wide grid used")
+    else:
+        lo, hi = min(alone.values()), max(alone.values())
+    gains = grid_01(lo, hi)
+    grid = koino_sweep(speech, music, gains, cochlea, a.threads, log)
+    ch = koino_choice(grid)
+    g = ch["gain_db"]
+    if g in (gains[0], gains[-1]):
+        flags.append(f"g* at the grid end ({g:+.1f} dB): the range binds")
+    res = {"kochlias": a.kochlias, "prereg": "runs/2026-12-05/upsilon7alpha_omilia/prereg.md (19:36)",
+           "rule": {"grid_db": [gains[0], gains[-1], KOINO_STEP_DB], "max_music_sat_hsr": KOINO_MAX_SAT,
+                    "speech_median_hsr_min": KOINO_SPEECH_MIN, "saturated": "HSR rate > 0.9 x 200 sp/s",
+                    "choice": "largest gain meeting both; else saturation bound wins (flagged)"},
+           "gain_db_if_domain_alone_target125": alone, "choice": ch, "flags": flags,
+           "input_rms_dbfs_at_gain": CLIP_RMS_DBFS + g, "grid": grid,
+           "at_gain": {"speech": summary(all_rates(speech, g, cochlea, a.threads)),
+                       "music": summary(all_rates(music, g, cochlea, a.threads)),
+                       "other_descriptive": summary(all_rates(other, g, cochlea, a.threads))},
+           "counts": {"speech": len(speech), "music": len(music), "other": len(other)},
+           "clip_rms_dbfs": CLIP_RMS_DBFS, "warmup_s": WARMUP_S, "load_s": t_load}
+    if a.kochlias == "K":
+        r86 = grid_row(8.6, all_rates(speech, 8.6, cochlea, a.threads), all_rates(music, 8.6, cochlea, a.threads))
+        res["at_frozen_8_6_db"] = r86
+        res["frozen_8_6_holds"] = abs(g - 8.6) < 0.05
+    else:
+        wide = grid_01(*GAMMA_WIDE)
+        coarse = koino_sweep(speech, music, [x for x in wide if abs(x - round(x)) < 1e-9], cochlea,
+                             a.threads, lambda s: None)          # 1 dB pass over the wide range, then 0.1 dB
+        ok = [r["gain_db"] for r in coarse if r["music_sat_hsr"] <= KOINO_MAX_SAT
+              and r["speech_median_hsr"] >= KOINO_SPEECH_MIN]
+        if ok:
+            top = max(ok)
+            fine = koino_sweep(speech, music, grid_01(top, min(GAMMA_WIDE[1], top + 1.0)), cochlea, a.threads,
+                               lambda s: None)
+            ok = [r["gain_db"] for r in fine if r["music_sat_hsr"] <= KOINO_MAX_SAT
+                  and r["speech_median_hsr"] >= KOINO_SPEECH_MIN] + [top]
+        res["wide_grid_descriptive"] = {"range_db": list(GAMMA_WIDE), "largest_gain_meeting_both": max(ok) if ok else None,
+                                        "coarse_1_db": coarse, "search": "1 dB pass, then 0.1 dB above the largest passing 1 dB gain"}
+        res["gamma_params"] = {k: v for k, v in vars(cochlea.params).items()}
+    res["wall_s"] = time.time() - t0
+    (out / f"vathmonomisi_{a.kochlias}_rythmisi.json").write_text(json.dumps(res, indent=1, default=float))
+    print(json.dumps({k: res[k] for k in ("choice", "flags", "gain_db_if_domain_alone_target125", "counts",
+                                          "input_rms_dbfs_at_gain", "wall_s")}, default=float))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -347,8 +540,15 @@ def main(argv=None):
     k.add_argument("--n", type=int, default=100)
     k.add_argument("--threads", type=int, default=32)
     k.add_argument("--skip-domain", action="store_true")
+    y = sub.add_parser("rythmisi")
+    y.add_argument("--kochlias", choices=("K", "G"), required=True)
+    y.add_argument("--out", required=True)
+    y.add_argument("--n", type=int, default=100)
+    y.add_argument("--threads", type=int, default=32)
+    y.add_argument("--batch", type=int, default=32)
+    y.add_argument("--verbose", action="store_true")
     a = ap.parse_args(argv)
-    {"run": run, "koino": koino}[a.cmd](a)
+    {"run": run, "koino": koino, "rythmisi": rythmisi}[a.cmd](a)
 
 
 if __name__ == "__main__":

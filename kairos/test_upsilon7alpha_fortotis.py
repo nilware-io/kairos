@@ -111,6 +111,66 @@ def test_guard_libri_forbidden_chapters():
         assert st["plithos"].sum() == 4
 
 
+def test_pigi_libri_roles_tuning_vs_training():
+    """train-clean-100 pool: training excludes the tuning speakers, tuning has only them; Control A/B
+    chapters are flagged by the guard; a training plan refuses the tuning source."""
+    with tempfile.TemporaryDirectory() as d:
+        import soundfile as sf
+        root = Path(d)
+        chs = ("train-clean-100/1/2", "train-clean-100/3/4", "train-clean-100/5/6")
+        for ch in chs:
+            (root / "a" / ch).mkdir(parents=True)
+            (root / "t" / ch).mkdir(parents=True)
+            stem = ch.split("/")[1] + "-" + ch.split("/")[2] + "-0000"
+            sf.write(root / "a" / ch / f"{stem}.flac", np.zeros(32000), 16000)
+            (root / "t" / ch / f"{stem}.TextGrid").write_text(TEXTGRID)
+        sp = {"train": list(chs) + ["train-clean-360/9/9"], "control_a": ["dev-clean/7/8"],
+              "control_b": ["train-clean-100/5/6"]}
+        tr = F.pigi_libri("ekpaideusi", sp, root / "a", root / "t", tune=[3])
+        tu = F.pigi_libri("rythmisi", sp, root / "a", root / "t", tune=[3])
+        assert tr.kefalaia == ["train-clean-100/1/2", "train-clean-100/5/6"] and tr.rolos == "ekpaideusi"
+        assert tu.kefalaia == ["train-clean-100/3/4"] and tu.rolos == "rythmisi"
+        assert tr.elegxos()["forbidden_hits"] == 1                  # the Control B chapter
+        assert tu.elegxos()["forbidden_hits"] == 0
+        tr.items = [it for it in tr.items if it[0] != "train-clean-100/5/6"]
+        tr.kefalaia = ["train-clean-100/1/2"]
+        assert tr.elegxos()["forbidden_hits"] == 0
+        tr.kefalaia.append("train-clean-100/3/4")                    # a tuning speaker slipped in
+        assert tr.elegxos()["forbidden_hits"] == 1
+        piges = synth_piges()
+        piges[F.OMILIA] = [tu]
+        try:
+            F.Programma(piges, B=3)
+            raise AssertionError("training plan accepted the tuning speakers")
+        except RuntimeError:
+            pass
+        try:
+            F.pigi_libri("dokimi", sp, root / "a", root / "t", tune=[3])
+            raise AssertionError("unknown role accepted")
+        except ValueError:
+            pass
+
+
+def test_elegxos_stoixiseon_counts_and_holger_agreement():
+    with tempfile.TemporaryDirectory() as d:
+        import soundfile as sf
+        root = Path(d)
+        ch = "train-clean-100/1/2"
+        for sub in ("a", "t", "h"):
+            (root / sub / ch).mkdir(parents=True)
+        sf.write(root / "a" / ch / "1-2-0000.flac", np.zeros(32000), 16000)       # 2.0 s, = xmax
+        sf.write(root / "a" / ch / "1-2-0001.flac", np.zeros(16000), 16000)       # no TextGrid
+        (root / "t" / ch / "1-2-0000.TextGrid").write_text(TEXTGRID)
+        (root / "h" / ch / "1-2.alignment.txt").write_text('1-2-0000 ",CAT,,UH," "0.5,1.004,1.02,2.03,2.1"\n')
+        p = F.PigiLibri("l", [ch], root / "a", root / "t")
+        r = F.elegxos_stoixiseon(p, root / "h")
+        assert r["flac"] == 2 and r["textgrid"] == 1 and r["flac_without_textgrid"] == 1
+        assert r["xmax_minus_duration_abs_s"]["max"] < 1e-9
+        h = r["holger"]
+        assert h["utts_same_words"] == 1 and h["word_end_abs_diff_s"]["n"] == 2
+        assert abs(h["word_end_abs_diff_s"]["median"] - 0.017) < 1e-9 and h["word_end_abs_diff_s"]["share_le_10ms"] == 0.5
+
+
 # ---------------------------------------------------------------- loading
 
 def test_fortosi_piecewise_equals_whole():
@@ -344,6 +404,14 @@ def test_gamma_bins_drop_warmup():
     kgm = G.KoxleiasGamma(n_streams=2, block=2400, device=dev, mitra=True)
     bm = F.gamma_bins(kgm, pk, sch)
     assert kgm.cutoff_hz == sch.cutoff(pk.step) and not torch.equal(bm, b)
+
+
+def test_parametroi_gamma_gain():
+    import upsilon7alpha_koxleias_gamma as G
+    p = F.parametroi_gamma()
+    assert abs(20 * np.log10(p.gain) - F.KERDOS_G_DB) < 1e-12
+    assert p.threshold_db == G.ParametroiGamma().threshold_db           # only the gain differs
+    assert F.parametroi_gamma(0.0) == G.ParametroiGamma()
 
 
 if __name__ == "__main__":

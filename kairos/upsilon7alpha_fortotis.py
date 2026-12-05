@@ -70,6 +70,9 @@ HERE = Path(__file__).resolve().parent
 HOME = Path.home()
 DATA = M.DATA
 CACHE_U7 = HOME / ".cache/kairos/upsilon7alpha"
+LIBRI_DEV_ROOT = CACHE_U7 / "librispeech/LibriSpeech"              # dev-clean (timing proxy, Σ0 δβ)
+LIBRI_TRAIN_ROOT = HOME / ".cache/kairos/datasets/librispeech/LibriSpeech"   # train-clean-100 (pool chapters only)
+ALIGN_ROOT = HOME / ".cache/kairos/stage5/zenodo/x"                 # MFA TextGrids, Zenodo 2619474
 OUT = HERE / "runs/2026-12-05/upsilon7alpha_fortotis"
 
 FS = 48000
@@ -82,7 +85,10 @@ N_WARM = int(WARMUP_S * FS)
 N_SEG = N_CLIP + N_WARM
 BINS_WARM = N_WARM // BIN
 BINS_CLIP = N_CLIP // BIN
-KERDOS_K_DB = 8.6                    # shared Κ input gain (shd.md, 15:29)
+KERDOS_K_DB = 8.6                    # shared Κ input gain (shd.md, 15:29); frozen. The real tuning sets
+                                     # give +7.6 dB (omilia/vathmonomisi.md): proposal for Στεφ, not applied
+KERDOS_G_DB = 2.0                    # Γ input gain, dB re ParametroiGamma.gain = 1 (1 unit = 1 Pa), same
+                                     # shared-gain rule on the real tuning sets (omilia/vathmonomisi.md, 20:23)
 B_DEFAULT = 32
 MARGIN_S = 0.02                      # native-rate margin around a load (resampler edges)
 
@@ -351,6 +357,7 @@ class PigiLibri(Pigi):
     def __init__(self, onoma, kefalaia, audio_root, align_root, rolos="ekpaideusi", exclude_speakers=(),
                  only_speakers=None, apagoreumena=()):
         self.onoma, self.rolos = onoma, rolos
+        self.apagoreumenoi = set(int(x) for x in exclude_speakers)   # speakers that must not appear
         self.audio_root, self.align_root = Path(audio_root), Path(align_root)
         self.items = []
         for ch in sorted(kefalaia):
@@ -393,7 +400,8 @@ class PigiLibri(Pigi):
 
     def elegxos(self):
         bad = [c for c in self.kefalaia if c in self.apagoreumena]
-        return {"kefalaia": len(self.kefalaia), "forbidden_hits": len(bad)}
+        bad_spk = [c for c in self.kefalaia if int(c.split("/")[1]) in self.apagoreumenoi]
+        return {"kefalaia": len(self.kefalaia), "items": len(self.items), "forbidden_hits": len(bad) + len(bad_spk)}
 
 
 class PigiWav(Pigi):
@@ -908,9 +916,16 @@ class FortotisGamma:
         self.ix.close()
 
 
+def parametroi_gamma(gain_db: float = KERDOS_G_DB, **kw):
+    """ParametroiGamma with the calibrated input gain (the gain multiplies the clip at -26 dBFS RMS)."""
+    import upsilon7alpha_koxleias_gamma as G
+    return G.ParametroiGamma(gain=10 ** (gain_db / 20), **kw)
+
+
 def gamma_bins(kg, paketo: Paketo, schedule: Optional[K.ProgrammaMitras] = None):
     """Γ bins of a batch: reset, womb cutoff of the consuming step (if any), process, drop warm-up.
-    kg: KoxleiasGamma(n_streams=B, block dividing N_SEG, mitra=schedule is not None)."""
+    kg: KoxleiasGamma(n_streams=B, block dividing N_SEG, mitra=schedule is not None,
+    params=parametroi_gamma())."""
     import torch
     if N_SEG % kg.block:
         raise ValueError(f"block {kg.block} does not divide {N_SEG}")
@@ -976,25 +991,38 @@ class FortotisK:
 
 # ---------------------------------------------------------------- real sources (gates, Stage 1)
 
+def tuning_speakers() -> list:
+    return json.loads((CACHE_U7 / "stage0/tuning_speakers.json").read_text())["speakers"]
+
+
+def pigi_libri(rolos: str = "ekpaideusi", sp: Optional[dict] = None, audio_root=None, align_root=None,
+               tune: Optional[list] = None) -> "PigiLibri":
+    """train-clean-100 chapters of the Υ6Φ training pool (prereg §1): 'ekpaideusi' = all but the 10
+    tuning speakers, 'rythmisi' = only the 10 tuning speakers. Control A/B chapters are forbidden."""
+    sp = sp if sp is not None else json.loads((HOME / ".cache/kairos/upsilon6phi/splits.json").read_text())
+    tune = tuning_speakers() if tune is None else tune
+    chaps = [c for c in sp["train"] if c.startswith("train-clean-100/")]
+    kw = {"exclude_speakers": tune} if rolos == "ekpaideusi" else {"only_speakers": tune}
+    if rolos not in ("ekpaideusi", "rythmisi"):
+        raise ValueError(rolos)
+    return PigiLibri(f"libri_{rolos}", chaps, audio_root or LIBRI_TRAIN_ROOT, align_root or ALIGN_ROOT, rolos=rolos,
+                     apagoreumena=set(sp["control_a"]) | set(sp["control_b"]), **kw)
+
+
 def piges_pragmatikes(mode: str, speech: str = "train", B_only_train=True) -> dict:
-    """Sources of the training plans (prereg §1). speech='train' needs train-clean-100 audio (not local
-    on 5/12); speech='devclean-timing' uses LibriSpeech dev-clean as a timing proxy for the gates only
+    """Sources of the training plans (prereg §1). speech='train' uses the train-clean-100 pool chapters
+    (local since 5/12 19:40, omilia/lipsi.md); speech='devclean-timing' uses LibriSpeech dev-clean as a timing proxy for the gates only
     (prereg §6): its role is 'metrisi' and the guard is bypassed for it explicitly."""
     if mode == "proaskisi":
         return {PROASKISI: [PigiSyllogi("A"), PigiSyllogi("B")]}
     sp = json.loads((HOME / ".cache/kairos/upsilon6phi/splits.json").read_text())
-    align = HOME / ".cache/kairos/stage5/zenodo/x"
     if speech == "train":
-        tune = json.loads((CACHE_U7 / "stage0/tuning_speakers.json").read_text())["speakers"]
-        chaps = [c for c in sp["train"] if c.startswith("train-clean-100/")]
-        omilia = PigiLibri("libri_train", chaps, HOME / ".cache/kairos/upsilon7alpha/librispeech/LibriSpeech", align,
-                           exclude_speakers=tune, apagoreumena=set(sp["control_a"]) | set(sp["control_b"]))
+        omilia = pigi_libri("ekpaideusi", sp)
         if not omilia.items:
             raise RuntimeError("train-clean-100 audio not found locally (prereg §8): download needed")
     elif speech == "devclean-timing":
         chaps = [c for c in sp["control_a"] if c.startswith("dev-clean/")]
-        omilia = PigiLibri("libri_devclean_timing", chaps, HOME / ".cache/kairos/upsilon7alpha/librispeech/LibriSpeech",
-                           align, rolos="ekpaideusi")
+        omilia = PigiLibri("libri_devclean_timing", chaps, LIBRI_DEV_ROOT, ALIGN_ROOT, rolos="ekpaideusi")
         omilia.rolos = "metrisi"
     else:
         raise ValueError(speech)
@@ -1002,11 +1030,15 @@ def piges_pragmatikes(mode: str, speech: str = "train", B_only_train=True) -> di
             ALLOI: [PigiScaper("ekpaideusi"), pigi_dcase("ekpaideusi")]}
 
 
-def programma_pylis(mode: str, B: int) -> Programma:
-    piges = piges_pragmatikes(mode, speech="devclean-timing")
+def programma_pylis(mode: str, B: int, speech: str = "train") -> Programma:
+    """Plan of the gates. speech='train' (train-clean-100, local since 5/12 ≈ 20:00): full training
+    plan with the guard on every source. speech='devclean-timing' (the 19:05 runs): guard on
+    everything except the dev-clean timing proxy (prereg §6), then the plan without guard."""
+    piges = piges_pragmatikes(mode, speech=speech)
     if mode == "proaskisi":
         return Programma(piges, B, "proaskisi")
-    # guard on everything except the dev-clean timing proxy (prereg §6), then the plan without guard
+    if speech == "train":
+        return Programma(piges, B, "epivlepomeno")
     om = piges[OMILIA][0]
     om.rolos = "ekpaideusi"
     rest = {d: (v if d != OMILIA else []) for d, v in piges.items()}
@@ -1021,14 +1053,83 @@ def programma_pylis(mode: str, B: int) -> Programma:
     return pr
 
 
+# ---------------------------------------------------------------- train-clean-100 checks (omilia/lipsi.md)
+
+HOLGER_ROOT = HOME / ".cache/kairos/librispeech-alignments/holger/LibriSpeech"
+
+
+def holger_words(path: Path) -> dict:
+    """CorentinJ/Holger word alignments: {utt: [(word, end_s)]} (empty word = silence)."""
+    out = {}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        m = re.match(r'(\S+)\s+"(.*)"\s+"(.*)"\s*$', line)
+        if m is None:
+            continue
+        utt, w, t = m.groups()
+        out[utt] = list(zip(w.split(","), (float(x) for x in t.split(","))))
+    return out
+
+
+def elegxos_stoixiseon(pigi: "PigiLibri", holger_root: Optional[Path] = None) -> dict:
+    """Aggregates only: audio items vs MFA TextGrids (coverage, |xmax - audio duration|) and the
+    word end times of the MFA TextGrids vs the CorentinJ/Holger alignments (utterances whose
+    non-empty word sequences are identical)."""
+    import soundfile as sf
+    holger_root = Path(holger_root or HOLGER_ROOT)
+    n_flac = n_tg = 0
+    for ch in pigi.kefalaia:
+        sub, spk, chap = ch.split("/")
+        n_flac += len(list((pigi.audio_root / sub / spk / chap).glob("*.flac")))
+        n_tg += len(list((pigi.align_root / sub / spk / chap).glob("*.TextGrid")))
+    dx, dw, same, diff, no_h = [], [], 0, 0, 0
+    hcache = {}
+    for ch, tgp, fl in pigi.items:
+        tg = read_textgrid(Path(tgp).read_text(encoding="utf-8"))
+        inf = sf.info(fl)
+        dx.append(abs(tg["xmax"] - inf.frames / inf.samplerate))
+        if ch not in hcache:
+            sub, spk, chap = ch.split("/")
+            hp = holger_root / sub / spk / chap / f"{spk}-{chap}.alignment.txt"
+            hcache = {ch: holger_words(hp) if hp.exists() else {}}
+        h = hcache[ch].get(Path(fl).stem)
+        if h is None:
+            no_h += 1
+            continue
+        mw = [(w.strip().upper(), b) for a, b, w in tg.get("words", []) if w.strip()]
+        hw = [(w.upper(), t) for w, t in h if w]
+        if [w for w, _ in mw] != [w for w, _ in hw]:
+            diff += 1
+            continue
+        same += 1
+        dw.extend(abs(a[1] - b[1]) for a, b in zip(mw, hw))
+    dx, dw = np.asarray(dx), np.asarray(dw)
+    q = lambda v, p: float(np.quantile(v, p)) if len(v) else None
+    return {"chapters": len(pigi.kefalaia), "flac": n_flac, "textgrid": n_tg, "items_with_both": len(pigi.items),
+            "flac_without_textgrid": n_flac - len(pigi.items), "hours": float(pigi.diarkeies().sum() / 3600),
+            "xmax_minus_duration_abs_s": {"median": q(dx, 0.5), "p99": q(dx, 0.99), "max": q(dx, 1.0)},
+            "holger": {"utts_same_words": same, "utts_different_words": diff, "utts_missing": no_h,
+                       "word_end_abs_diff_s": {"n": int(len(dw)), "median": q(dw, 0.5), "p90": q(dw, 0.9),
+                                               "p99": q(dw, 0.99), "share_le_10ms": float(np.mean(dw <= 0.010)) if len(dw) else None}}}
+
+
+def cmd_stoixiseis(a):
+    res = {r: elegxos_stoixiseon(pigi_libri(r)) for r in ("ekpaideusi", "rythmisi")}
+    res["finished"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.out).write_text(json.dumps(res, indent=1))
+    print(json.dumps(res, indent=1))
+
+
 # ---------------------------------------------------------------- gates (prereg §6)
 
 def cmd_pyli(a):
     import logging
     logging.basicConfig(level=logging.WARNING)
     t_start = time.time()
-    pr = programma_pylis(a.programma, a.B)
-    rec = {"arm": a.arm, "programma": a.programma, "B": a.B, "workers": a.workers, "steps": a.steps,
+    pr = programma_pylis(a.programma, a.B, a.omilia)
+    rec = {"arm": a.arm, "programma": a.programma, "omilia": a.omilia, "B": a.B, "workers": a.workers, "steps": a.steps,
            "period_s": a.period, "warmup_gets": 5, "L_s": L_S, "warmup_s": WARMUP_S,
            "hours_in_plan": pr.hours(), "guard": pr.elegxoi, "plan_seconds": time.time() - t_start}
     total = a.steps + 5
@@ -1042,7 +1143,7 @@ def cmd_pyli(a):
     if a.arm == "G":
         import torch
         import upsilon7alpha_koxleias_gamma as G
-        kg = G.KoxleiasGamma(n_streams=a.B, block=a.block, device="cuda")
+        kg = G.KoxleiasGamma(n_streams=a.B, block=a.block, device="cuda", params=parametroi_gamma())
         torch.cuda.reset_peak_memory_stats()
     t0 = time.perf_counter()
     t_steady = None
@@ -1110,9 +1211,13 @@ def main(argv=None):
     g.add_argument("--period", type=float, default=128 / 150)
     g.add_argument("--ahead", type=int, default=12)
     g.add_argument("--block", type=int, default=2400)
+    g.add_argument("--omilia", choices=("train", "devclean-timing"), default="train",
+                   help="speech source of the supervised plan (devclean-timing = the 19:05 timing proxy)")
     g.add_argument("--out", required=True)
+    st = sub.add_parser("stoixiseis", help="train-clean-100 audio vs MFA TextGrids vs Holger alignments")
+    st.add_argument("--out", required=True)
     a = p.parse_args(argv)
-    {"pyli": cmd_pyli}[a.cmd](a)
+    {"pyli": cmd_pyli, "stoixiseis": cmd_stoixiseis}[a.cmd](a)
 
 
 if __name__ == "__main__":

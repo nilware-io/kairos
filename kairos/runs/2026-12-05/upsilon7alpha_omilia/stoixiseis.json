@@ -1,0 +1,53 @@
+{
+ "ekpaideusi": {
+  "chapters": 331,
+  "flac": 16282,
+  "textgrid": 16282,
+  "items_with_both": 16282,
+  "flac_without_textgrid": 0,
+  "hours": 57.666391770833336,
+  "xmax_minus_duration_abs_s": {
+   "median": 0.0,
+   "p99": 0.0,
+   "max": 0.0
+  },
+  "holger": {
+   "utts_same_words": 15341,
+   "utts_different_words": 939,
+   "utts_missing": 2,
+   "word_end_abs_diff_s": {
+    "n": 536871,
+    "median": 0.0,
+    "p90": 0.0,
+    "p99": 0.010000000000000009,
+    "share_le_10ms": 0.9894555675385707
+   }
+  }
+ },
+ "rythmisi": {
+  "chapters": 18,
+  "flac": 875,
+  "textgrid": 875,
+  "items_with_both": 875,
+  "flac_without_textgrid": 0,
+  "hours": 2.927773628472222,
+  "xmax_minus_duration_abs_s": {
+   "median": 0.0,
+   "p99": 0.0,
+   "max": 0.0
+  },
+  "holger": {
+   "utts_same_words": 847,
+   "utts_different_words": 27,
+   "utts_missing": 1,
+   "word_end_abs_diff_s": {
+    "n": 28988,
+    "median": 0.0,
+    "p90": 0.0,
+    "p99": 0.009999999999999787,
+    "share_le_10ms": 0.9925831378501448
+   }
+  }
+ },
+ "finished": "2026-12-05 19:42:51"
+}
