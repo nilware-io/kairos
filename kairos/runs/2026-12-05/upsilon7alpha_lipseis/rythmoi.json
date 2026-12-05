@@ -7,7 +7,9 @@
   "hours": 3.0,
   "share_hours": 0.2079,
   "below_44k1": true,
-  "above_48k": false
+  "above_48k": false,
+  "zoni_hz": 3000.0,
+  "xeirismos": "kept, upsampled to 48 kHz, band-limited at its own Nyquist 3000 Hz"
  },
  {
   "source": "DCASE 2021 bioacoustic (εκπαίδευση)",
@@ -17,7 +19,9 @@
   "hours": 1.26,
   "share_hours": 0.0873,
   "below_44k1": true,
-  "above_48k": false
+  "above_48k": false,
+  "zoni_hz": 4000.0,
+  "xeirismos": "kept, upsampled to 48 kHz, band-limited at its own Nyquist 4000 Hz"
  },
  {
   "source": "DCASE 2021 bioacoustic (εκπαίδευση)",
@@ -27,7 +31,9 @@
   "hours": 0.167,
   "share_hours": 0.0116,
   "below_44k1": true,
-  "above_48k": false
+  "above_48k": false,
+  "zoni_hz": 11025.0,
+  "xeirismos": "kept, upsampled to 48 kHz, band-limited at its own Nyquist 11025 Hz"
  },
  {
   "source": "DCASE 2021 bioacoustic (εκπαίδευση)",
@@ -37,7 +43,9 @@
   "hours": 10.0,
   "share_hours": 0.6932,
   "below_44k1": true,
-  "above_48k": false
+  "above_48k": false,
+  "zoni_hz": 12000.0,
+  "xeirismos": "kept, upsampled to 48 kHz, band-limited at its own Nyquist 12000 Hz"
  },
  {
   "source": "DCASE 2021 bioacoustic (επικύρωση)",
@@ -47,7 +55,9 @@
   "hours": 2.0,
   "share_hours": 0.4003,
   "below_44k1": true,
-  "above_48k": false
+  "above_48k": false,
+  "zoni_hz": 3000.0,
+  "xeirismos": "kept, upsampled to 48 kHz, band-limited at its own Nyquist 3000 Hz"
  },
  {
   "source": "DCASE 2021 bioacoustic (επικύρωση)",
@@ -57,7 +67,9 @@
   "hours": 2.996,
   "share_hours": 0.5997,
   "below_44k1": false,
-  "above_48k": false
+  "above_48k": false,
+  "zoni_hz": 22050.0,
+  "xeirismos": "upsampled to 48 kHz, band-limited at its own Nyquist 22050 Hz"
  },
  {
   "source": "FSD50K (CC0/CC BY, χωρίς φωνή/μουσική)",
@@ -67,7 +79,9 @@
   "hours": 60.146,
   "share_hours": 1.0,
   "below_44k1": false,
-  "above_48k": false
+  "above_48k": false,
+  "zoni_hz": 22050.0,
+  "xeirismos": "upsampled to 48 kHz, band-limited at its own Nyquist 22050 Hz"
  },
  {
   "source": "GuitarSet (mono-mic)",
@@ -77,7 +91,9 @@
   "hours": 3.047,
   "share_hours": 1.0,
   "below_44k1": false,
-  "above_48k": false
+  "above_48k": false,
+  "zoni_hz": 22050.0,
+  "xeirismos": "upsampled to 48 kHz, band-limited at its own Nyquist 22050 Hz"
  },
  {
   "source": "IDMT-SMT-Drums V2",
@@ -87,7 +103,9 @@
   "hours": 2.046,
   "share_hours": 1.0,
   "below_44k1": false,
-  "above_48k": false
+  "above_48k": false,
+  "zoni_hz": 22050.0,
+  "xeirismos": "upsampled to 48 kHz, band-limited at its own Nyquist 22050 Hz"
  },
  {
   "source": "MAESTRO v3.0.0 (όλο)",
@@ -97,7 +115,9 @@
   "hours": 155.61,
   "share_hours": 0.7811,
   "below_44k1": false,
-  "above_48k": false
+  "above_48k": false,
+  "zoni_hz": 22050.0,
+  "xeirismos": "upsampled to 48 kHz, band-limited at its own Nyquist 22050 Hz"
  },
  {
   "source": "MAESTRO v3.0.0 (όλο)",
@@ -107,6 +127,8 @@
   "hours": 43.621,
   "share_hours": 0.2189,
   "below_44k1": false,
-  "above_48k": false
+  "above_48k": false,
+  "zoni_hz": 24000.0,
+  "xeirismos": "48 kHz as is"
  }
 ]

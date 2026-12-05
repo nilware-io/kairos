@@ -1,0 +1,463 @@
+{
+ "kritis": "σύνοδος (Claude), οπτικά, πάνελ 1 ms/px (200 ms πριν, 300 ms μετά), χωρίς ακρόαση",
+ "kanonas": "A2 (prereg 18:41)",
+ "klirosi": "20261205:upsilon7alpha:perikopi-50:a2, χωρίς τα 50 του πρώτου ελέγχου (επικάλυψη 0)",
+ "kritirio_prereg": ">= 45/50 καλά· αποφασίζει η επιεικής ανάγνωση (Α2)",
+ "kala_epieikis": 49,
+ "kala_afstiri": 43,
+ "pernaei_epieikis": true,
+ "pernaei_afstiri": false,
+ "simeiosi": "Ο κριτής είδε και τα μεταδεδομένα των πάνελ (περικοπή, απόφαση κανόνα, άνοδος) και είναι η σύνοδος που πρότεινε τη διόρθωση· ο Στεφ μπορεί να ξανακρίνει από τις ίδιες εικόνες.",
+ "panel": [
+  {
+   "panel": 0,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 1,
+   "trim_ms": 19.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": 12,
+   "katigoria": "rampa_15ms",
+   "afstiri": false,
+   "epieikis": true
+  },
+  {
+   "panel": 2,
+   "trim_ms": 783.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": 8,
+   "katigoria": "rampa_14ms",
+   "afstiri": false,
+   "epieikis": true
+  },
+  {
+   "panel": 3,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 4,
+   "trim_ms": 118.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": 20,
+   "katigoria": "asthenis_ixos_prin_15_20dB",
+   "afstiri": false,
+   "epieikis": true
+  },
+  {
+   "panel": 5,
+   "trim_ms": 38.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": 20,
+   "katigoria": "orati_arxi_18ms_prin_ti_grammi",
+   "afstiri": false,
+   "epieikis": false
+  },
+  {
+   "panel": 6,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 7,
+   "trim_ms": 83.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": 13,
+   "katigoria": "asthenis_ixos_prin_57ms_15_25dB",
+   "afstiri": false,
+   "epieikis": true
+  },
+  {
+   "panel": 8,
+   "trim_ms": 17.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": 17,
+   "katigoria": "rampa_17ms",
+   "afstiri": false,
+   "epieikis": true
+  },
+  {
+   "panel": 9,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "arxi_mesa",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 10,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 11,
+   "trim_ms": 3.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": 2,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 12,
+   "trim_ms": 62.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": 3,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 13,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 14,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 15,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 16,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 17,
+   "trim_ms": 27.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": 6,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 18,
+   "trim_ms": 21.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": 1,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 19,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 20,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 21,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 22,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "arxi_mesa",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 23,
+   "trim_ms": 7.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": 7,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 24,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 25,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "arxi_mesa",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 26,
+   "trim_ms": 96.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": 3,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 27,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 28,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "arxi_mesa",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 29,
+   "trim_ms": 107.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": 10,
+   "katigoria": "epipedo_patoma_22dB_kato_apo_katofli_meta_apotomi_arxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 30,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 31,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "arxi_mesa",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 32,
+   "trim_ms": 36.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": 8,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 33,
+   "trim_ms": 999.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": 14,
+   "katigoria": "asthenis_ixos_prin_10_25dB_kai_kyrio_gegonos_100ms_meta",
+   "afstiri": false,
+   "epieikis": true
+  },
+  {
+   "panel": 34,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 35,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "arxi_mesa",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 36,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "arxi_mesa",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 37,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 38,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 39,
+   "trim_ms": 8.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": 8,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 40,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 41,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 42,
+   "trim_ms": 2237.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": 3,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 43,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 44,
+   "trim_ms": 1.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": 1,
+   "katigoria": "kathari_enarxi",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 45,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 46,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 47,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 48,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  },
+  {
+   "panel": 49,
+   "trim_ms": 0.0,
+   "apofasi_kanona": "v1",
+   "anodos_ms": null,
+   "katigoria": "arxi_mesa_ston_ixo",
+   "afstiri": true,
+   "epieikis": true
+  }
+ ]
+}

@@ -1,0 +1,175 @@
+{
+ "rule": "A2 (prereg 18:41)",
+ "unseen_list": "final (A3), unchanged",
+ "n_unseen": 49,
+ "fraction_unseen": 0.4153,
+ "sufficiency": {
+  "events_unseen_test": 3787,
+  "clips_needed": 1263,
+  "clips_available": 875,
+  "sufficient": false,
+  "rule_would_add_groups": [
+   [
+    "Crushing",
+    "Tearing",
+    "Crumpling_and_crinkling"
+   ],
+   [
+    "Fire",
+    "Crackle"
+   ],
+   [
+    "Thump_and_thud"
+   ],
+   [
+    "Sawing",
+    "Drill",
+    "Hammer",
+    "Tools",
+    "Power_tool"
+   ],
+   [
+    "Run",
+    "Walk_and_footsteps"
+   ],
+   [
+    "Wood"
+   ],
+   [
+    "Ringtone",
+    "Siren",
+    "Doorbell",
+    "Telephone",
+    "Alarm",
+    "Vehicle_horn_and_car_horn_and_honking"
+   ]
+  ]
+ },
+ "decisions_all_kept_clips": {
+  "v1": 14594,
+  "arxi_mesa": 2314,
+  "ektos": 8169,
+  "siopi": 2
+ },
+ "clips_after_licence_and_voice_music": 25079,
+ "silent_or_too_short_v1": 2,
+ "excluded_a2": 8171,
+ "pools": {
+  "ekpaideusi": {
+   "clips_v1": 11281,
+   "clips": 7947,
+   "dropped_slow_rise": 3334,
+   "trim_set_to_zero_start_in_sound": 1069,
+   "hours_source": 15.744,
+   "trim_ms_p50": 0.0,
+   "trim_ms_p90": 208.40362811791437,
+   "trim_zero_share": 0.5929,
+   "sr": [
+    [
+     44100,
+     7947
+    ]
+   ],
+   "channels": [
+    [
+     1,
+     7947
+    ]
+   ],
+   "mixes": 14400,
+   "list_sha256": "274fdacbd6a27707337bbb5bb81d1f6b1826910aa98ceb8de6a0a95faf20b6d5"
+  },
+  "rythmisi": {
+   "clips_v1": 1217,
+   "clips": 807,
+   "dropped_slow_rise": 410,
+   "trim_set_to_zero_start_in_sound": 99,
+   "hours_source": 2.031,
+   "trim_ms_p50": 0.0,
+   "trim_ms_p90": 332.6031746031744,
+   "trim_zero_share": 0.5353,
+   "sr": [
+    [
+     44100,
+     807
+    ]
+   ],
+   "channels": [
+    [
+     1,
+     807
+    ]
+   ],
+   "mixes": 720,
+   "list_sha256": "1938b778d44820f9fde17c5116101e02ada62d72d3e8647ec5f3e24738b212f2"
+  },
+  "dokimi_atheato": {
+   "clips_v1": 1444,
+   "clips": 875,
+   "dropped_slow_rise": 569,
+   "trim_set_to_zero_start_in_sound": 120,
+   "hours_source": 2.06,
+   "trim_ms_p50": 0.0,
+   "trim_ms_p90": 356.19954648526107,
+   "trim_zero_share": 0.528,
+   "sr": [
+    [
+     44100,
+     875
+    ]
+   ],
+   "channels": [
+    [
+     1,
+     875
+    ]
+   ],
+   "mixes": 1080,
+   "events": 3787,
+   "max_reuse": 5,
+   "clips_used": 875,
+   "noise_on_share": 0.4824,
+   "list_sha256": "8e61bf29f32e9b3abd9f536ab09041e2098b47c816872e6ac2450fc556d049d5"
+  },
+  "dokimi_gnosto": {
+   "clips_v1": 2835,
+   "clips": 1905,
+   "dropped_slow_rise": 930,
+   "trim_set_to_zero_start_in_sound": 238,
+   "hours_source": 5.114,
+   "trim_ms_p50": 0.0,
+   "trim_ms_p90": 373.8049886621326,
+   "trim_zero_share": 0.5276,
+   "sr": [
+    [
+     44100,
+     1905
+    ]
+   ],
+   "channels": [
+    [
+     1,
+     1905
+    ]
+   ],
+   "mixes": 720,
+   "events": 2487,
+   "max_reuse": 2,
+   "clips_used": 1905,
+   "noise_on_share": 0.5042,
+   "list_sha256": "014f3053074a5fddf056797ea9ccfcccd0dd4c0b42ca967a47f137a56ef99bdc"
+  }
+ },
+ "sealed_specs": {
+  "dokimi_atheato": {
+   "file": "~/.cache/kairos/upsilon7alpha/migmata/prodiagrafes_dokimi_atheato.json",
+   "sha256": "db8e230a824c3b1e47954630b330d9c1ea4000d02f9c736350c2d5a5c61060e3",
+   "sha256_v1": "367f594e9f0e3e3326743d8294c969fb168a660d92d8b33a5ae4416ebcc2c6da"
+  },
+  "dokimi_gnosto": {
+   "file": "~/.cache/kairos/upsilon7alpha/migmata/prodiagrafes_dokimi_gnosto.json",
+   "sha256": "f4af1ff18698a02164134459b105cad7ee70317874c521932dc79513688abb6a",
+   "sha256_v1": "d2faf4706b4e735798b0d4c49f302dcf23a62ae9fa15fb0531a2e37331ca9b48"
+  }
+ }
+}
