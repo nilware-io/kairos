@@ -1,0 +1,53 @@
+{
+ "arm": "ixos",
+ "programma": "proaskisi",
+ "B": 32,
+ "workers": 16,
+ "steps": 100,
+ "period_s": 0.0,
+ "warmup_gets": 5,
+ "L_s": 4.0,
+ "warmup_s": 0.5,
+ "hours_in_plan": {
+  "proaskisi": 124.148
+ },
+ "guard": {
+  "syllogi_A": {
+   "files": 1037,
+   "holdout_excluded": 0,
+   "forbidden_hits": 0
+  },
+  "syllogi_B": {
+   "files": 236,
+   "holdout_excluded": 25,
+   "forbidden_hits": 0
+  }
+ },
+ "plan_seconds": 0.09107685089111328,
+ "stats": {
+  "n_get": 105,
+  "n_empty": 102,
+  "n_get_steady": 100,
+  "n_empty_steady": 100,
+  "empty_fraction_steady": 1.0,
+  "wait_seconds": 15.915473085769918,
+  "workers": 16,
+  "sum_workers": 2.0829184,
+  "max_worker": 0.131620864
+ },
+ "wall_s_steady": 15.14785618300084,
+ "clip_audio_x_realtime_steady": 845.0040616548999,
+ "cochlea_audio_x_realtime_steady": 950.6295693617625,
+ "pass_empty_1pct": false,
+ "main_peak_rss_gb": 0.237002752,
+ "total_peak_rss_gb": 2.319921152,
+ "per_domain_s_per_clip": {
+  "proaskisi": {
+   "fortosi": 0.03394042122799008,
+   "epafxisi": 0.04306973379823917,
+   "stoxoi": 3.310610114740917e-05,
+   "n": 3360
+  }
+ },
+ "finished": "2026-12-05 19:15:11"
+}

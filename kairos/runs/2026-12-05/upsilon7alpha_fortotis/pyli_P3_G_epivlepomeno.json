@@ -1,0 +1,89 @@
+{
+ "arm": "G",
+ "programma": "epivlepomeno",
+ "B": 32,
+ "workers": 16,
+ "steps": 200,
+ "period_s": 0.8533333333333334,
+ "warmup_gets": 5,
+ "L_s": 4.0,
+ "warmup_s": 0.5,
+ "hours_in_plan": {
+  "omilia": 5.516,
+  "mousiki": 10.558,
+  "alloi": 61.893
+ },
+ "guard": {
+  "maestro_train": {
+   "files": 59,
+   "list_sha256_ok": true,
+   "forbidden_hits": 0
+  },
+  "idmt_ekpaideusi": {
+   "loops": 66,
+   "forbidden_hits": 0,
+   "split_sizes": {
+    "ekpaideusi": 66,
+    "rythmisi": 14,
+    "dokimi": 15
+   }
+  },
+  "fsd50k_ekpaideusi": {
+   "clips": 7947,
+   "forbidden_hits": 0,
+   "list_sha256_ok": true
+  },
+  "dcase_ekpaideusi": {
+   "files": 10,
+   "split_sizes": {
+    "rythmisi": 1,
+    "ekpaideusi": 10
+   },
+   "forbidden_hits": 0
+  }
+ },
+ "plan_seconds": 0.47507262229919434,
+ "stats": {
+  "n_get": 205,
+  "n_empty": 0,
+  "n_get_steady": 200,
+  "n_empty_steady": 0,
+  "empty_fraction_steady": 0.0,
+  "wait_seconds": 1.1702543739811517,
+  "workers": 16,
+  "sum_workers": 3.455156224,
+  "max_worker": 0.218189824
+ },
+ "wall_s_steady": 174.3619121700176,
+ "clip_audio_x_realtime_steady": 146.8210555929086,
+ "cochlea_audio_x_realtime_steady": 165.17368754202218,
+ "pass_empty_1pct": true,
+ "main_peak_rss_gb": 1.348448256,
+ "total_peak_rss_gb": 4.80360448,
+ "per_domain_s_per_clip": {
+  "omilia": {
+   "fortosi": 0.06565855235005309,
+   "epafxisi": 0.004274317467464692,
+   "stoxoi": 0.0008134491372023972,
+   "n": 2187
+  },
+  "mousiki": {
+   "fortosi": 0.06229030078459147,
+   "epafxisi": 0.04296873331510802,
+   "stoxoi": 0.02198489004683587,
+   "n": 2187
+  },
+  "alloi": {
+   "fortosi": 0.11265776101716012,
+   "epafxisi": 0.04178523465783113,
+   "stoxoi": 0.002534313853183584,
+   "n": 2186
+  }
+ },
+ "gamma_s_per_step_median": 0.3085869459901005,
+ "gamma_s_per_step_p99": 0.31009887795429675,
+ "gamma_x_realtime_cochlea_audio": 466.6432001456715,
+ "gamma_share_of_period": 0.361625327332149,
+ "gamma_gpu_peak_gb": 4.877585408,
+ "finished": "2026-12-05 19:24:31"
+}
