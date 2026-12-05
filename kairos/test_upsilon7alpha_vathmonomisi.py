@@ -9,6 +9,10 @@ V1 silence through the cochlea gives exactly the spontaneous rates (50/6/1 sp/s)
 V5 the B hold-out list is required and checked (missing, wrong hash, moved
    file, not the frozen draw -> error), on a fake index (no archive access);
 V6 the shared-gain rule fixed before the run (both bounds; saturation wins; lower end).
+Real tuning sets (omilia/prereg.md, 19:36): V7 10 s tiles; V8 the 0.1 dB grid; V9 clips from loader
+   sources (count, RMS, length, determinism, 10 s cut); V10 cochlea Γ as calibration cochlea
+   (silence -> exactly the spontaneous rates; zero-padded batches of mixed lengths equal one clip
+   at a time; the HSR rate rises with gain; all_rates dispatches to the batched path).
 """
 
 import numpy as np
@@ -96,6 +100,55 @@ def test_v6_koino_rule():
     assert c["gain_db"] == 2.6 and c["rule"] == "lower_end" and c["flag"]
     assert abs(V.KOINO_SPEECH_MIN - 100.0) < 1e-12 and V.KOINO_MAX_SAT == 0.05
     print("V6 ok")
+
+
+def test_v7_plakidia():
+    t = V.plakidia([25.0, 3.9, 10.0, 14.0])
+    assert t == [(0, 0.0, 10.0), (0, 10.0, 10.0), (0, 20.0, 5.0), (2, 0.0, 10.0), (3, 0.0, 10.0), (3, 10.0, 4.0)], t
+    print("V7 ok")
+
+
+def test_v8_grid():
+    g = V.grid_01(2.6, 9.5)
+    assert len(g) == 70 and g[0] == 2.6 and g[-1] == 9.5
+    g = V.grid_01(-57.43, -50.01)
+    assert g[0] == -57.5 and g[-1] == -50.0 and len(g) == 76
+    print("V8 ok")
+
+
+def test_v9_clips_from_sources():
+    import upsilon7alpha_fortotis as F
+    src = [F.PigiSynthetiki("a", F.MOUSIKI, [25.0, 3.0], sr=44100), F.PigiSynthetiki("b", F.MOUSIKI, [12.0], sr=16000)]
+    c1 = V.clips_from_sources(src, "music", 4, "test:v9")
+    c2 = V.clips_from_sources(src, "music", 4, "test:v9")
+    assert len(c1) == 4 and all(l == "music" for l, _ in c1)
+    for (_, x), (_, y) in zip(c1, c2):
+        assert np.array_equal(x, y)
+        assert abs(20 * np.log10(np.sqrt(np.mean(x.astype(np.float64) ** 2))) - V.CLIP_RMS_DBFS) < 1e-3
+        assert len(x) in (int(10 * V.FS), int(5 * V.FS))            # 25 s -> 10, 10, 5; 12 s -> 10 (2 s dropped)
+    sp = V.clips_from_sources([F.PigiSynthetiki("s", F.OMILIA, [3.0, 12.0, 6.0], sr=16000)], "speech", 5,
+                              "test:v9s", by_items=True)
+    assert sorted(len(x) for _, x in sp) == [6 * V.FS, 10 * V.FS]  # < 4 s skipped, cut at 10 s, n capped by items
+    print("V9 ok")
+
+
+def test_v10_gamma_rates():
+    import torch
+    dev = "cuda" if torch.cuda.is_available() else "cpu"
+    gr = V.GammaRates(device=dev, batch=3, block=2400)
+    r0 = gr(np.zeros(int(1.5 * V.FS), np.float32), 0.0)
+    assert r0.shape == (84, 3) and np.allclose(r0, V.SPONT[None, :], rtol=1e-4), r0.mean(0)
+    rng = np.random.default_rng(3)
+    clips = [V.normalise(rng.standard_normal(n)) for n in (int(1.3 * V.FS), int(2.0 * V.FS) + 77, int(0.9 * V.FS),
+                                                          int(1.7 * V.FS))]
+    many = gr.many(clips, -60.0)                                       # batches of 3 + 1, zero padded
+    one = np.stack([gr(c, -60.0) for c in clips])
+    assert np.allclose(many, one, rtol=1e-5, atol=1e-4), np.abs(many - one).max()
+    med = [np.median(gr.many(clips, g)[:, :, 0]) for g in (-70.0, -45.0, -20.0)]
+    assert med[0] < med[1] < med[2], med
+    via = V.all_rates([("x", c) for c in clips], -60.0, gr, 1)
+    assert np.array_equal(via, many)
+    print("V10 ok:", np.round(med, 1))
 
 
 if __name__ == "__main__":

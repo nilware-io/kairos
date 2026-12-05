@@ -1,0 +1,90 @@
+{
+ "arm": "ixos",
+ "programma": "epivlepomeno",
+ "omilia": "train",
+ "B": 32,
+ "workers": 16,
+ "steps": 100,
+ "period_s": 0.0,
+ "warmup_gets": 5,
+ "L_s": 4.0,
+ "warmup_s": 0.5,
+ "hours_in_plan": {
+  "omilia": 58.508,
+  "mousiki": 10.558,
+  "alloi": 61.893
+ },
+ "guard": {
+  "libri_ekpaideusi": {
+   "kefalaia": 331,
+   "items": 16282,
+   "forbidden_hits": 0
+  },
+  "maestro_train": {
+   "files": 59,
+   "list_sha256_ok": true,
+   "forbidden_hits": 0
+  },
+  "idmt_ekpaideusi": {
+   "loops": 66,
+   "forbidden_hits": 0,
+   "split_sizes": {
+    "ekpaideusi": 66,
+    "rythmisi": 14,
+    "dokimi": 15
+   }
+  },
+  "fsd50k_ekpaideusi": {
+   "clips": 7947,
+   "forbidden_hits": 0,
+   "list_sha256_ok": true
+  },
+  "dcase_ekpaideusi": {
+   "files": 10,
+   "split_sizes": {
+    "rythmisi": 1,
+    "ekpaideusi": 10
+   },
+   "forbidden_hits": 0
+  }
+ },
+ "plan_seconds": 2.24365496635437,
+ "stats": {
+  "n_get": 105,
+  "n_empty": 104,
+  "n_get_steady": 100,
+  "n_empty_steady": 100,
+  "empty_fraction_steady": 1.0,
+  "wait_seconds": 22.133792221779004,
+  "workers": 16,
+  "sum_workers": 3.529633792,
+  "max_worker": 0.225456128
+ },
+ "wall_s_steady": 20.929480011982378,
+ "clip_audio_x_realtime_steady": 611.5775448158219,
+ "cochlea_audio_x_realtime_steady": 688.0247379177996,
+ "pass_empty_1pct": false,
+ "main_peak_rss_gb": 0.213331968,
+ "total_peak_rss_gb": 3.7429657599999997,
+ "per_domain_s_per_clip": {
+  "omilia": {
+   "fortosi": 0.060348175260462864,
+   "epafxisi": 0.004155254625636319,
+   "stoxoi": 0.0009056297392297502,
+   "n": 1120
+  },
+  "mousiki": {
+   "fortosi": 0.054080271438423165,
+   "epafxisi": 0.0400239788539953,
+   "stoxoi": 0.020124073247747478,
+   "n": 1120
+  },
+  "alloi": {
+   "fortosi": 0.10871172367078544,
+   "epafxisi": 0.03850151952543196,
+   "stoxoi": 0.002331656942832134,
+   "n": 1120
+  }
+ },
+ "finished": "2026-12-05 19:45:49"
+}
