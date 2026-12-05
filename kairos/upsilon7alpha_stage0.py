@@ -27,6 +27,10 @@ Stage-0 detector simulation (one pipeline for every condition and both alignment
   the unit's position in its word (fallback: initial, medial, final, single), a span of a units with
   a-1 deletions split equally; penalties per deletion / insertion tuned on the tuning set (F1@20 of the
   reconstructed onsets against MFA, no LM) and frozen in blind_penalties.json before the gate.
+  silence anchors (binding variant "anchored", prereg §11; primary and fallback alike): each silence of the
+  silence head enters the event list as a point (its speech-time point, real time = the silence end) that must
+  be matched and only to a word-initial unit i >= 1; no DP step may skip a silence point; an onset event at the
+  same speech time is merged into the silence point. Variant "unanchored" (smoke only) = the DP without them.
 
 Subcommands (run under `heavy`, never two at once):
   subset   the Control B gate subset (≈ 20 h, chapters without a Control A book, RNG gateB)
@@ -75,6 +79,11 @@ DP_A, DP_B, DP_W = 6, 6, 64                           # max units / events per D
 X_MIN_MS = 5.0                                        # floor of a DP segment (equal times)
 BOOT = 1000
 POSITIONS = ("initial", "medial", "final", "single")
+BLIND_VARIANTS = ("anchored", "unanchored")
+IDENTITY_MIN = 0.5                # Στεφ 5/12/2026 06:07 (prereg §11): primary decision H7.1 ∧ H7.6 only if the anchored
+                                  # blind alignment in use reaches this identity accuracy on the tuning set
+BLIND_VARIANT = "anchored"        # binding (Στεφ 5/12/2026 06:02, prereg §11): silence points anchor word-initial units;
+                                  # "unanchored" (the §2.6 DP as first built) is for smoke comparison only
 SYN_DEV, SYN_DEV_DOCS = "tinystories_valid", 2000     # synthetic dev of ΣΝ1 (as the Υ6Φ Phase-1 validation)
 N_IDX, N_TIME = S.N_IDX, len(S.TIME_PERIODS)          # 24 index pairs, 8 time pairs (pair 24 = 50 ms)
 FORBIDDEN_CORPORA = ("control_a", "test")
@@ -285,28 +294,35 @@ def corrupt(tr, corr, rng):
     gi = np.flatnonzero(tr["gap"] > 0)
     sil_a = tr["t"][gi] - tr["gap"][gi] + nz(len(gi))
     sil_b = tr["t"][gi] + nz(len(gi))
+    sil, sil_owner = clean_silences(sil_a, sil_b, start, end, owners=gi)
     n_ins = int(rng.binomial(n - 1, p / 100.0)) if p else 0
     ins = np.sort(rng.uniform(min(start, end), max(start, end), n_ins)) if n_ins else np.zeros(0)
     ev = np.concatenate([on[keep], ins])
     owner = np.concatenate([np.flatnonzero(keep) + 1, np.full(n_ins, -1)])
     o = np.argsort(ev, kind="stable")
-    return {"events": ev[o], "owner": owner[o], "silences": clean_silences(sil_a, sil_b, start, end),
+    return {"events": ev[o], "owner": owner[o], "silences": sil, "silence_owner": sil_owner,
             "start": float(start), "end": float(max(end, start + 1.0)), "n_true": n - 1, "n_kept": int(keep.sum()),
             "n_ins": n_ins}
 
 
-def clean_silences(a, b, lo, hi):
-    """Intervals clipped to [lo, hi], empty ones dropped, overlaps merged; (k, 2) sorted."""
+def clean_silences(a, b, lo, hi, owners=None):
+    """Intervals clipped to [lo, hi], empty ones dropped, overlaps merged; (k, 2) sorted. With owners (the unit
+    whose word gap made each interval): also the owner of each merged interval (that of the interval giving its
+    end); used only by the identity diagnostic of the blind alignment."""
     a, b = np.clip(a, lo, hi), np.clip(b, lo, hi)
     m = b > a
-    iv = sorted(zip(a[m].tolist(), b[m].tolist()))
-    out = []
-    for x, y in iv:
+    ow = np.full(len(a), -1) if owners is None else np.asarray(owners)
+    iv = sorted(zip(a[m].tolist(), b[m].tolist(), ow[m].tolist()))
+    out, own = [], []
+    for x, y, w in iv:
         if out and x <= out[-1][1]:
-            out[-1][1] = max(out[-1][1], y)
+            if y > out[-1][1]:
+                out[-1][1], own[-1] = y, w
         else:
             out.append([x, y])
-    return np.array(out, np.float64).reshape(-1, 2)
+            own.append(w)
+    r = np.array(out, np.float64).reshape(-1, 2)
+    return r if owners is None else (r, np.array(own, np.int64))
 
 
 def speech_time(x, sil, start):
@@ -481,28 +497,48 @@ def unit_params(unit, ln, mode):
     return mu, sg
 
 
-def blind_inputs(det, with_owner=False):
-    """Speech-time events for the DP: f(events), equal times merged (one representative real time each).
-    with_owner: also the true unit of each kept event (-1 = insertion), for the identity diagnostic only; the DP
-    never sees it."""
-    tau = speech_time(det["events"], det["silences"], det["start"])
-    tau_end = float(speech_time(det["end"], det["silences"], det["start"]))
+def blind_inputs(det, variant=BLIND_VARIANT):
+    """Speech-time events for the DP: f(events), equal times merged (one representative real time each); dict with
+    tau, real, tau_end, sil (bool: a silence point, variant anchored only) and own (the true unit of each event,
+    -1 = insertion; a silence point owns the unit whose word gap made it), the latter for the identity diagnostic
+    only: the DP never sees it. anchored: the silence points (speech-time point, real time = the silence end) join
+    the events, and a silence point wins a merge with onset events at the same speech time."""
+    assert variant in BLIND_VARIANTS, variant
+    sil, start = det["silences"], det["start"]
+    tau = speech_time(det["events"], sil, start)
+    tau_end = float(speech_time(det["end"], sil, start))
+    real, own, flag = det["events"], det["owner"], np.zeros(len(tau), bool)
+    if variant == "anchored" and len(sil):
+        tau = np.concatenate([tau, speech_time(sil[:, 0], sil, start)])
+        real = np.concatenate([real, sil[:, 1]])
+        own = np.concatenate([own, det.get("silence_owner", np.full(len(sil), -1))])
+        flag = np.concatenate([flag, np.ones(len(sil), bool)])
     keep = (tau > 0) & (tau < tau_end)
-    tau, real, own = tau[keep], det["events"][keep], det["owner"][keep]
-    o = np.argsort(tau, kind="stable")
-    tau, real, own = tau[o], real[o], own[o]
+    tau, real, own, flag = tau[keep], real[keep], own[keep], flag[keep]
+    o = np.lexsort((~flag, tau))                       # by time; at equal times the silence point first
+    tau, real, own, flag = tau[o], real[o], own[o], flag[o]
     if len(tau):
         u = np.concatenate([[True], np.diff(tau) > 1e-9])
-        tau, real, own = tau[u], real[u], own[u]
-    return (tau, real, tau_end, own) if with_owner else (tau, real, tau_end)
+        tau, real, own, flag = tau[u], real[u], own[u], flag[u]
+    return {"tau": tau, "real": real, "tau_end": tau_end, "own": own, "sil": flag}
+
+
+def dp_input(bi, mu, sg, initial, variant=BLIND_VARIANT):
+    """The DP tuple of one document: (tau, tau_end, mu, sg) unanchored, + (silence flags, word-initial flags)."""
+    if variant == "unanchored":
+        return (bi["tau"], bi["tau_end"], mu, sg)
+    return (bi["tau"], bi["tau_end"], mu, sg, bi["sil"], np.asarray(initial, bool))
 
 
 def blind_align(docs, pen_ins, pen_del, A=DP_A, B=DP_B, W=DP_W, chunk=256, stats=None):
     """Monotone DP, batched over documents and banded around the diagonal j0(i) = round(i (m+1) / n).
-    docs: list of (tau events sorted (m,), tau_end, mu (n,), sigma (n,)). Node i = unit i (0..n-1), node n = the
-    end; node 0 <-> event 0 (= time 0), node n <-> event m+1 (= tau_end); a step (i-a, j-b) -> (i, j) costs
-    sum_{u=i-a}^{i-1} -log lognormal_u(Δ / a) + (a-1) pen_del + (b-1) pen_ins. Returns per document the event
-    index (into its tau events) of each unit, -1 = none (unit 0 always -1: it is the start anchor).
+    docs: list of (tau events sorted (m,), tau_end, mu (n,), sigma (n,)) [unanchored] or of the same + (silence
+    flag of each event (m,), word-initial flag of each unit (n,)) [anchored, dp_input]. Node i = unit i (0..n-1),
+    node n = the end; node 0 <-> event 0 (= time 0), node n <-> event m+1 (= tau_end); a step (i-a, j-b) -> (i, j)
+    costs sum_{u=i-a}^{i-1} -log lognormal_u(Δ / a) + (a-1) pen_del + (b-1) pen_ins. Anchored: a step may end on a
+    silence point only at a word-initial unit 1 <= i < n, and may not skip one (hard constraints, no cost).
+    Returns per document the event index (into its tau events) of each unit, -1 = none (unit 0 always -1: it is
+    the start anchor).
     Documents whose DP has no path in the band are re-run once with a 4x wider band and 2x larger steps
     (stats["dp_retried"] counts them); a document still without a path gets None (dp_no_path)."""
     assert A * B <= 256, "backpointer codes are uint8"
@@ -532,13 +568,24 @@ def _blind_chunk(docs, pi, pd, A, B, W):
     M = int(m.max()) + 2
     E = np.full((D, M + 2 * B + 2 * W + 2), np.nan)     # padded: index j -> column j + PADL
     PADL = B + W + 1
-    for d, (tau, tend, _, _) in enumerate(docs):
+    SF = np.zeros(E.shape, bool)                      # silence point at padded column
+    INI = np.ones((D, N + 1), bool)                   # node i may take a silence point (word-initial, 1 <= i < n)
+    for d, x in enumerate(docs):
+        tau, tend = x[0], x[1]
         E[d, PADL] = 0.0
         E[d, PADL + 1:PADL + 1 + len(tau)] = tau
         E[d, PADL + 1 + len(tau)] = tend
+        if len(x) > 4:
+            SF[d, PADL + 1:PADL + 1 + len(tau)] = x[4]
+            ini = np.zeros(N + 1, bool)
+            ini[1:len(x[5])] = np.asarray(x[5], bool)[1:]
+            INI[d] = ini
+    anchored = bool(SF.any())
+    Q = np.concatenate([np.zeros((D, 1), np.int64), np.cumsum(SF, 1)], 1)   # Q[:, c] = silence points in columns < c
     # prefix sums of the per-unit log-normal terms (ms; c0 = ln σ + ½ ln 2π + μ²/2σ², c1 = 1/2σ², c2 = μ/σ²)
     P = np.zeros((3, D, N + 1))
-    for d, (_, _, mu, sg) in enumerate(docs):
+    for d, x in enumerate(docs):
+        mu, sg = x[2], x[3]
         c0 = np.log(sg) + 0.5 * math.log(2 * math.pi) + mu ** 2 / (2 * sg ** 2)
         P[0, d, 1:len(mu) + 1] = np.cumsum(c0)
         P[1, d, 1:len(mu) + 1] = np.cumsum(1.0 / (2 * sg ** 2))
@@ -555,6 +602,10 @@ def _blind_chunk(docs, pi, pd, A, B, W):
         ji = j0(i)[:, None] + kk - W                                    # (D, K) event index
         Ej = np.take_along_axis(E, np.clip(ji + PADL, 0, E.shape[1] - 1), 1)
         valid = np.where((i < n)[:, None], (ji >= 1) & (ji <= m[:, None]), (i == n)[:, None] & (ji == (m + 1)[:, None]))
+        if anchored:                                                    # a silence point only at a word-initial unit
+            cj = np.clip(ji + PADL, 0, E.shape[1] - 1)
+            valid &= ~np.take_along_axis(SF, cj, 1) | INI[:, i][:, None]
+            Qj = np.take_along_axis(Q, cj, 1)
         best = np.full((D, K), INF)
         arg = np.zeros((D, K), np.uint8)
         for a in range(1, min(A, i) + 1):
@@ -567,6 +618,8 @@ def _blind_chunk(docs, pi, pd, A, B, W):
                 jp = ji - b
                 kp = jp - jp0 + W
                 ok = (kp >= 0) & (kp < K)
+                if anchored:                                            # never skip a silence point
+                    ok &= np.take_along_axis(Q, np.clip(jp + 1 + PADL, 0, E.shape[1] - 1), 1) == Qj
                 pv = np.where(ok, np.take_along_axis(prev, np.clip(kp, 0, K - 1), 1), INF)
                 Ejp = np.take_along_axis(E, np.clip(jp + PADL, 0, E.shape[1] - 1), 1)
                 lx = np.log(np.maximum((Ej - Ejp) / a, X_MIN_MS))
@@ -602,9 +655,22 @@ def _blind_chunk(docs, pi, pd, A, B, W):
 
 # ---------------------------------------------------------------- times of a condition
 
-def condition_times(c, corr, align, seed_tag, pens=None, ln=None, record_f1=True, silence_rule=SILENCE_RULE):
+def blind_assigned(bi, ev, n):
+    """Real-time onsets (NaN = none) of the n units from a DP result, and the number of units 1..n-1 whose event
+    is their own (identity diagnostic)."""
+    t = np.full(n, np.nan)
+    if ev is None:
+        return t, 0
+    h = ev >= 0
+    t[h] = bi["real"][ev[h]]
+    return t, int((bi["own"][ev[h]] == np.flatnonzero(h)).sum())
+
+
+def condition_times(c, corr, align, seed_tag, pens=None, ln=None, record_f1=True, silence_rule=SILENCE_RULE,
+                    blind_variant=BLIND_VARIANT):
     """Corrupted times of every document of c for one corruption draw (RNG jitter:<corruption>:<seed_tag>),
-    through the oracle or a blind alignment ("blind" primary, "blind_alt" fallback). Returns dur, gap, stats."""
+    through the oracle or a blind alignment ("blind" primary, "blind_alt" fallback; blind_variant anchored /
+    unanchored). Returns dur, gap, stats."""
     rng_str = rng_string("jitter", corruption_key(corr), seed_tag)
     rng = rng_of(rng_str)
     D = len(c["doc_off"]) - 1
@@ -620,25 +686,20 @@ def condition_times(c, corr, align, seed_tag, pens=None, ln=None, record_f1=True
     else:
         mode = "primary" if align == "blind" else "fallback"
         pen = pens[mode]
-        ins = []
-        for det, tr in zip(dets, trs):
-            tau, real, tend, own = blind_inputs(det, with_owner=True)
-            mu, sg = unit_params(tr["unit"], ln, mode)
-            ins.append((tau, tend, mu, sg, real, own))
-        evs = blind_align([x[:4] for x in ins], pen["pen_ins"], pen["pen_del"], stats=dps)
+        bis = [blind_inputs(det, blind_variant) for det in dets]
+        dpin = [dp_input(bi, *unit_params(tr["unit"], ln, mode), tr["initial"], blind_variant) for bi, tr in zip(bis, trs)]
+        evs = blind_align(dpin, pen["pen_ins"], pen["pen_del"], stats=dps)
         no_path = sum(e is None for e in evs)
         assigned = []
-        for (tau, tend, mu, sg, real, own), ev, tr in zip(ins, evs, trs):
-            t = np.full(len(tr["unit"]), np.nan)
-            if ev is not None:
-                h = ev >= 0
-                t[h] = real[ev[h]]
-                ident += int((own[ev[h]] == np.flatnonzero(h)).sum())
+        for bi, ev, tr in zip(bis, evs, trs):
+            t, k = blind_assigned(bi, ev, len(tr["unit"]))
+            ident += k
             assigned.append(t)
     dur, gap = [], []
     st = {"raised": 0, "silence_moved": 0, "silence_dropped": 0, "silences": 0, "units": 0, "tp_events": 0,
           "n_events": 0, "n_true": 0, "tp_recon": 0, "n_recon": 0, "n_kept": 0, "n_ins": 0, "dp_no_path": no_path,
-          "dp_retried": dps.get("dp_retried", 0), "assigned": 0, "silence_anchored": 0, "silence_rule": silence_rule}
+          "dp_retried": dps.get("dp_retried", 0), "assigned": 0, "silence_anchored": 0, "silence_rule": silence_rule,
+          "blind_variant": None if align == "oracle" else blind_variant}
     for det, tr, t in zip(dets, trs, assigned):
         d, g, s = reconstruct(t, det, tr["initial"], silence_rule)
         dur.append(d)
@@ -659,7 +720,8 @@ def condition_times(c, corr, align, seed_tag, pens=None, ln=None, record_f1=True
     st |= {"rng": rng_str, "corruption": {"sigma_ms": corr[0], "p_percent": corr[1], "class_shift_ms": corr[2]},
            "alignment": align, "raised_fraction": st["raised"] / max(1, st["units"]),
            "identity_accuracy": None if ident is None else ident / max(1, sum(len(x["unit"]) - 1 for x in trs)),
-           "identity_rule": "blind only: share of the units 1..n-1 whose assigned event is their own onset",
+           "identity_rule": "blind only: share of the units 1..n-1 whose assigned event is their own onset (anchored: "
+                            "or the silence point of their own word gap)",
            "f1_events_at_20ms": f1_of(st["tp_events"], st["n_events"], st["n_true"]),
            "f1_reconstructed_at_20ms": f1_of(st["tp_recon"], st["n_recon"], st["n_true"]),
            "documents": D}
@@ -680,7 +742,7 @@ def tuning_docs(c, cm, splits, n_speakers=TUNE_SPEAKERS):
     return pick, docs
 
 
-def tune_penalties(c, ln, mode, grid=PEN_GRID, corr=(REALISTIC[0], REALISTIC[1], 0)):
+def tune_penalties(c, ln, mode, grid=PEN_GRID, corr=(REALISTIC[0], REALISTIC[1], 0), variant=BLIND_VARIANT):
     """Grid search of the penalty sum s = pen_ins + pen_del (pen_ins = pen_del = s / 2) maximising F1@20 of the
     reconstructed onsets against MFA on corrupted (realistic) onsets of the tuning documents (RNG
     jitter:<corruption>:tune). Ties: smaller s. No LM. Only the sum is identifiable: a path with k matched
@@ -690,24 +752,18 @@ def tune_penalties(c, ln, mode, grid=PEN_GRID, corr=(REALISTIC[0], REALISTIC[1],
     D = len(c["doc_off"]) - 1
     trs = [doc_truth(c, k) for k in range(D)]
     dets = [corrupt(tr, corr, rng) for tr in trs]
-    ins = []
-    for det, tr in zip(dets, trs):
-        tau, real, tend, own = blind_inputs(det, with_owner=True)
-        mu, sg = unit_params(tr["unit"], ln, mode)
-        ins.append((tau, tend, mu, sg, real, own))
+    bis = [blind_inputs(det, variant) for det in dets]
+    dpin = [dp_input(bi, *unit_params(tr["unit"], ln, mode), tr["initial"], variant) for bi, tr in zip(bis, trs)]
     table = []
     for tot in grid:
         pi = pd = tot / 2.0
         t0 = time.time()
         dps = {}
-        evs = blind_align([x[:4] for x in ins], pi, pd, stats=dps)
+        evs = blind_align(dpin, pi, pd, stats=dps)
         tp = npd = nrf = ident = 0
-        for (tau, tend, mu, sg, real, own), ev, tr, det in zip(ins, evs, trs, dets):
-            t = np.full(len(tr["unit"]), np.nan)
-            if ev is not None:
-                h = ev >= 0
-                t[h] = real[ev[h]]
-                ident += int((own[ev[h]] == np.flatnonzero(h)).sum())
+        for bi, ev, tr, det in zip(bis, evs, trs, dets):
+            t, k = blind_assigned(bi, ev, len(tr["unit"]))
+            ident += k
             _, _, s = reconstruct(t, det, tr["initial"])
             a, b, r = f1_events(s["onsets_real"][1:], tr["t"][1:])
             tp, npd, nrf = tp + a, npd + b, nrf + r
@@ -716,10 +772,11 @@ def tune_penalties(c, ln, mode, grid=PEN_GRID, corr=(REALISTIC[0], REALISTIC[1],
                       "dp_retried": dps.get("dp_retried", 0), "seconds": round(time.time() - t0, 2)})
     best = sorted(table, key=lambda r: (-r["f1_at_20ms"], r["pen_sum"]))[0]
     if best["pen_sum"] == max(grid):
-        print(f"warning: {mode}: best penalty sum at the edge of the grid ({best['pen_sum']})", flush=True)
+        print(f"warning: {mode} ({variant}): best penalty sum at the edge of the grid ({best['pen_sum']})", flush=True)
     ev_f1 = [f1_events(det["events"], tr["t"][1:]) for det, tr in zip(dets, trs)]
     raw = f1_of(*map(sum, zip(*ev_f1)))
-    return {"mode": mode, "pen_sum": best["pen_sum"], "pen_ins": best["pen_ins"], "pen_del": best["pen_del"],
+    return {"mode": mode, "blind_variant": variant, "identity_accuracy": best["identity_accuracy"],
+            "pen_sum": best["pen_sum"], "pen_ins": best["pen_ins"], "pen_del": best["pen_del"],
             "f1_at_20ms": best["f1_at_20ms"], "best_at_grid_edge": best["pen_sum"] == max(grid),
             "f1_events_at_20ms_raw": raw, "grid": list(grid), "table": table,
             "rng": rng_string("jitter", corruption_key(corr), "tune")}
@@ -741,11 +798,16 @@ def cmd_tune(a):
     ln = fit_lognormal(c, exclude_docs=docs)
     tc = sub_corpus(c, docs[:a.max_docs] if a.max_docs else docs, "train_tune")
     grid = tuple(float(x) for x in a.grid.split(",")) if a.grid else PEN_GRID
-    res = {m: tune_penalties(tc, ln, m, grid) for m in ("primary", "fallback")}
+    variant = getattr(a, "blind_variant", BLIND_VARIANT)
+    res = {m: tune_penalties(tc, ln, m, grid, variant=variant) for m in ("primary", "fallback")}
+    # diagnostic only (prereg §11): the other variant on the same draw, each at its own best penalty sum
+    other = [v for v in BLIND_VARIANTS if v != variant][0]
+    diag = {m: tune_penalties(tc, ln, m, grid, variant=other) for m in ("primary", "fallback")}
     h = doc_hours(tc)
     rec = {"id": f"{DATE}/{STAGE}/blind_penalties", "frozen_before_gate": True,
-           "max_docs": a.max_docs, "grid": list(grid), "full_tuning": bool(a.max_docs == 0 and grid == PEN_GRID),
-           "silence_rule": SILENCE_RULE,
+           "max_docs": a.max_docs, "grid": list(grid),
+           "full_tuning": bool(a.max_docs == 0 and grid == PEN_GRID and variant == BLIND_VARIANT),
+           "silence_rule": SILENCE_RULE, "blind_variant": variant,
            "tuning_set": {"speakers": len(spk), "speakers_sha256": sha256_json(spk), "rng": rng_string("tune-speakers"),
                           "documents": int(len(h)), "hours": round(float(h.sum()), 3),
                           "docs_sha256": sha256_json([int(x) for x in (docs[:a.max_docs] if a.max_docs else docs)])},
@@ -757,11 +819,24 @@ def cmd_tune(a):
            "dp": {"max_units_per_step": DP_A, "max_events_per_step": DP_B, "half_band": DP_W, "x_min_ms": X_MIN_MS},
            "primary": {k: v for k, v in res["primary"].items()},
            "fallback": {k: v for k, v in res["fallback"].items()},
+           f"diagnostic_{other}": {m: {k: diag[m][k] for k in ("pen_sum", "f1_at_20ms", "identity_accuracy", "table")}
+                                   for m in diag},
+           "identity_comparison": {m: {variant: res[m]["identity_accuracy"], other: diag[m]["identity_accuracy"]}
+                                   for m in res},
+           "primary_decision_condition": {
+               "rule": f"identity accuracy (tuning set, realistic condition, frozen penalty sum) of the anchored blind "
+                       f"alignment that H7.6 uses (primary, or the fallback if only it passes the blind gate) >= "
+                       f"{IDENTITY_MIN} -> the primary decision of Υ7Α stays H7.1 ∧ H7.6; otherwise H7.1 alone and "
+                       "H7.6 / H7.8 exploratory (Στεφ 5/12/2026 06:07, prereg §11)",
+               "threshold": IDENTITY_MIN,
+               "identity_accuracy": {m: res[m]["identity_accuracy"] for m in res},
+               "meets": {m: bool(res[m]["identity_accuracy"] >= IDENTITY_MIN) for m in res}},
            "wall_seconds": round(time.time() - t0, 1)}
     write_json(pen_path, rec)
     write_json(cache_dir() / "tuning_speakers.json", {"speakers": spk})      # ids stay out of git (not secret; tidy)
-    print(json.dumps({m: {k: rec[m][k] for k in ("pen_ins", "pen_del", "f1_at_20ms", "f1_events_at_20ms_raw")}
-                      for m in ("primary", "fallback")} | {"wall_seconds": rec["wall_seconds"]}, indent=1))
+    print(json.dumps({m: {k: rec[m][k] for k in ("pen_ins", "pen_del", "f1_at_20ms", "f1_events_at_20ms_raw",
+                                                 "identity_accuracy")} for m in ("primary", "fallback")}
+                     | {"identity_comparison": rec["identity_comparison"], "wall_seconds": rec["wall_seconds"]}, indent=1))
 
 
 # ---------------------------------------------------------------- LM evaluation
@@ -827,6 +902,25 @@ def house_G(values):
             "passes": bool(mean > 0 and mean > 2 * sd and all(v > 0 for v in values))}
 
 
+def primary_decision(pens, blind_status):
+    """Στεφ 5/12/2026 06:07 (prereg §11): the primary decision of Υ7Α, from the identity accuracy that `tune` stored
+    (tuning set, never the gate subset) for the anchored alignment H7.6 uses, and the blind gate status."""
+    ia = {m: pens.get(m, {}).get("identity_accuracy") for m in ("primary", "fallback")}
+    use = {"pass": "primary", "pass_fallback": "fallback"}.get(blind_status)
+    r = {"threshold": IDENTITY_MIN, "identity_accuracy_tuning": ia, "alignment_in_use": use,
+         "blind_variant": pens.get("blind_variant", "unanchored"), "blind_status": blind_status}
+    if use is None:
+        r |= {"meets": None, "decision": "H7.6 / H7.8 untestable (blind gate): central question 'unanswered', "
+                                         "H7.1 / H7.6 / H7.8 exploratory (§2.15 ans. 6)"}
+        return r
+    ok = bool(r["blind_variant"] == "anchored" and ia[use] is not None and ia[use] >= IDENTITY_MIN)
+    r["meets"] = ok
+    r["decision"] = ("primary decision H7.1 ∧ H7.6" if ok else
+                     "primary decision H7.1 alone; H7.6 / H7.8 exploratory; MFA leakage not excluded: the claim is "
+                     "'time helps given good times', not 'the model finds the times itself'")
+    return r
+
+
 def gate_decision(vals, pairs):
     """vals[(kind, b, s)] = phone nats per word; kinds: without, mfa, real (oracle), blind, blind_alt (optional).
     Returns the §2.4 verdicts."""
@@ -865,12 +959,21 @@ def gate_decision(vals, pairs):
 TIME_KINDS = ("real", "blind", "blind_alt")
 
 
-def check_resume(rec, rule, pen_sha, blind):
-    """A resumed record must come from the same silence rule and (blind) the same frozen penalties."""
+def pens_variant(pens, variant):
+    """The blind alignments use the penalties tuned for the same variant (files without the key: unanchored)."""
+    got = pens.get("blind_variant", "unanchored")
+    if got != variant:
+        raise SystemExit(f"blind_penalties.json was tuned for the {got} blind alignment, not {variant}: re-run tune")
+
+
+def check_resume(rec, rule, pen_sha, blind, variant=BLIND_VARIANT):
+    """A resumed record must come from the same silence rule and (blind) the same frozen penalties and the same
+    blind alignment variant."""
     t = rec.get("times", {})
-    if t.get("silence_rule") != rule or (blind and rec.get("blind_penalties_sha256") != pen_sha):
-        raise SystemExit(f"stale record {rec['id']}: made with another silence rule or other penalties; "
-                         "remove it (or use a fresh output folder)")
+    if t.get("silence_rule") != rule or (blind and (rec.get("blind_penalties_sha256") != pen_sha
+                                                    or t.get("blind_variant") != variant)):
+        raise SystemExit(f"stale record {rec['id']}: made with another silence rule, other penalties or another "
+                         "blind alignment variant; remove it (or use a fresh output folder)")
 
 
 def gate_runs(a, kinds):
@@ -878,9 +981,12 @@ def gate_runs(a, kinds):
     device, out = a.device, out_dir()
     c = load_gate_corpus(a.max_docs)
     rule = getattr(a, "silence_rule", SILENCE_RULE)
+    variant = getattr(a, "blind_variant", BLIND_VARIANT)
     pen_path = out / "blind_penalties.json"
     pens = read_json(pen_path) if any(k.startswith("blind") for k in kinds) else None
     pen_sha = sha256_file(pen_path) if pens else None
+    if pens:
+        pens_variant(pens, variant)
     ln = pens["lognormal"] if pens else None
     times = {}
     vals = {}
@@ -895,7 +1001,7 @@ def gate_runs(a, kinds):
             if rp.exists():
                 rec = read_json(rp)
                 if kind in TIME_KINDS:
-                    check_resume(rec, rule, pen_sha, kind != "real")
+                    check_resume(rec, rule, pen_sha, kind != "real", variant)
                 vals[(kind, b, s)] = rec["values"]["phone"]
                 continue
             t0 = time.time()
@@ -909,12 +1015,13 @@ def gate_runs(a, kinds):
                     tt = time.time()
                     pp = {"primary": pens["primary"], "fallback": pens["fallback"]} if pens else None
                     dur, gap, st = condition_times(c, (REALISTIC[0], REALISTIC[1], 0), align, s, pp, ln,
-                                                   silence_rule=rule)
+                                                   silence_rule=rule, blind_variant=variant)
                     st["seconds"] = round(time.time() - tt, 1)
                     if align != "oracle":
                         st["blind_penalties_sha256"] = pen_sha
                     times[key] = (dur, gap, st)
-                    tp_ = out / "evals" / f"times_gate_{c['name']}_{align}_{cond_name(*REALISTIC)}_s{s}.json"
+                    vtag = "" if align == "oracle" else f"_{variant}"
+                    tp_ = out / "evals" / f"times_gate_{c['name']}_{align}{vtag}_{cond_name(*REALISTIC)}_s{s}.json"
                     tp_.parent.mkdir(parents=True, exist_ok=True)
                     write_json(tp_, st)
                 dur, gap, st = times[key]
@@ -922,9 +1029,10 @@ def gate_runs(a, kinds):
                 extra = {"times": {k: st[k] for k in ("rng", "raised_fraction", "f1_events_at_20ms",
                                                       "f1_reconstructed_at_20ms", "silence_moved", "silence_anchored",
                                                       "silence_dropped", "silence_rule", "identity_accuracy",
-                                                      "dp_no_path", "dp_retried")}}
+                                                      "dp_no_path", "dp_retried", "blind_variant")}}
                 if align != "oracle":
                     extra["blind_penalties_sha256"] = pen_sha
+                    extra["blind_variant"] = variant
             model, _ = load_model(tag, device)
             ws = run_eval(model, cc, device, a.micro)
             del model
@@ -948,18 +1056,24 @@ def cmd_gate(a):
     if not a.max_docs:
         if not pens.get("full_tuning"):
             raise SystemExit("blind_penalties.json is not from a full tune (all tuning documents, PEN_GRID)")
-        if getattr(a, "silence_rule", SILENCE_RULE) != SILENCE_RULE or kinds != ("without", "mfa", "real", "blind"):
-            raise SystemExit("--silence-rule / --kinds are for smoke runs only (--max-docs)")
+        if (getattr(a, "silence_rule", SILENCE_RULE) != SILENCE_RULE or kinds != ("without", "mfa", "real", "blind")
+                or getattr(a, "blind_variant", BLIND_VARIANT) != BLIND_VARIANT):
+            raise SystemExit("--silence-rule / --kinds / --blind-variant are for smoke runs only (--max-docs)")
+    variant = getattr(a, "blind_variant", BLIND_VARIANT)
+    pens_variant(pens, variant)
     vals, pairs, c = gate_runs(a, kinds)
-    sanity = sanity_clean(c, pens)
+    sanity = sanity_clean(c, pens, variant)
     r = gate_decision(vals, pairs)
     if "blind" in kinds and r["blind_status"] == "needs_fallback":
         v2, _, _ = gate_runs(a, ("blind_alt",))
         vals.update(v2)
         r = gate_decision(vals, pairs)
     r["sanity_clean"] = sanity
+    if "blind_status" in r:
+        r["primary_decision"] = primary_decision(pens, r["blind_status"])
     r["readable"] = sanity["oracle"]["passes"]
     r["blind_readable"] = sanity["oracle"]["passes"] and sanity["blind"]["passes"]
+    r["blind_alt_readable"] = sanity["oracle"]["passes"] and sanity.get("blind_alt", {}).get("passes", False)
     if not r["readable"]:
         print("SANITY FAILED (oracle): the line does not give back the MFA times on clean input; a code bug, "
               "the gate is not read (prereg §4.2)", flush=True)
@@ -967,7 +1081,7 @@ def cmd_gate(a):
         print("SANITY FAILED (blind): the blind DP does not give back the MFA times on clean input; G_blind is not "
               "read (prereg §4.2)", flush=True)
     rec = {"id": f"{DATE}/{STAGE}/gate", "prereg_commit": a.prereg_commit, "corpus": c["name"],
-           "silence_rule": getattr(a, "silence_rule", SILENCE_RULE), "kinds": list(kinds),
+           "silence_rule": getattr(a, "silence_rule", SILENCE_RULE), "kinds": list(kinds), "blind_variant": variant,
            "documents": len(c["doc_off"]) - 1, "blind_penalties_sha256": sha256_file(pen_path),
            "subset_sha256": sha256_file(out / "subset.json"), "rule": "G = d_real - 0.25 d_MFA (full V, oracle), "
            "house rule over the 6 (base, seed) pairs, σ = sd (ddof 1) of the 6 values; d_MFA < 2σ fails the gate; "
@@ -975,25 +1089,32 @@ def cmd_gate(a):
            "values_phone_per_word": {f"{k}_b{b}_s{s}": v for (k, b, s), v in sorted(vals.items())},
            "decision": r, "wall_seconds": round(time.time() - t0, 1)}
     write_json(out / ("gate.json" if not a.max_docs else f"gate_max{a.max_docs}.json"), rec)
-    print(json.dumps({k: r.get(k) for k in ("gate_passes", "blind_status", "readable", "blind_readable")} |
+    print(json.dumps({k: r.get(k) for k in ("gate_passes", "blind_status", "readable", "blind_readable",
+                                            "blind_alt_readable")} |
                      {"G_mean": r["G"]["mean"], "G_2sigma": 2 * r["G"]["sigma"], "d_MFA_mean": r["d_MFA"]["mean"]},
                      ensure_ascii=False, indent=1))
 
 
-def sanity_clean(c, pens):
+def sanity_clean(c, pens, variant=BLIND_VARIANT):
     """Sanity check (i) of §2.5, before the gate is read (CPU only, no LM): on clean MFA times (σ = 0, p = 0; no
     random draw) the oracle line and the primary blind alignment must give back the MFA durations and gaps
     exactly. Oracle fails -> a code bug, the gate is not read; blind fails -> G_blind is not read (the blind DP
-    is the identity on clean times only for a penalty sum >= ≈ 8, test_gate_end_to_end_cpu)."""
+    is the identity on clean times only for a penalty sum >= ≈ 8, test_gate_end_to_end_cpu). The fallback is
+    checked the same way (blind_alt; it decides only whether G_blind_alt can be read, prereg §11)."""
     t0 = time.time()
     g0 = np.asarray(c["gap_ms"]).astype(np.int64).copy()
     g0[np.asarray(c["doc_off"])[:-1]] = 0
     r = {"units": int(len(g0))}
-    for align in ("oracle", "blind"):
-        dur, gap, st = condition_times(c, (0, 0, 0), align, "sanity", {"primary": pens["primary"]}, pens["lognormal"])
+    for align in ("oracle", "blind", "blind_alt"):
+        if align == "blind_alt" and "fallback" not in pens:
+            continue
+        dur, gap, st = condition_times(c, (0, 0, 0), align, "sanity", {m: pens[m] for m in ("primary", "fallback")
+                                                                       if m in pens}, pens["lognormal"],
+                                       blind_variant=variant)
         nd, ng = int((dur != np.asarray(c["dur_ms"])).sum()), int((gap != g0).sum())
         r[align] = {"durations_differ": nd, "gaps_differ": ng, "dp_no_path": st["dp_no_path"],
-                    "passes": nd == 0 and ng == 0}
+                    "identity_accuracy": st["identity_accuracy"], "passes": nd == 0 and ng == 0}
+    r["blind_variant"] = variant
     r["seconds"] = round(time.time() - t0, 1)
     return r
 
@@ -1018,8 +1139,12 @@ def cmd_curve(a):
     pen_path = out / "blind_penalties.json"
     pens = read_json(pen_path)
     pen_sha = sha256_file(pen_path)
+    variant = getattr(a, "blind_variant", BLIND_VARIANT)
     if not a.max_docs and not pens.get("full_tuning"):
         raise SystemExit("blind_penalties.json is not from a full tune (all tuning documents, PEN_GRID)")
+    if not a.max_docs and variant != BLIND_VARIANT:
+        raise SystemExit("--blind-variant is for smoke runs only (--max-docs)")
+    pens_variant(pens, variant)
     b = 0
     vals, stats = {}, {}
     for s in a.seeds:
@@ -1031,18 +1156,19 @@ def cmd_curve(a):
             rp = out / "evals" / f"curve_{tag}__{c['name']}__{name.replace(':', '-')}.json"
             if rp.exists():
                 r = read_json(rp)
-                check_resume(r, SILENCE_RULE, pen_sha, align == "blind")
+                check_resume(r, SILENCE_RULE, pen_sha, align == "blind", variant)
                 vals[(name, s)], stats[(name, s)] = r["values"]["phone"], r["times"]
                 continue
             tt = time.time()
             dur, gap, st = condition_times(c, corr, align, s, {"primary": pens["primary"], "fallback": pens["fallback"]},
-                                           pens["lognormal"])
+                                           pens["lognormal"], blind_variant=variant)
             st["seconds"] = round(time.time() - tt, 1)
             if model is None:
                 model, _ = load_model(tag, a.device)
             ws = run_eval(model, with_times(c, dur, gap, name), a.device, a.micro)
             rec = eval_record("curve", tag, c["name"], name, ws, {"base": b, "seed": s, "times": st,
-                                                                  "blind_penalties_sha256": pen_sha}, tt)
+                                                                  "blind_penalties_sha256": pen_sha,
+                                                                  "blind_variant": variant}, tt)
             rp.parent.mkdir(parents=True, exist_ok=True)
             write_json(rp, rec)
             vals[(name, s)], stats[(name, s)] = rec["values"]["phone"], st
@@ -1075,6 +1201,7 @@ def cmd_curve(a):
     if sanity:
         sanity["passes"] = sanity["max_abs_d_blind_clean_minus_d_MFA"] <= sanity["tolerance"]
     rec = {"id": f"{DATE}/{STAGE}/curve", "prereg_commit": a.prereg_commit, "base": 0, "seeds": a.seeds,
+           "blind_variant": variant,
            "corpus": c["name"], "d_MFA_mean": d_mfa, "rows": rows,
            "half_sigma_ms": half_sigma(d_mfa, sorted(noise)) if len(noise) == len(SIGMAS) else None,
            "half_sigma_reading": "<= 10 ms: the gain lives in boundary placement finer than MFA guarantees "
@@ -1340,16 +1467,19 @@ def main():
     q.add_argument("--max-docs", type=int, default=0)
     q.add_argument("--grid", default="", help="smoke only: grid of pen_ins + pen_del (comma separated)")
     q.add_argument("--force", action="store_true")
+    q.add_argument("--blind-variant", default=BLIND_VARIANT, choices=BLIND_VARIANTS, help="smoke only")
     q = sub.add_parser("gate")
     common(q)
     q.add_argument("--silence-rule", default=SILENCE_RULE, choices=SILENCE_RULES, help="smoke only")
     q.add_argument("--kinds", default="", help="smoke only: e.g. without,mfa,real (the oracle gate)")
+    q.add_argument("--blind-variant", default=BLIND_VARIANT, choices=BLIND_VARIANTS, help="smoke only")
     q.add_argument("--bases", type=int, nargs="+", default=list(BASES))
     q.add_argument("--seeds", type=int, nargs="+", default=list(SEEDS))
     q = sub.add_parser("curve")
     common(q)
     q.add_argument("--seeds", type=int, nargs="+", default=list(SEEDS))
     q.add_argument("--only", default="", help="smoke only: comma-separated condition names")
+    q.add_argument("--blind-variant", default=BLIND_VARIANT, choices=BLIND_VARIANTS, help="smoke only")
     q = sub.add_parser("sn1")
     common(q)
     q.add_argument("--ckpts", default="", help="smoke only: comma-separated checkpoint tags")
