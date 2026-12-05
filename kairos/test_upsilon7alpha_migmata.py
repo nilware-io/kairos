@@ -155,6 +155,24 @@ def test_dokimi_cycle_reuse():
     assert 0.3 < share < 0.7
 
 
+def test_atheato_a4_max_reuse_3():
+    """A4: N = largest with ceil(events/clips) <= 3; the spec is the first N mixes of the full one and
+    no clip is used more than 3 times. Checked at a small pool and at the real pool size (875)."""
+    p = "dokimi_atheato"
+    for nc in (40, 875):
+        n, sigma = M.n_migmaton_a4(p, nc)
+        assert 0 < n < M.MIGMATA[p]
+        assert sigma == M.synolo_gegonoton(p, n) and sigma <= 3 * nc
+        assert sigma + M.plithos_gegonoton(p, n) > 3 * nc          # one more mix would break it
+        cl = fake_clips(nc)
+        specs = M.prodiagrafes_dokimis(p, cl, n)
+        assert specs == M.prodiagrafes_dokimis(p, cl, min(n + 20, M.MIGMATA[p]))[:n]
+        rep = M.epanalipseis(specs)
+        assert max(rep.values()) <= M.EPANALIPSI_MAX == 3
+        assert max(rep.values()) == -(-sigma // nc)
+    assert M.n_migmaton_a4(p, 10**6) == (M.MIGMATA[p], M.synolo_gegonoton(p, M.MIGMATA[p]))
+
+
 def write_wav(p, x):
     import soundfile as sf
     sf.write(str(p), x, SR, subtype="FLOAT")
