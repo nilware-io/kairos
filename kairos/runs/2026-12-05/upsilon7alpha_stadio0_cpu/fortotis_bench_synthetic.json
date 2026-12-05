@@ -1,0 +1,105 @@
+{
+ "per_core": {
+  "A": {
+   "clips": 200,
+   "audio_s": 2000.0,
+   "rate_mix": {
+    "44100": 2,
+    "48000": 198
+   },
+   "decode_cpu_s_per_audio_s": 0.0014342036994930822,
+   "mono_cpu_s_per_audio_s": 0.0010899459918146022,
+   "resample_cpu_s_per_audio_s": 1.6927049757214264e-05,
+   "aug_noise_cpu_s_per_audio_s": 0.000775750520377187,
+   "aug_8k_cpu_s_per_audio_s": 0.002753393523948034,
+   "rms_cpu_s_per_audio_s": 6.100029454682954e-05,
+   "aug_8k_expected_cpu_s_per_audio_s": 0.0009177978413160114,
+   "total_cpu_s_per_audio_s": 0.004295625397304927,
+   "x_realtime_per_core": 232.79497337626307
+  },
+  "B": {
+   "clips": 200,
+   "audio_s": 2000.0,
+   "rate_mix": {
+    "44100": 200
+   },
+   "decode_cpu_s_per_audio_s": 0.0012999833776266314,
+   "mono_cpu_s_per_audio_s": 0.0009939802040753421,
+   "resample_cpu_s_per_audio_s": 0.0015476730780501385,
+   "aug_noise_cpu_s_per_audio_s": 0.0007721314395603259,
+   "aug_8k_cpu_s_per_audio_s": 0.0027460662950761616,
+   "rms_cpu_s_per_audio_s": 6.076282646972686e-05,
+   "aug_8k_expected_cpu_s_per_audio_s": 0.0009153554316920538,
+   "total_cpu_s_per_audio_s": 0.005589886357474218,
+   "x_realtime_per_core": 178.8945134211724
+  },
+  "speech_16k_to_48k_cpu_s_per_audio_s": 0.0016411634199903346,
+  "main_peak_rss_gb": 0.272973824
+ },
+ "scaling_A": [
+  {
+   "kind": "threads",
+   "workers": 1,
+   "x_realtime_total": 164.04618591405026,
+   "x_realtime_per_worker": 164.04618591405026,
+   "main_peak_rss_gb": 0.272973824
+  },
+  {
+   "kind": "threads",
+   "workers": 8,
+   "x_realtime_total": 1107.7143045741036,
+   "x_realtime_per_worker": 138.46428807176295,
+   "main_peak_rss_gb": 0.272973824
+  },
+  {
+   "kind": "threads",
+   "workers": 16,
+   "x_realtime_total": 2010.2033944257596,
+   "x_realtime_per_worker": 125.63771215160997,
+   "main_peak_rss_gb": 0.36470784
+  },
+  {
+   "kind": "threads",
+   "workers": 32,
+   "x_realtime_total": 2327.4897922049577,
+   "x_realtime_per_worker": 72.73405600640493,
+   "main_peak_rss_gb": 0.613380096
+  },
+  {
+   "kind": "processes",
+   "workers": 1,
+   "x_realtime_total": 161.37598330168433,
+   "x_realtime_per_worker": 161.37598330168433,
+   "worker_peak_rss_gb_max": 0.09138176,
+   "worker_peak_rss_gb_sum": 0.09138176
+  },
+  {
+   "kind": "processes",
+   "workers": 8,
+   "x_realtime_total": 1120.0831692600088,
+   "x_realtime_per_worker": 140.0103961575011,
+   "worker_peak_rss_gb_max": 0.091389952,
+   "worker_peak_rss_gb_sum": 0.731119616
+  },
+  {
+   "kind": "processes",
+   "workers": 16,
+   "x_realtime_total": 2149.7480908617777,
+   "x_realtime_per_worker": 134.3592556788611,
+   "worker_peak_rss_gb_max": 0.091389952,
+   "worker_peak_rss_gb_sum": 1.462239232
+  },
+  {
+   "kind": "processes",
+   "workers": 32,
+   "x_realtime_total": 2898.3835445324116,
+   "x_realtime_per_worker": 90.57448576663786,
+   "worker_peak_rss_gb_max": 0.091435008,
+   "worker_peak_rss_gb_sum": 2.924449792
+  }
+ ],
+ "wall_s": 94.06862592697144,
+ "cpu": 72,
+ "main_peak_rss_gb": 0.613380096,
+ "synthetic": true
+}

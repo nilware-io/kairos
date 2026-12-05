@@ -1,0 +1,90 @@
+{
+ "per_core": {
+  "A": {
+   "clips": 200,
+   "audio_s": 2000.0,
+   "rate_mix": {
+    "44100": 4,
+    "48000": 196
+   },
+   "decode_cpu_s_per_audio_s": 0.0038586447787820363,
+   "mono_cpu_s_per_audio_s": 0.0011256056772836018,
+   "resample_cpu_s_per_audio_s": 3.539250110043213e-05,
+   "aug_noise_cpu_s_per_audio_s": 0.0008780653695575893,
+   "aug_8k_cpu_s_per_audio_s": 0.002995071511249989,
+   "rms_cpu_s_per_audio_s": 6.749500281875953e-05,
+   "aug_8k_expected_cpu_s_per_audio_s": 0.000998357170416663,
+   "total_cpu_s_per_audio_s": 0.0069635604999590825,
+   "x_realtime_per_core": 143.60469762643348
+  },
+  "B": {
+   "clips": 200,
+   "audio_s": 2000.0,
+   "rate_mix": {
+    "44100": 200
+   },
+   "decode_cpu_s_per_audio_s": 0.003055314753582934,
+   "mono_cpu_s_per_audio_s": 0.0010214092509704643,
+   "resample_cpu_s_per_audio_s": 0.0016943148506106808,
+   "aug_noise_cpu_s_per_audio_s": 0.0008924333481118084,
+   "aug_8k_cpu_s_per_audio_s": 0.0029115622953977435,
+   "rms_cpu_s_per_audio_s": 6.607805003295652e-05,
+   "aug_8k_expected_cpu_s_per_audio_s": 0.0009705207651325812,
+   "total_cpu_s_per_audio_s": 0.007700071018441425,
+   "x_realtime_per_core": 129.86893206634483
+  },
+  "speech_16k_to_48k_cpu_s_per_audio_s": 0.001561242324920992
+ },
+ "scaling_A": [
+  {
+   "kind": "threads",
+   "workers": 1,
+   "x_realtime_total": 118.00954366076625,
+   "x_realtime_per_worker": 118.00954366076625
+  },
+  {
+   "kind": "threads",
+   "workers": 8,
+   "x_realtime_total": 959.9501271379601,
+   "x_realtime_per_worker": 119.99376589224501
+  },
+  {
+   "kind": "threads",
+   "workers": 16,
+   "x_realtime_total": 1639.2992372998956,
+   "x_realtime_per_worker": 102.45620233124347
+  },
+  {
+   "kind": "threads",
+   "workers": 32,
+   "x_realtime_total": 1726.0025226156981,
+   "x_realtime_per_worker": 53.937578831740566
+  },
+  {
+   "kind": "processes",
+   "workers": 1,
+   "x_realtime_total": 116.47238447580789,
+   "x_realtime_per_worker": 116.47238447580789
+  },
+  {
+   "kind": "processes",
+   "workers": 8,
+   "x_realtime_total": 931.4296414670567,
+   "x_realtime_per_worker": 116.42870518338209
+  },
+  {
+   "kind": "processes",
+   "workers": 16,
+   "x_realtime_total": 1759.2479506565155,
+   "x_realtime_per_worker": 109.95299691603222
+  },
+  {
+   "kind": "processes",
+   "workers": 32,
+   "x_realtime_total": 2409.8616376628065,
+   "x_realtime_per_worker": 75.3081761769627
+  }
+ ],
+ "wall_s": 147.5847659111023,
+ "cpu": 72
+}
