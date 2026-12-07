@@ -947,34 +947,76 @@ def paketa_synolou(p, pedio: str, B: int, workers: int):
         ex.shutdown(wait=True, cancel_futures=True)
 
 
+class _KoxleiesAxiologisis:
+    """Κ for evaluation: B independent cochleas (CARFAC v3 + synapse, same construction as in
+    MixaniProfortosis), the shared Κ input gain of the training loader (_PigiK), each clip from rest
+    (reset), processed in C++ threads (ctypes releases the GIL). -> (B, T, 84, 3) without warm-up."""
+
+    def __init__(self, B: int, threads: int = 32):
+        import concurrent.futures as cf
+        import upsilon7alpha_fortotis as F
+        self.F = F
+        self.g = np.float32(10 ** (F.KERDOS_K_DB / 20))
+        self.koxlies = [K.Koxleias() for _ in range(B)]
+        self.ex = cf.ThreadPoolExecutor(max(1, min(threads, B)))
+
+    def _one(self, i: int, x: np.ndarray) -> np.ndarray:
+        c = self.koxlies[i]
+        c.reset()
+        return c.process(x * self.g)
+
+    def process(self, audio: np.ndarray) -> np.ndarray:
+        bins = list(self.ex.map(self._one, range(len(audio)), list(audio)))
+        return np.stack(bins)[:, self.F.BINS_WARM:]
+
+    def close(self) -> None:
+        self.ex.shutdown(wait=True)
+        for c in self.koxlies:
+            c.close()
+
+
 def axiologisi_rythmisis(m: Montelo, sets: list, device, *, B: int = 32, workers: int = 16, koxleias: str = "G",
-                         block: int = 2400) -> tuple:
-    """Run the model over the tuning sets (Γ streamed on the GPU; the store holds training clips
-    only). Returns ([SynoloAxio], heads report)."""
+                         block: int = 2400, k_threads: int = 32) -> tuple:
+    """Run the model over the tuning sets with the cochlea of the run: Γ streamed on the GPU (the
+    store holds training clips only) or Κ in C++ threads on the CPU (same gain and reset per clip as
+    in training). Everything after the cochlea is the same for both. Returns ([SynoloAxio], heads report)."""
     import upsilon7alpha_fortotis as F
-    if koxleias != "G":
-        raise SystemExit("evaluation with Κ is not implemented yet (prereg_epivlepsi §5.5)")
-    import upsilon7alpha_koxleias_gamma as G
     device = torch.device(device)
-    kg = G.KoxleiasGamma(n_streams=B, block=block, device=device, params=F.parametroi_gamma(),
-                         graph=device.type == "cuda")
-    out, heads = [], {}
-    for onoma, pedio, p in sets:
-        col = SyllektisSynolou(onoma, pedio)
-        for bi, rs in enumerate(paketa_synolou(p, pedio, B, workers)):
-            n = len(rs)
-            audio = np.zeros((B, F.N_SEG), np.float32)
-            audio[:n] = np.stack([r["audio"] for r in rs])
+    if koxleias == "G":
+        import upsilon7alpha_koxleias_gamma as G
+        kg = G.KoxleiasGamma(n_streams=B, block=block, device=device, params=F.parametroi_gamma(),
+                             graph=device.type == "cuda")
+
+        def kox(audio):
             kg.reset()
-            lam = kg.process(torch.from_numpy(audio).to(device, kg.dtype))[:, F.BINS_WARM:].float()
-            gen = None
-            if m.kind == "snn":
-                gen = torch.Generator(device=device)
-                gen.manual_seed(seed_int(f"{SEED_AXIO}:{m.kind}:{m.seed}:{onoma}:{bi}"))
-            o = exodoi_axiologisis(m, lam, gen)
-            col.add(m, o, [r["stoxoi"] for r in rs], n)
-        out.append(col.synolo())
-        heads[onoma] = col.heads()
+            return kg.process(torch.from_numpy(audio).to(device, kg.dtype))[:, F.BINS_WARM:].float()
+    elif koxleias == "K":
+        kk = _KoxleiesAxiologisis(B, k_threads)
+
+        def kox(audio):
+            return torch.from_numpy(kk.process(audio)).to(device)
+    else:
+        raise ValueError(koxleias)
+    out, heads = [], {}
+    try:
+        for onoma, pedio, p in sets:
+            col = SyllektisSynolou(onoma, pedio)
+            for bi, rs in enumerate(paketa_synolou(p, pedio, B, workers)):
+                n = len(rs)
+                audio = np.zeros((B, F.N_SEG), np.float32)
+                audio[:n] = np.stack([r["audio"] for r in rs])
+                lam = kox(audio)
+                gen = None
+                if m.kind == "snn":
+                    gen = torch.Generator(device=device)
+                    gen.manual_seed(seed_int(f"{SEED_AXIO}:{m.kind}:{m.seed}:{onoma}:{bi}"))
+                o = exodoi_axiologisis(m, lam, gen)
+                col.add(m, o, [r["stoxoi"] for r in rs], n)
+            out.append(col.synolo())
+            heads[onoma] = col.heads()
+    finally:
+        if koxleias == "K":
+            kk.close()
     return out, heads
 
 
@@ -1542,11 +1584,16 @@ def cmd_rythmisi(a) -> dict:
                          "(prereg_epivlepsi §3); pass --intermediate for the descriptive curve")
     m = Montelo(sd["kind"], sd["seed"]).to(device)
     m.load_state_dict(sd["model"])
+    fm = ck.parent / "meta.json"
+    if fm.exists():
+        kox_run = json.loads(fm.read_text()).get("koxleias", "G")
+        if kox_run != a.koxleias:
+            raise SystemExit(f"the run was trained with cochlea {kox_run}; pass --koxleias {kox_run}")
     sets = piges_rythmisis()
     t0 = time.time()
     S_list, heads = axiologisi_rythmisis(m, sets, device, B=a.B, workers=a.workers, koxleias=a.koxleias)
     rep = ekbasi_rythmisis(S_list, m.kind, heads)
-    rep["checkpoint"] = {"kind": sd["kind"], "seed": sd["seed"], "step": sd["n_done"], "total": sd["total"],
+    rep["checkpoint"] = {"kind": sd["kind"], "koxleias": a.koxleias, "seed": sd["seed"], "step": sd["n_done"], "total": sd["total"],
                          "final": sd["n_done"] == sd["total"]}
     rep["wall_s"] = time.time() - t0
     rep["finished"] = time.strftime("%Y-%m-%d %H:%M:%S")
