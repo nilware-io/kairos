@@ -595,6 +595,43 @@ def test_s19_gpu_eval_and_loop():
     print("S19 ok")
 
 
+
+def test_s20_k_eval_matches_training_cochlea():
+    """Κ in evaluation = Κ in training: same gain, reset per clip, same bins as MixaniProfortosis."""
+    import upsilon7alpha_fortotis as F
+    import upsilon7alpha_koxleias as K
+    rng = np.random.default_rng(20)
+    B = 3
+    audio = (rng.standard_normal((B, F.N_SEG)) * 0.05).astype(np.float32)
+    audio[1, : F.N_SEG // 2] = 0.0
+    kk = S1._KoxleiesAxiologisis(B, threads=2)
+    a = kk.process(audio)
+    b = kk.process(audio[::-1].copy())[::-1]          # other order, other lanes: reset per clip
+    kk.close()
+    g = np.float32(10 ** (F.KERDOS_K_DB / 20))
+    eng = K.MixaniProfortosis(lambda lane, step: (audio[lane] * g, True) if step == 0 else None, B,
+                              n_steps=1, workers=2)
+    d = eng.get()
+    eng.close()
+    ref = np.stack(d.bins)[:, F.BINS_WARM:]
+    assert a.shape == (B, F.BINS_CLIP, 84, 3), a.shape
+    assert np.array_equal(a, ref) and np.array_equal(a, b)
+    print("S20 ok")
+
+
+def test_s21_k_eval_loop():
+    import upsilon7alpha_fortotis as F
+    sets = [("s_om", F.OMILIA, F.PigiSynthetiki("s_om", F.OMILIA, [5.0], sr=16000, rolos="rythmisi")),
+            ("s_al", F.ALLOI, F.PigiSynthetiki("s_al", F.ALLOI, [6.0], sr=44100, rolos="rythmisi"))]
+    for _, _, p in sets:
+        S1.elegxos_rythmisis(p)
+    m = S1.Montelo("snn", 0, widths=(32, 32))
+    S_list, heads = S1.axiologisi_rythmisis(m, sets, "cpu", B=2, workers=0, koxleias="K", k_threads=2)
+    assert [S.n for S in S_list] == [len(S1._clips_of(p, d)) for _, d, p in sets]
+    again, _ = S1.axiologisi_rythmisis(m, sets, "cpu", B=2, workers=0, koxleias="K", k_threads=2)
+    assert all(np.array_equal(x.counts, y.counts) for x, y in zip(S_list, again))
+    print("S21 ok")
+
 if __name__ == "__main__":
     for name, f in list(globals().items()):
         if name.startswith("test_"):
