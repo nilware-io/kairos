@@ -670,9 +670,15 @@ class Programma:
     """Clip plan. piges: {domain: [Pigi, ...]}; mode 'epivlepomeno' (domains of PEDIA, (l+s) mod 3)
     or 'proaskisi' (one domain). Training plans run the sealed-set guard."""
 
-    def __init__(self, piges: dict, B: int = B_DEFAULT, mode: str = "epivlepomeno", ekpaideusi: bool = True):
+    def __init__(self, piges: dict, B: int = B_DEFAULT, mode: str = "epivlepomeno", ekpaideusi: bool = True,
+                 pedia: Optional[tuple] = None):
+        """pedia: a subset of PEDIA for a supervised plan without some domains (the transfer arm, v3
+        §2.7: no speech); lanes cycle over the domains given, (l + s) mod len(pedia)."""
         self.piges, self.B, self.mode = piges, B, mode
-        self.pedia = PEDIA if mode == "epivlepomeno" else (PROASKISI,)
+        if pedia is not None and (mode != "epivlepomeno" or not set(pedia) <= set(PEDIA) or not pedia):
+            raise ValueError(f"pedia {pedia} only for a supervised plan, a non-empty subset of {PEDIA}")
+        self.pedia = tuple(d for d in PEDIA if d in pedia) if pedia is not None else (
+            PEDIA if mode == "epivlepomeno" else (PROASKISI,))
         if set(piges) != set(self.pedia):
             raise ValueError(f"domains {sorted(piges)} != {sorted(self.pedia)}")
         self.elegxoi = {}

@@ -632,6 +632,84 @@ def test_s21_k_eval_loop():
     assert all(np.array_equal(x.counts, y.counts) for x, y in zip(S_list, again))
     print("S21 ok")
 
+
+def test_s22_transfer_plan_without_speech():
+    """Transfer arm (v3 §2.7): a supervised plan over music and other sounds only."""
+    import upsilon7alpha_fortotis as F
+    piges = {F.MOUSIKI: [F.PigiSynthetiki("m", F.MOUSIKI, [12.0] * 3, sr=44100)],
+             F.ALLOI: [F.PigiSynthetiki("a", F.ALLOI, [12.0] * 3, sr=44100)]}
+    pr = F.Programma(piges, 4, "epivlepomeno", pedia=(F.ALLOI, F.MOUSIKI))
+    assert pr.pedia == (F.MOUSIKI, F.ALLOI)                       # canonical order
+    assert {pr.pedio_of(s, l) for s in range(3) for l in range(4)} == {F.MOUSIKI, F.ALLOI}
+    ks = {}
+    for s in range(6):
+        for l in range(4):
+            ks.setdefault(pr.pedio_of(s, l), []).append(pr.k_of(s, l))
+    assert all(sorted(v) == list(range(len(v))) for v in ks.values())          # each draw once, in order
+    for bad in ((F.OMILIA, "x"), ()):
+        try:
+            F.Programma(piges, 4, "epivlepomeno", pedia=bad)
+            raise AssertionError("accepted bad pedia")
+        except ValueError:
+            pass
+    try:
+        F.Programma(piges, 4, "epivlepomeno")                    # without pedia: speech required
+        raise AssertionError("accepted a plan without speech")
+    except ValueError:
+        pass
+    print("S22 ok")
+
+
+def test_s23_reuse_pretraining():
+    import json
+    import tempfile
+    from pathlib import Path
+    with tempfile.TemporaryDirectory() as tmp:
+        src, dst = Path(tmp) / "src", Path(tmp) / "dst"
+        src.mkdir()
+        meta = {"kind": "snn", "koxleias": "G", "seed": 1, "B": 32, "P": 10, "P_womb": 0, "womb_mode": "ordered",
+                "S": 20, "omilia": "train"}
+        (src / "meta.json").write_text(json.dumps(meta))
+        torch.save({"n_done": 10, "total": 10, "x": 1}, src / f"{S1.PRE}.pt")
+        S1._log_write(src / "log.jsonl", [{"phase": S1.PRE, "step": 5}, {"phase": S1.PRE, "step": 10},
+                                         {"phase": S1.SUP, "step": 5}])
+        dst.mkdir()
+        new = dict(meta, omilia="none")
+        S1.antigrafi_proaskisis(src, dst, new)
+        assert (dst / f"{S1.PRE}.pt").read_bytes() == (src / f"{S1.PRE}.pt").read_bytes()
+        assert [r["phase"] for r in S1._log_read(dst / "log.jsonl")] == [S1.PRE, S1.PRE]
+        S1.antigrafi_proaskisis(src, dst, new)                    # idempotent
+        for k, v in (("seed", 2), ("koxleias", "K"), ("P", 11)):
+            try:
+                S1.antigrafi_proaskisis(src, Path(tmp) / f"x_{k}", dict(new, **{k: v}))
+                raise AssertionError(f"accepted a different {k}")
+            except SystemExit:
+                pass
+        torch.save({"n_done": 9, "total": 10}, src / f"{S1.PRE}.pt")
+        try:
+            S1.antigrafi_proaskisis(src, Path(tmp) / "unfinished", new)
+            raise AssertionError("accepted an unfinished pretraining")
+        except SystemExit:
+            pass
+    print("S23 ok")
+
+
+def test_s24_tuning_on_domains():
+    m = S1.Montelo("snn", 0, widths=(16, 16))
+    T = 120
+    lam = lam_for(7, 3, T)
+    sts, ped = stoxoi_for(0, 3, T)
+    o = S1.exodoi_axiologisis(m, lam, torch.Generator().manual_seed(0))
+    cols = {}
+    for l, d in enumerate(ped):
+        col = cols.setdefault(d, S1.SyllektisSynolou(f"s_{d}", d))
+        col.add(m, {k: v[l:l + 1] for k, v in o.items()}, [sts[l]], 1)
+    sets = [c.synolo() for c in cols.values()]
+    rep = S1.ekbasi_rythmisis(sets, "snn", tune_domains=("mousiki", "alloi"))
+    assert set(rep["tuning"]["F_dom"]) <= {"mousiki", "alloi"} and rep["tuning"]["tune_domains"] == ["mousiki", "alloi"]
+    assert set(rep["sets"]) == {f"s_{d}" for d in ped}            # every set still reported
+    print("S24 ok")
+
 if __name__ == "__main__":
     for name, f in list(globals().items()):
         if name.startswith("test_"):
