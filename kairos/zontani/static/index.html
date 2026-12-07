@@ -25,6 +25,9 @@
         <label for="gain">Ενίσχυση εισόδου</label>
         <input id="gain" type="range" min="-20" max="40" step="1" value="0">
         <output id="gain-val" for="gain">0 dB</output>
+        <label for="theta" title="Πόσοι από τους 32 νευρώνες έναρξης πρέπει να πυροδοτήσουν μαζί. Χαμηλότερο = πιο ευαίσθητο.">Κατώφλι θ</label>
+        <input id="theta" type="range" min="4" max="32" step="1" value="15">
+        <output id="theta-val" for="theta">15</output>
         <div id="meter-wrap" class="running-only">
           <div id="meter" title="Στάθμη εισόδου"><div id="meter-bar"></div></div>
           <span id="level-val">— dBFS</span>

@@ -105,8 +105,7 @@ body.running button.big:hover { background: #cc4257; }
 #meter-bar {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, #36c06b 0%, #36c06b 70%, #e8c23a 88%, #e84a3a 100%);
-  background-size: 300px 100%;
+  background: #36c06b;
   transition: width 60ms linear;
 }
 #level-val { font-variant-numeric: tabular-nums; min-width: 6em; text-align: right; color: #9aa4ba; }
