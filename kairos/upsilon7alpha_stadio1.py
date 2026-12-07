@@ -808,10 +808,13 @@ def stoxos_5ms_perigrafika(sets: list, theta: float, d: int) -> dict:
     return out
 
 
-def ekbasi_rythmisis(sets: list, kind: str, heads: Optional[dict] = None) -> dict:
-    """θ, δ and the report of prereg_epivlepsi §2, with the stop point of §5.4."""
+def ekbasi_rythmisis(sets: list, kind: str, heads: Optional[dict] = None, tune_domains: Optional[tuple] = None) -> dict:
+    """θ, δ and the report of prereg_epivlepsi §2, with the stop point of §5.4. tune_domains: θ/δ
+    tuned on the sets of these domains only (transfer arm: no speech); every set is still reported."""
     thetas = THETA_SNN if kind == "snn" else THETA_TWIN
-    tune = rythmisi_theta_delta(sets, thetas)
+    tune = rythmisi_theta_delta([S for S in sets if tune_domains is None or S.pedio in tune_domains], thetas)
+    if tune_domains is not None:
+        tune["tune_domains"] = list(tune_domains)
     rep = {"tuning": tune, "sets": {S.onoma: {"pedio": S.pedio, **anafora_synolou(S, tune["theta"], tune["d"])}
                                     for S in sets}}
     rep["stoxos_5ms_descriptive"] = stoxos_5ms_perigrafika(sets, tune["theta"], tune["d"])
@@ -1028,10 +1031,14 @@ def _peak_rss_gb() -> float:
 
 def piges_stadio1(phase: str, omilia: str = "synth") -> dict:
     """Sources of a phase. omilia='synth': synthetic speech stand-in (16 kHz) for the gate, so no
-    Control A/B audio reaches a model (prereg §4); 'train': train-clean-100 (when local)."""
+    Control A/B audio reaches a model (prereg §4); 'train': train-clean-100 (when local);
+    'none': the transfer arm (v3 §2.7), supervised on music and other sounds only."""
     import upsilon7alpha_fortotis as F
     if phase == PRE:
         return F.piges_pragmatikes("proaskisi")
+    if omilia == "none":
+        return {F.MOUSIKI: [F.pigi_maestro("train"), F.pigi_idmt("ekpaideusi")],
+                F.ALLOI: [F.PigiScaper("ekpaideusi"), F.pigi_dcase("ekpaideusi")]}
     if omilia == "train":
         return F.piges_pragmatikes("epivlepomeno", speech="train")
     om = F.PigiSynthetiki("omilia_synth_pyli", F.OMILIA, [12.0] * 600, sr=16000, onset_every=0.08)
@@ -1519,6 +1526,42 @@ class _Alysida:
             self.cur = None
 
 
+PRE_META_KEYS = ("kind", "koxleias", "seed", "B", "P", "P_womb", "womb_mode")
+
+
+def antigrafi_proaskisis(src: Path, ck: Path, meta: dict) -> None:
+    """Start a run from the finished pretraining of another run (the transfer arm reuses the
+    pretraining of the main SNN-Γ of the same seed: same P, data and seeds, so only the supervised
+    phase differs). Copies <src>/proaskisi.pt and the pretraining records of its log; refuses if the
+    source differs in anything that fixes the pretraining or is not finished, or if ck already has
+    a different pretraining."""
+    import shutil
+    sm = json.loads((src / "meta.json").read_text())
+    diff = {k: (sm.get(k), meta.get(k)) for k in PRE_META_KEYS if sm.get(k) != meta.get(k)}
+    if diff:
+        raise SystemExit(f"{src}: pretraining differs from this run: {diff}")
+    sd = torch.load(src / f"{PRE}.pt", map_location="cpu", weights_only=False)
+    if sd["n_done"] != sd["total"]:
+        raise SystemExit(f"{src}: pretraining not finished ({sd['n_done']}/{sd['total']})")
+    dst = ck / f"{PRE}.pt"
+    if dst.exists():
+        if _file_sha256(dst) != _file_sha256(src / f"{PRE}.pt"):
+            raise SystemExit(f"{dst} exists and differs from {src}")
+        return
+    shutil.copyfile(src / f"{PRE}.pt", dst)
+    recs = [r for r in _log_read(src / "log.jsonl") if r.get("phase") == PRE]
+    _log_write(ck / "log.jsonl", recs)
+
+
+def _file_sha256(p: Path) -> str:
+    import hashlib
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
 def cmd_ekpaidefsi(a) -> None:
     """The long run (pretraining P [+ womb W] then supervised S), with checkpoints every
     a.ckpt_every steps and exact resume (prereg §3, prereg_epivlepsi §3, §5)."""
@@ -1539,7 +1582,9 @@ def cmd_ekpaidefsi(a) -> None:
         # loader steps are phase-local (pure function of (step, lane)); seeds use the global step.
         # With --gamma-apothiki the womb steps stream Γ and every other step reads the store (prereg Δ7).
         if phase not in plans:
-            plans[phase] = F.Programma(piges_stadio1(phase, a.omilia), a.B, "proaskisi" if phase == PRE else "epivlepomeno")
+            pg = piges_stadio1(phase, a.omilia)
+            plans[phase] = F.Programma(pg, a.B, "proaskisi" if phase == PRE else "epivlepomeno",
+                                       pedia=tuple(pg) if (phase == SUP and a.omilia == "none") else None)
         pr = plans[phase]
         segs = []
         for kind_seg, s_a, s_b in GA.tmimata(start, n, mitra_ph.W if mitra_ph is not None else 0, stored):
@@ -1555,8 +1600,12 @@ def cmd_ekpaidefsi(a) -> None:
     meta = {"kind": a.kind, "koxleias": a.koxleias, "seed": a.seed, "B": a.B, "P": a.P, "P_womb": a.P_womb,
             "womb_mode": a.womb_mode, "S": a.S, "gamma_apothiki": stored, "omilia": a.omilia,
             "prereg": ["prereg.md", "prereg_epivlepsi.md"], "started": time.strftime("%Y-%m-%d %H:%M:%S")}
+    if a.apo_proaskisi:
+        meta["apo_proaskisi"] = str(Path(a.apo_proaskisi).expanduser()).replace(str(Path.home()), "~")
     ck = Path(a.ckpt_dir).expanduser()
     ck.mkdir(parents=True, exist_ok=True)
+    if a.apo_proaskisi:
+        antigrafi_proaskisis(Path(a.apo_proaskisi).expanduser(), ck, meta)
     fm = ck / "meta.json"
     if fm.exists():
         old = json.loads(fm.read_text())
@@ -1585,14 +1634,15 @@ def cmd_rythmisi(a) -> dict:
     m = Montelo(sd["kind"], sd["seed"]).to(device)
     m.load_state_dict(sd["model"])
     fm = ck.parent / "meta.json"
-    if fm.exists():
-        kox_run = json.loads(fm.read_text()).get("koxleias", "G")
-        if kox_run != a.koxleias:
-            raise SystemExit(f"the run was trained with cochlea {kox_run}; pass --koxleias {kox_run}")
+    run_meta = json.loads(fm.read_text()) if fm.exists() else {}
+    kox_run = run_meta.get("koxleias", "G")
+    if kox_run != a.koxleias:
+        raise SystemExit(f"the run was trained with cochlea {kox_run}; pass --koxleias {kox_run}")
+    xoris_omilia = run_meta.get("omilia") == "none"
     sets = piges_rythmisis()
     t0 = time.time()
     S_list, heads = axiologisi_rythmisis(m, sets, device, B=a.B, workers=a.workers, koxleias=a.koxleias)
-    rep = ekbasi_rythmisis(S_list, m.kind, heads)
+    rep = ekbasi_rythmisis(S_list, m.kind, heads, tune_domains=("mousiki", "alloi") if xoris_omilia else None)
     rep["checkpoint"] = {"kind": sd["kind"], "koxleias": a.koxleias, "seed": sd["seed"], "step": sd["n_done"], "total": sd["total"],
                          "final": sd["n_done"] == sd["total"]}
     rep["wall_s"] = time.time() - t0
@@ -1650,7 +1700,10 @@ def main(argv=None):
     t.add_argument("--workers", type=int, default=16)
     t.add_argument("--overlap", action="store_true")
     t.add_argument("--gamma-graph", action="store_true")
-    t.add_argument("--omilia", choices=("synth", "train"), default="train")
+    t.add_argument("--omilia", choices=("synth", "train", "none"), default="train",
+                   help="none: transfer arm, supervised on music and other sounds only (v3 §2.7)")
+    t.add_argument("--apo-proaskisi", default=None,
+                   help="ckpt dir of a finished run whose pretraining this run reuses (same kind, cochlea, seed, P)")
     t.add_argument("--gamma-apothiki", nargs="?", const=str(GAMMA_ROOT), default=None,
                    help="root of a Γ store for the steps without womb (prereg Δ7); bare flag = the default root")
     t.add_argument("--ckpt-dir", required=True)

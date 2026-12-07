@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>kairos · ζωντανή ακρόαση</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div id="model" aria-live="polite"></div>
+
+  <main id="start" class="card">
+    <h1>kairos · ζωντανή ακρόαση</h1>
+    <p class="note"><strong>Χρειάζονται ακουστικά.</strong>
+      Η σελίδα παράγει ήχο (έναν βόμβο και κρότους)· χωρίς ακουστικά το
+      μικρόφωνο θα τον ακούει και θα τον στέλνει πίσω στο μοντέλο.</p>
+    <p class="note small">Ο ήχος του μικροφώνου πηγαίνει μόνο στον τοπικό
+      διακομιστή. Δεν καταγράφεται και δεν αποθηκεύεται πουθενά.</p>
+    <div id="slot-start-toggle"><button id="toggle" type="button" class="big">Έναρξη</button></div>
+    <div id="slot-start-gain">
+      <div id="gain-row" class="row">
+        <label for="gain">Ενίσχυση εισόδου</label>
+        <input id="gain" type="range" min="-20" max="40" step="1" value="0">
+        <output id="gain-val" for="gain">0 dB</output>
+        <div id="meter-wrap" class="running-only">
+          <div id="meter" title="Στάθμη εισόδου"><div id="meter-bar"></div></div>
+          <span id="level-val">— dBFS</span>
+        </div>
+        <div id="level-hint" class="hint running-only" hidden></div>
+      </div>
+    </div>
+  </main>
+
+  <aside id="panel" class="card" hidden>
+    <div id="slot-panel-toggle"></div>
+    <div id="status" class="status">—</div>
+    <div id="slot-panel-gain"></div>
+    <div class="row">
+      <label for="volume">Ένταση</label>
+      <input id="volume" type="range" min="0" max="100" step="1" value="70">
+      <output id="volume-val" for="volume">70%</output>
+    </div>
+    <div class="row toggles">
+      <label><input id="mute-drone" type="checkbox"> Σίγαση βόμβου</label>
+      <label><input id="mute-ticks" type="checkbox"> Σίγαση κρότων</label>
+    </div>
+  </aside>
+
+  <div id="error" class="error" role="alert" hidden></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
