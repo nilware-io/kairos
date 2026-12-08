@@ -823,7 +823,12 @@ def ekbasi_rythmisis(sets: list, kind: str, heads: Optional[dict] = None, tune_d
         epo = rep["sets"][om[0].onoma]["events_per_onset"]
         rep["quantity_ratio_omilia"] = epo
         rep["quantity_ratio_in_0.5_2"] = bool(0.5 <= epo <= 2.0)
-        F_om = tune["F_dom"].get("omilia", 0.0)
+    if om and "omilia" not in tune["F_dom"]:
+        # transfer (no speech in training or tuning): speech is descriptive only, no failure rule, no stop point
+        rep["quantity_ratio_in_0.5_2"] = None
+        rep["F_omilia_descriptive"] = rep["sets"][om[0].onoma]["offset_head"]["windows"]["20"]["f"]
+    elif om:
+        F_om = tune["F_dom"]["omilia"]
         rep["stop_point"] = {"F_omilia": F_om, "floor": F_OM_FLOOR, "continue": bool(F_om >= F_OM_FLOOR),
                              "rule": "prereg_epivlepsi §5.4: if F_om < 0.50 after SNN-Γ seed 0, the other runs "
                                      "are not started; reported to Στεφ"}

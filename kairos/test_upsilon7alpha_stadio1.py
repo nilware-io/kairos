@@ -708,6 +708,9 @@ def test_s24_tuning_on_domains():
     rep = S1.ekbasi_rythmisis(sets, "snn", tune_domains=("mousiki", "alloi"))
     assert set(rep["tuning"]["F_dom"]) <= {"mousiki", "alloi"} and rep["tuning"]["tune_domains"] == ["mousiki", "alloi"]
     assert set(rep["sets"]) == {f"s_{d}" for d in ped}            # every set still reported
+    if "omilia" in ped:                                           # transfer: speech descriptive, no stop point
+        assert "stop_point" not in rep and rep["quantity_ratio_in_0.5_2"] is None
+        assert rep["F_omilia_descriptive"] == rep["sets"]["s_omilia"]["offset_head"]["windows"]["20"]["f"]
     print("S24 ok")
 
 if __name__ == "__main__":
